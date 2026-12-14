@@ -1,6 +1,6 @@
 ; Windows installer for 新闻. The app launches this with RunAs and no silent switches.
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.0"
+  #define MyAppVersion "1.1.1"
 #endif
 
 #define MyAppName "新闻"

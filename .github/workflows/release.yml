@@ -54,7 +54,17 @@ jobs:
           $out = "app/build/windows/x64/runner/Release"
           if (-not (Test-Path "$out/News.exe")) { throw "News.exe was not built" }
           $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-          $crt = & $vswhere -latest -find "VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT\msvcp140.dll" | Select-Object -First 1
+          $candidates = @(& $vswhere -latest -find "VC\Redist\MSVC\*\x64\Microsoft.VC*.CRT\msvcp140.dll")
+          $crt = $candidates | Sort-Object {
+            $version = [Diagnostics.FileVersionInfo]::GetVersionInfo($_).FileVersion
+            try { [version](($version -split ' ')[0]) } catch { [version]'0.0' }
+          } -Descending | Select-Object -First 1
+          if (-not $crt) { throw "The Visual C++ redistributable used by this build was not found" }
+          $crtVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($crt).FileVersion
+          Write-Host "Bundling CRT $crtVersion from $crt"
+          if ([version](($crtVersion -split ' ')[0]) -lt [version]'14.40') {
+            throw "Refusing to bundle CRT $crtVersion; it is older than the compiler."
+          }
           if ($crt) {
             $dir = Split-Path $crt
             foreach ($name in @("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140_1.dll", "msvcp140_2.dll")) {
@@ -103,8 +113,107 @@ jobs:
           files: dist/News-Setup-${{ steps.ver.outputs.version }}.exe
           generate_release_notes: true
           body: |
-            Windows 安装包是 `News-Setup-${{ steps.ver.outputs.version }}.exe`。
-            运行后会出现安装窗口，需要你自己确认安装，安装时会请求管理员权限。
-            已安装的版本可以在「我的」里检查更新。下载默认走系统代理，连不上时改用 GitHub 镜像。
+            - Windows：`News-Setup-${{ steps.ver.outputs.version }}.exe`。运行后出现安装窗口，需要你自己确认安装，安装时会请求管理员权限。
+            - Android：`News-android.apk`。
+            - macOS：`News-macos.zip`。解压后把 `News.app` 放进「应用程序」。没有公证，第一次请右键打开。
+            已安装的 Windows 版本可以在「我的」里检查更新。下载默认走系统代理，连不上时改用 GitHub 镜像。
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.5"
+          cache: true
+          architecture: x64
+
+      - name: Prepare assets
+        run: |
+          if [ -f config/snapshot.repo ]; then
+            repo=$(tr -d '[:space:]' < config/snapshot.repo)
+            if [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+              url="https://cdn.jsdelivr.net/gh/${repo}@main/data/snapshot.json"
+              perl -i -pe 's#^  defaultUrl:.*#  defaultUrl: "'"$url"'"#' config/sources.yaml
+            fi
+          fi
+          mkdir -p app/assets/config app/assets/data
+          cp config/sources.yaml app/assets/config/sources.yaml
+          if [ -f data/snapshot.json ]; then cp data/snapshot.json app/assets/data/snapshot.json; fi
+
+      - name: Decode release keystore
+        working-directory: app
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_STORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ]; then
+            echo "Android signing secrets are missing."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/upload-keystore.jks
+          cat > android/key.properties <<EOF
+          storePassword=$ANDROID_STORE_PASSWORD
+          keyPassword=$ANDROID_KEY_PASSWORD
+          keyAlias=$ANDROID_KEY_ALIAS
+          storeFile=upload-keystore.jks
+          EOF
+
+      - name: Build release APK
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter build apk --release
+          mkdir -p ../dist
+          cp build/app/outputs/flutter-apk/app-release.apk ../dist/News-android.apk
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/News-android.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.5"
+          cache: true
+
+      - name: Prepare assets
+        run: |
+          if [ -f config/snapshot.repo ]; then
+            repo=$(tr -d '[:space:]' < config/snapshot.repo)
+            if [[ "$repo" =~ ^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$ ]]; then
+              url="https://cdn.jsdelivr.net/gh/${repo}@main/data/snapshot.json"
+              perl -i -pe 's#^  defaultUrl:.*#  defaultUrl: "'"$url"'"#' config/sources.yaml
+            fi
+          fi
+          mkdir -p app/assets/config app/assets/data dist
+          cp config/sources.yaml app/assets/config/sources.yaml
+          if [ -f data/snapshot.json ]; then cp data/snapshot.json app/assets/data/snapshot.json; fi
+
+      - name: Build macOS app
+        working-directory: app
+        run: |
+          flutter config --enable-macos-desktop
+          flutter pub get
+          flutter build macos --release
+          mkdir -p ../dist
+          ditto -c -k --keepParent build/macos/Build/Products/Release/News.app ../dist/News-macos.zip
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/News-macos.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

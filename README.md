@@ -6,10 +6,11 @@ Domestic RSS is fetched on the device. Overseas feeds are bundled as `data/snaps
 
 ## Download
 
-Version 1.1.0 for Windows is on the [release](https://github.com/martjay/AI-News-Reader/releases/tag/v1.1.0). The Android package from [1.0.0](https://github.com/martjay/AI-News-Reader/releases/tag/v1.0.0) is unchanged.
+Version 1.1.1 packages are on the [release](https://github.com/martjay/AI-News-Reader/releases/tag/v1.1.1).
 
-- **Windows:** download `News-Setup-1.1.0.exe` and run it. The installer window opens for you to confirm. It asks for administrator approval and does not install silently. After that, **Me** shows the version and can download a newer installer the same way. The download uses the Windows system proxy, and falls back to a GitHub mirror when that proxy cannot reach GitHub.
+- **Windows:** download `News-Setup-1.1.1.exe` and run it. The installer window opens for you to confirm. It asks for administrator approval and does not install silently. After that, **Me** shows the version and can download a newer installer the same way. The download uses the Windows system proxy, and falls back to a GitHub mirror when that proxy cannot reach GitHub.
 - **Android:** download `News-android.apk` and install it. Allow installation from this source if the phone asks.
+- **macOS:** download `News-macos.zip`, unzip it, and move `News.app` into Applications. The first launch may need a right-click and Open, because the app is not notarized.
 
 ## Run
 
