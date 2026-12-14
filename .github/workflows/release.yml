@@ -169,6 +169,17 @@ jobs:
           test -s android/app/upload-keystore.jks
           awk -F= '{print $1}' android/key.properties
 
+      - name: Install Android NDK
+        run: |
+          sdk="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          sm=$(find "$sdk/cmdline-tools" -type f -name sdkmanager | head -1)
+          if [ -z "$sm" ]; then
+            echo "sdkmanager was not found under $sdk"
+            exit 1
+          fi
+          yes | "$sm" --licenses >/dev/null || true
+          "$sm" --install "ndk;25.0.5.1" "ndk;28.2.13676358"
+
       - name: Build release APK
         working-directory: app
         run: |
