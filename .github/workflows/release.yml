@@ -69,14 +69,31 @@ jobs:
 
       - name: Install Inno Setup
         shell: pwsh
-        run: choco install innosetup --no-progress -y
+        run: |
+          $setup = "$env:TEMP\innosetup.exe"
+          $asset = "https://github.com/jrsoftware/issrc/releases/download/is-7_1_1/innosetup-7.1.1-x64.exe"
+          curl.exe -sL --retry 3 --max-time 120 -o $setup "https://gh-proxy.com/$asset"
+          if (-not (Test-Path $setup) -or (Get-Item $setup).Length -lt 1000000) {
+            if (Test-Path $setup) { Remove-Item $setup -Force }
+            curl.exe -fL --retry 3 --max-time 180 -o $setup $asset
+            if ($LASTEXITCODE -ne 0) { throw "Inno Setup installer was not downloaded" }
+          }
+          if (-not (Test-Path $setup) -or (Get-Item $setup).Length -lt 1000000) {
+            throw "Inno Setup installer was not downloaded"
+          }
+          Start-Process $setup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS" -Wait
+          $iscc = @(
+            "${env:ProgramFiles}\Inno Setup 7\ISCC.exe",
+            "${env:ProgramFiles(x86)}\Inno Setup 7\ISCC.exe"
+          ) | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) { throw "ISCC.exe was not installed" }
+          "iscc=$iscc" >> $env:GITHUB_ENV
 
       - name: Compile installer
         shell: pwsh
         run: |
-          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) { throw "ISCC.exe was not installed" }
-          & $iscc "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer/news.iss
+          if (-not $env:iscc -or -not (Test-Path $env:iscc)) { throw "ISCC.exe was not installed" }
+          & $env:iscc "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer/news.iss
           $setup = "dist/News-Setup-${{ steps.ver.outputs.version }}.exe"
           if (-not (Test-Path $setup)) { throw "Installer was not written: $setup" }
 
