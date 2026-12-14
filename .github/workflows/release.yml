@@ -40,11 +40,12 @@ jobs:
           Copy-Item resources/app_icon.ico app/windows/runner/resources/app_icon.ico -Force
 
       - name: Build Windows release
+        shell: pwsh
         working-directory: app
         run: |
           flutter pub get
           dart run flutter_launcher_icons
-          copy /Y ..\resources\app_icon.ico windows\runner\resources\app_icon.ico
+          Copy-Item ..\resources\app_icon.ico windows\runner\resources\app_icon.ico -Force
           flutter build windows --release
 
       - name: Bundle VC++ runtime and stage dist
