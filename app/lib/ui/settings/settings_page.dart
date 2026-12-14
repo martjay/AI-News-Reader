@@ -8,8 +8,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/input_check.dart';
 import '../../core/news_controller.dart';
 import '../../core/settings.dart';
+import '../../core/update_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/tokens.dart';
+import 'update_dialog.dart';
 
 const _authorQq = '398511660';
 
@@ -254,6 +256,18 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         const SizedBox(height: AppTokens.s8),
         Text(l10n.aboutBody, style: TextStyle(color: p.fgMuted, fontSize: AppTokens.body, height: 1.6)),
         const SizedBox(height: AppTokens.s12),
+        _VersionLine(palette: p),
+        if (Platform.isWindows) ...[
+          const SizedBox(height: AppTokens.s8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: () => _checkUpdate(context),
+              child: Text(l10n.checkForUpdate),
+            ),
+          ),
+        ],
+        const SizedBox(height: AppTokens.s12),
         _CopyAuthorRow(
           palette: p,
           label: l10n.authorQq,
@@ -261,6 +275,36 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           onTap: () => _copyAuthorQq(context),
         ),
       ],
+    );
+  }
+
+  Future<void> _checkUpdate(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final notifier = ref.read(updateProvider.notifier);
+    final offer = await notifier.check();
+    if (!context.mounted) return;
+    final view = ref.read(updateProvider);
+    if (view.phase == UpdatePhase.upToDate) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.upToDate)));
+      return;
+    }
+    if (offer == null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.updateCheckFailed)));
+      return;
+    }
+    if (!offer.hasInstaller) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.updateNoInstaller)));
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => AppUpdateDialog(
+        currentVersion: view.current,
+        offer: offer,
+        onLater: () => notifier.dismiss(offer.version),
+        download: (onProgress) => notifier.downloadAndOpen(onProgress),
+      ),
     );
   }
 
@@ -353,6 +397,30 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         child,
       ],
     );
+  }
+}
+
+class _VersionLine extends ConsumerStatefulWidget {
+  const _VersionLine({required this.palette});
+
+  final AppPalette palette;
+
+  @override
+  ConsumerState<_VersionLine> createState() => _VersionLineState();
+}
+
+class _VersionLineState extends ConsumerState<_VersionLine> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => ref.read(updateProvider.notifier).loadVersion());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final version = ref.watch(updateProvider).current;
+    return Text(l10n.currentVersion(version), style: TextStyle(color: widget.palette.fg, fontSize: AppTokens.body));
   }
 }
 

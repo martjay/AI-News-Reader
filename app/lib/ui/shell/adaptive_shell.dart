@@ -9,6 +9,7 @@ import '../../core/news_controller.dart';
 import '../../core/settings.dart';
 import '../../l10n/app_localizations.dart';
 import '../article/article_pane.dart';
+import '../settings/update_dialog.dart';
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/paper_grain.dart';
@@ -95,6 +96,7 @@ class AdaptiveShell extends ConsumerWidget {
       children: [
         ColoredBox(color: palette.bg, child: const SizedBox.expand()),
         PaperGrain(color: palette.fg),
+        const UpdatePromptHost(),
         if (wide)
           Row(
             children: [

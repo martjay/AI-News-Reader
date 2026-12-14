@@ -246,6 +246,41 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sourcesReorderHint => 'Hold and drag to reorder';
 
   @override
+  String get checkSources => 'Check sources';
+
+  @override
+  String checkingSources(int done, int total) {
+    return 'Checking $done/$total';
+  }
+
+  @override
+  String sourcesDeactivated(int n) {
+    return 'Turned off $n sources that failed';
+  }
+
+  @override
+  String get sourcesAllReachable => 'Every source opened';
+
+  @override
+  String get sourcesCheckOutage =>
+      'Network is down. No sources were turned off';
+
+  @override
+  String get sourcesCheckBusy =>
+      'An update is running. Try the check again in a moment';
+
+  @override
+  String get sourcesCheckFailed => 'The check did not finish';
+
+  @override
+  String get sourcesCheckNone => 'No sources are turned on';
+
+  @override
+  String sourcesCheckUnchecked(int n) {
+    return '$n sources could not be checked, so they stayed on';
+  }
+
+  @override
   String get markAllRead => 'Mark all read';
 
   @override
@@ -450,4 +485,54 @@ class AppLocalizationsEn extends AppLocalizations {
   String relativeDays(int n) {
     return '$n days ago';
   }
+
+  @override
+  String currentVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get checkForUpdate => 'Check for updates';
+
+  @override
+  String get checkingForUpdate => 'Checking for updates';
+
+  @override
+  String get upToDate => 'You are up to date';
+
+  @override
+  String updateAvailable(String version) {
+    return 'New version $version';
+  }
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateDownload => 'Download and open installer';
+
+  @override
+  String get updateDownloading => 'Downloading the installer';
+
+  @override
+  String get updateOpened =>
+      'The installer is open. Finish it in that window. Windows will ask for administrator approval. Nothing is installed automatically.';
+
+  @override
+  String get updatePromptBody =>
+      'When the download finishes, the installer window opens. You confirm the installation there.';
+
+  @override
+  String get updateNoInstaller => 'This version has no Windows installer.';
+
+  @override
+  String get updateCheckFailed =>
+      'Could not read the latest version. The app tries a GitHub mirror when the system proxy is unreachable, and the mirror did not answer either.';
+
+  @override
+  String get updateDownloadFailed =>
+      'The installer did not finish downloading.';
+
+  @override
+  String get updateBadPackage => 'The downloaded file is not an installer.';
 }

@@ -1,0 +1,92 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.38.5"
+          cache: true
+
+      - name: Read version
+        id: ver
+        shell: pwsh
+        run: |
+          $raw = Get-Content app/pubspec.yaml | Where-Object { $_ -match '^version:\s*' } | Select-Object -First 1
+          $version = (($raw -replace 'version:\s*', '') -split '\+')[0].Trim()
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Bad pubspec version: $raw" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Prepare assets
+        shell: pwsh
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools/apply_snapshot_repo.ps1
+          New-Item -ItemType Directory -Force -Path app/assets/config, app/assets/data | Out-Null
+          Copy-Item config/sources.yaml app/assets/config/sources.yaml -Force
+          if (Test-Path data/snapshot.json) {
+            Copy-Item data/snapshot.json app/assets/data/snapshot.json -Force
+          }
+          Copy-Item resources/app_icon.ico app/windows/runner/resources/app_icon.ico -Force
+
+      - name: Build Windows release
+        working-directory: app
+        run: |
+          flutter pub get
+          dart run flutter_launcher_icons
+          copy /Y ..\resources\app_icon.ico windows\runner\resources\app_icon.ico
+          flutter build windows --release
+
+      - name: Bundle VC++ runtime and stage dist
+        shell: pwsh
+        run: |
+          $out = "app/build/windows/x64/runner/Release"
+          if (-not (Test-Path "$out/News.exe")) { throw "News.exe was not built" }
+          $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
+          $crt = & $vswhere -latest -find "VC\Redist\MSVC\*\x64\Microsoft.VC14*.CRT\msvcp140.dll" | Select-Object -First 1
+          if ($crt) {
+            $dir = Split-Path $crt
+            foreach ($name in @("msvcp140.dll", "vcruntime140.dll", "vcruntime140_1.dll", "msvcp140_1.dll", "msvcp140_2.dll")) {
+              $file = Join-Path $dir $name
+              if (Test-Path $file) { Copy-Item $file $out -Force }
+            }
+          }
+          $dist = "dist/News-windows"
+          if (Test-Path $dist) { Remove-Item $dist -Recurse -Force }
+          New-Item -ItemType Directory -Force -Path $dist | Out-Null
+          Copy-Item "$out/*" $dist -Recurse -Force
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Compile installer
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe was not installed" }
+          & $iscc "/DMyAppVersion=${{ steps.ver.outputs.version }}" installer/news.iss
+          $setup = "dist/News-Setup-${{ steps.ver.outputs.version }}.exe"
+          if (-not (Test-Path $setup)) { throw "Installer was not written: $setup" }
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/News-Setup-${{ steps.ver.outputs.version }}.exe
+          generate_release_notes: true
+          body: |
+            Windows 安装包是 `News-Setup-${{ steps.ver.outputs.version }}.exe`。
+            运行后会出现安装窗口，需要你自己确认安装，安装时会请求管理员权限。
+            已安装的版本可以在「我的」里检查更新。下载默认走系统代理，连不上时改用 GitHub 镜像。
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

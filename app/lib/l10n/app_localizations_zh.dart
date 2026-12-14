@@ -239,6 +239,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sourcesReorderHint => '长按拖动调整顺序';
 
   @override
+  String get checkSources => '检测订阅源';
+
+  @override
+  String checkingSources(int done, int total) {
+    return '正在检测 $done/$total';
+  }
+
+  @override
+  String sourcesDeactivated(int n) {
+    return '已关闭 $n 个打不开的订阅源';
+  }
+
+  @override
+  String get sourcesAllReachable => '订阅源都可以打开';
+
+  @override
+  String get sourcesCheckOutage => '网络不通，没有关闭订阅源';
+
+  @override
+  String get sourcesCheckBusy => '正在更新，请稍后再检测';
+
+  @override
+  String get sourcesCheckFailed => '检测没有完成';
+
+  @override
+  String get sourcesCheckNone => '没有已开启的订阅源';
+
+  @override
+  String sourcesCheckUnchecked(int n) {
+    return '有 $n 个源没能确认，没有关闭';
+  }
+
+  @override
   String get markAllRead => '全部标为已读';
 
   @override
@@ -437,4 +470,50 @@ class AppLocalizationsZh extends AppLocalizations {
   String relativeDays(int n) {
     return '$n 天前';
   }
+
+  @override
+  String currentVersion(String version) {
+    return '当前版本 $version';
+  }
+
+  @override
+  String get checkForUpdate => '检查更新';
+
+  @override
+  String get checkingForUpdate => '正在检查更新';
+
+  @override
+  String get upToDate => '已是最新版本';
+
+  @override
+  String updateAvailable(String version) {
+    return '发现新版本 $version';
+  }
+
+  @override
+  String get updateLater => '稍后';
+
+  @override
+  String get updateDownload => '下载并打开安装程序';
+
+  @override
+  String get updateDownloading => '正在下载安装包';
+
+  @override
+  String get updateOpened => '安装程序已打开。请在窗口里完成安装，安装时会请求管理员权限。程序不会自动安装。';
+
+  @override
+  String get updatePromptBody => '下载完成后会打开安装程序。你在安装窗口里自己确认安装即可。';
+
+  @override
+  String get updateNoInstaller => '这个版本没有 Windows 安装包。';
+
+  @override
+  String get updateCheckFailed => '没有检查到版本。系统代理连不上时会改用 GitHub 镜像，这次镜像也没有返回结果。';
+
+  @override
+  String get updateDownloadFailed => '安装包没有下载完。';
+
+  @override
+  String get updateBadPackage => '下载到的文件不是安装程序。';
 }

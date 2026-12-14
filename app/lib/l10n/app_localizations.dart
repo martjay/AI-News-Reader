@@ -548,6 +548,60 @@ abstract class AppLocalizations {
   /// **'长按拖动调整顺序'**
   String get sourcesReorderHint;
 
+  /// No description provided for @checkSources.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测订阅源'**
+  String get checkSources;
+
+  /// No description provided for @checkingSources.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检测 {done}/{total}'**
+  String checkingSources(int done, int total);
+
+  /// No description provided for @sourcesDeactivated.
+  ///
+  /// In zh, this message translates to:
+  /// **'已关闭 {n} 个打不开的订阅源'**
+  String sourcesDeactivated(int n);
+
+  /// No description provided for @sourcesAllReachable.
+  ///
+  /// In zh, this message translates to:
+  /// **'订阅源都可以打开'**
+  String get sourcesAllReachable;
+
+  /// No description provided for @sourcesCheckOutage.
+  ///
+  /// In zh, this message translates to:
+  /// **'网络不通，没有关闭订阅源'**
+  String get sourcesCheckOutage;
+
+  /// No description provided for @sourcesCheckBusy.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在更新，请稍后再检测'**
+  String get sourcesCheckBusy;
+
+  /// No description provided for @sourcesCheckFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'检测没有完成'**
+  String get sourcesCheckFailed;
+
+  /// No description provided for @sourcesCheckNone.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有已开启的订阅源'**
+  String get sourcesCheckNone;
+
+  /// No description provided for @sourcesCheckUnchecked.
+  ///
+  /// In zh, this message translates to:
+  /// **'有 {n} 个源没能确认，没有关闭'**
+  String sourcesCheckUnchecked(int n);
+
   /// No description provided for @markAllRead.
   ///
   /// In zh, this message translates to:
@@ -907,6 +961,90 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'{n} 天前'**
   String relativeDays(int n);
+
+  /// No description provided for @currentVersion.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前版本 {version}'**
+  String currentVersion(String version);
+
+  /// No description provided for @checkForUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'检查更新'**
+  String get checkForUpdate;
+
+  /// No description provided for @checkingForUpdate.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在检查更新'**
+  String get checkingForUpdate;
+
+  /// No description provided for @upToDate.
+  ///
+  /// In zh, this message translates to:
+  /// **'已是最新版本'**
+  String get upToDate;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'发现新版本 {version}'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateLater.
+  ///
+  /// In zh, this message translates to:
+  /// **'稍后'**
+  String get updateLater;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载并打开安装程序'**
+  String get updateDownload;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在下载安装包'**
+  String get updateDownloading;
+
+  /// No description provided for @updateOpened.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装程序已打开。请在窗口里完成安装，安装时会请求管理员权限。程序不会自动安装。'**
+  String get updateOpened;
+
+  /// No description provided for @updatePromptBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载完成后会打开安装程序。你在安装窗口里自己确认安装即可。'**
+  String get updatePromptBody;
+
+  /// No description provided for @updateNoInstaller.
+  ///
+  /// In zh, this message translates to:
+  /// **'这个版本没有 Windows 安装包。'**
+  String get updateNoInstaller;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有检查到版本。系统代理连不上时会改用 GitHub 镜像，这次镜像也没有返回结果。'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'安装包没有下载完。'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateBadPackage.
+  ///
+  /// In zh, this message translates to:
+  /// **'下载到的文件不是安装程序。'**
+  String get updateBadPackage;
 }
 
 class _AppLocalizationsDelegate

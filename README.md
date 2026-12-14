@@ -6,9 +6,9 @@ Domestic RSS is fetched on the device. Overseas feeds are bundled as `data/snaps
 
 ## Download
 
-Version 1.0.0 packages are on the [release](https://github.com/martjay/AI-News-Reader/releases/tag/v1.0.0).
+Version 1.1.0 for Windows is on the [release](https://github.com/martjay/AI-News-Reader/releases/tag/v1.1.0). The Android package from [1.0.0](https://github.com/martjay/AI-News-Reader/releases/tag/v1.0.0) is unchanged.
 
-- **Windows:** download `News-windows.rar`, extract the whole folder, and run `News.exe`. Leave the exe next to the `data` folder and the bundled DLLs. The package already includes the Visual C++ runtime used by the release build.
+- **Windows:** download `News-Setup-1.1.0.exe` and run it. The installer window opens for you to confirm. It asks for administrator approval and does not install silently. After that, **Me** shows the version and can download a newer installer the same way. The download uses the Windows system proxy, and falls back to a GitHub mirror when that proxy cannot reach GitHub.
 - **Android:** download `News-android.apk` and install it. Allow installation from this source if the phone asks.
 
 ## Run

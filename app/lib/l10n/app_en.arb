@@ -83,6 +83,27 @@
   "boardsTitle": "Hot lists",
   "bySource": "By source",
   "sourcesReorderHint": "Hold and drag to reorder",
+  "checkSources": "Check sources",
+  "checkingSources": "Checking {done}/{total}",
+  "@checkingSources": {
+    "placeholders": {
+      "done": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "sourcesDeactivated": "Turned off {n} sources that failed",
+  "@sourcesDeactivated": {
+    "placeholders": { "n": { "type": "int" } }
+  },
+  "sourcesAllReachable": "Every source opened",
+  "sourcesCheckOutage": "Network is down. No sources were turned off",
+  "sourcesCheckBusy": "An update is running. Try the check again in a moment",
+  "sourcesCheckFailed": "The check did not finish",
+  "sourcesCheckNone": "No sources are turned on",
+  "sourcesCheckUnchecked": "{n} sources could not be checked, so they stayed on",
+  "@sourcesCheckUnchecked": {
+    "placeholders": { "n": { "type": "int" } }
+  },
   "markAllRead": "Mark all read",
   "newBadge": "New",
   "readingBody": "Loading article…",
@@ -180,5 +201,25 @@
   "relativeDays": "{n} days ago",
   "@relativeDays": {
     "placeholders": { "n": { "type": "int" } }
-  }
+  },
+  "currentVersion": "Version {version}",
+  "@currentVersion": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "checkForUpdate": "Check for updates",
+  "checkingForUpdate": "Checking for updates",
+  "upToDate": "You are up to date",
+  "updateAvailable": "New version {version}",
+  "@updateAvailable": {
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "updateLater": "Later",
+  "updateDownload": "Download and open installer",
+  "updateDownloading": "Downloading the installer",
+  "updateOpened": "The installer is open. Finish it in that window. Windows will ask for administrator approval. Nothing is installed automatically.",
+  "updatePromptBody": "When the download finishes, the installer window opens. You confirm the installation there.",
+  "updateNoInstaller": "This version has no Windows installer.",
+  "updateCheckFailed": "Could not read the latest version. The app tries a GitHub mirror when the system proxy is unreachable, and the mirror did not answer either.",
+  "updateDownloadFailed": "The installer did not finish downloading.",
+  "updateBadPackage": "The downloaded file is not an installer."
 }
