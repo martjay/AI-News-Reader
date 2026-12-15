@@ -520,7 +520,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updatePromptBody =>
-      'When the download finishes, the installer window opens. You confirm the installation there.';
+      'When the download finishes, News closes and the installer window opens. You confirm the installation there.';
 
   @override
   String get updateNoInstaller => 'This version has no Windows installer.';

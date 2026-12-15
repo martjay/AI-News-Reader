@@ -1019,7 +1019,7 @@ abstract class AppLocalizations {
   /// No description provided for @updatePromptBody.
   ///
   /// In zh, this message translates to:
-  /// **'下载完成后会打开安装程序。你在安装窗口里自己确认安装即可。'**
+  /// **'下载完成后会关闭新闻，并打开安装程序。你在安装窗口里自己确认安装即可。'**
   String get updatePromptBody;
 
   /// No description provided for @updateNoInstaller.

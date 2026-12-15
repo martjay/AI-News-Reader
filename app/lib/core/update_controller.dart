@@ -114,7 +114,8 @@ class UpdateController extends Notifier<UpdateView> {
         },
       );
       await openElevatedInstaller(dest.path);
-      state = state.copyWith(phase: UpdatePhase.opening, clearProgress: true);
+      // The setup window is a separate process. Leave so it can replace this copy.
+      exit(0);
     } on UpdateRequestException catch (error) {
       final cause = error.cause;
       final badPackage = cause is UpdateRequestException && cause.message == 'not an exe';
@@ -140,10 +141,8 @@ Future<void> openElevatedInstaller(String exePath) async {
   if (!Platform.isWindows) {
     throw UpdateRequestException('installer launch is windows only');
   }
-  final command = powershellRunAs(exePath);
-  await Process.start(
-    'powershell.exe',
-    ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', command],
-    mode: ProcessStartMode.detached,
-  );
+  if (!fileLooksLikeWindowsExe(File(exePath))) {
+    throw UpdateRequestException('not an exe');
+  }
+  await Process.start(exePath, installerLaunchArguments(exePath), mode: ProcessStartMode.detached);
 }

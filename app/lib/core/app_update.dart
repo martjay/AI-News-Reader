@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Version baked into this build. Pubspec `version:` stays the source of truth.
-const embeddedAppVersion = '1.1.2';
+const embeddedAppVersion = '1.1.3';
 
 const updateRepo = 'martjay/AI-News-Reader';
 
@@ -305,10 +305,13 @@ bool fileLooksLikeWindowsExe(File file) {
   }
 }
 
-/// Opens the installer window with the admin consent prompt. No silent flags.
-String powershellRunAs(String exePath) {
-  final quoted = "'${exePath.replaceAll("'", "''")}'";
-  return 'Start-Process -FilePath $quoted -Verb RunAs';
+/// The setup exe shows its own window and asks for administrator approval.
+/// Arguments stay empty so nothing is installed silently.
+List<String> installerLaunchArguments(String exePath) {
+  if (!exePath.toLowerCase().endsWith('.exe')) {
+    throw UpdateRequestException('not an exe');
+  }
+  return const [];
 }
 
 bool shouldPromptUpdate({required String? dismissed, required AppVersion available}) {

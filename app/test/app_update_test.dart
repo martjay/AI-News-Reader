@@ -40,11 +40,11 @@ void main() {
     expect(mirrorWrap('https://gh-proxy.com/', asset), 'https://gh-proxy.com/$asset');
   });
 
-  test('run-as command opens the installer ui and does not install silently', () {
-    final command = powershellRunAs(r'C:\Users\tianj\AppData\Local\Temp\News-Setup-1.1.0.exe');
-    expect(command, "Start-Process -FilePath 'C:\\Users\\tianj\\AppData\\Local\\Temp\\News-Setup-1.1.0.exe' -Verb RunAs");
-    expect(command.toLowerCase(), isNot(contains('silent')));
-    expect(command.toLowerCase(), isNot(contains('/sp-')));
+  test('installer launch is the setup exe itself and does not install silently', () {
+    const exePath = r'C:\Users\tianj\AppData\Local\Temp\News-Setup-1.1.0.exe';
+    expect(installerLaunchArguments(exePath), isEmpty);
+    expect(exePath.toLowerCase(), isNot(contains('silent')));
+    expect(exePath.toLowerCase(), isNot(contains('/sp-')));
   });
 
   test('a dismissed version stays quiet until a newer one exists', () {
@@ -165,7 +165,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('发现新版本 9.9.9'), findsOneWidget);
     expect(find.text('当前版本 1.1.0'), findsOneWidget);
-    expect(find.text('下载完成后会打开安装程序。你在安装窗口里自己确认安装即可。'), findsOneWidget);
+    expect(find.text('下载完成后会关闭新闻，并打开安装程序。你在安装窗口里自己确认安装即可。'), findsOneWidget);
     await tester.tap(find.text('下载并打开安装程序'));
     await tester.pumpAndSettle();
     expect(downloads, 1);

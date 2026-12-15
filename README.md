@@ -6,9 +6,9 @@ Domestic RSS is fetched on the device. Overseas feeds are bundled as `data/snaps
 
 ## Download
 
-Version 1.1.2 is on the [release](https://github.com/martjay/AI-News-Reader/releases/tag/v1.1.2).
+Version 1.1.3 is on the [release](https://github.com/martjay/AI-News-Reader/releases/tag/v1.1.3).
 
-- **Windows:** download `News-Setup-1.1.2.exe` and run it. The installer window opens for you to confirm. It asks for administrator approval and does not install silently. After that, **Me** shows the version and can download a newer installer the same way. The download uses the Windows system proxy, and falls back to a GitHub mirror when that proxy cannot reach GitHub.
+- **Windows:** download `News-Setup-1.1.3.exe` and run it. The installer window opens for you to confirm. It asks for administrator approval and does not install silently. After that, **Me** shows the version and can download a newer installer the same way. The download uses the Windows system proxy, and falls back to a GitHub mirror when that proxy cannot reach GitHub.
 
 ## Run
 

@@ -503,7 +503,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get updateOpened => '安装程序已打开。请在窗口里完成安装，安装时会请求管理员权限。程序不会自动安装。';
 
   @override
-  String get updatePromptBody => '下载完成后会打开安装程序。你在安装窗口里自己确认安装即可。';
+  String get updatePromptBody => '下载完成后会关闭新闻，并打开安装程序。你在安装窗口里自己确认安装即可。';
 
   @override
   String get updateNoInstaller => '这个版本没有 Windows 安装包。';
