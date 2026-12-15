@@ -178,7 +178,7 @@ jobs:
             exit 1
           fi
           yes | "$sm" --licenses >/dev/null || true
-          "$sm" --install "ndk;25.0.5.1" "ndk;28.2.13676358"
+          "$sm" --install "ndk;28.2.13676358"
 
       - name: Build release APK
         working-directory: app
