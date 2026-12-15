@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Version baked into this build. Pubspec `version:` stays the source of truth.
-const embeddedAppVersion = '1.1.1';
+const embeddedAppVersion = '1.1.2';
 
 const updateRepo = 'martjay/AI-News-Reader';
 

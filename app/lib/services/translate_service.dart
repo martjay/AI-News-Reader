@@ -17,10 +17,12 @@ class TranslateException implements Exception {
 }
 
 class TranslateService {
-  TranslateService({FetchClient? client, Duration timeout = const Duration(seconds: 20)})
-      : _client = client ?? FetchClient(timeout: timeout);
+  TranslateService({FetchClient? client, Duration timeout = const Duration(seconds: 8)})
+      : _client = client ??
+            FetchClient(timeout: timeout, connectionTimeout: const Duration(seconds: 4));
 
   final FetchClient _client;
+  String? _freeBackend;
 
   Future<String> translateToZh(
     String text,
@@ -65,19 +67,46 @@ class TranslateService {
         debugPrint('LLM translate failed, falling back: ${e.runtimeType}\n$st');
       }
     }
-    try {
-      return await _viaTransmart(text);
-    } catch (transmart) {
+    final pinned = _freeBackend;
+    if (pinned != null) {
       try {
-        return await _viaMyMemory(text);
-      } catch (memory) {
-        try {
-          return await _viaGoogle(text);
-        } catch (google) {
-          throw TranslateException('google', google, previous: [transmart, memory]);
-        }
+        return await _callFree(pinned, text);
+      } catch (e, st) {
+        debugPrint('pinned translate $pinned failed: ${e.runtimeType}\n$st');
+        _freeBackend = null;
       }
     }
+    return _firstFreeBackend(text);
+  }
+
+  Future<String> _callFree(String backend, String text) {
+    return switch (backend) {
+      'transmart' => _viaTransmart(text),
+      'mymemory' => _viaMyMemory(text),
+      'google' => _viaGoogle(text),
+      _ => Future<String>.error(TranslateException(backend, 'unknown backend')),
+    };
+  }
+
+  Future<String> _firstFreeBackend(String text) {
+    final backends = <String>['google', 'transmart', 'mymemory'];
+    final done = Completer<String>();
+    var pending = backends.length;
+    final errors = <Object>[];
+    for (final backend in backends) {
+      _callFree(backend, text).then((value) {
+        if (done.isCompleted) return;
+        _freeBackend = backend;
+        done.complete(value);
+      }).catchError((Object error) {
+        errors.add(error);
+        pending--;
+        if (pending == 0 && !done.isCompleted) {
+          done.completeError(TranslateException(backend, error, previous: errors));
+        }
+      });
+    }
+    return done.future;
   }
 
   Future<String> _viaTransmart(String text) async {

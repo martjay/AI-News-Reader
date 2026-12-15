@@ -70,12 +70,14 @@ class DesktopTray with TrayListener, WindowListener {
     if (_quitting) return;
     _quitting = true;
     try {
-      await trayManager.destroy();
+      await windowManager.hide();
     } catch (e, st) {
-      debugPrint('tray destroy failed: $e\n$st');
+      debugPrint('hide before quit failed: $e\n$st');
     }
-    await windowManager.setPreventClose(false);
-    await windowManager.destroy();
+    // Closing the window through the engine waits out in-flight translation
+    // sockets and has crashed in flutter_windows.dll. The window is already
+    // hidden, so leave immediately.
+    exit(0);
   }
 
   @override
