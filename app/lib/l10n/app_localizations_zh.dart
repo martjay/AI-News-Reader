@@ -24,7 +24,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navSaved => '收藏';
 
   @override
-  String get navMe => '我的';
+  String get navMe => '设置';
 
   @override
   String get actionRefresh => '刷新';
@@ -66,10 +66,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get actionTheme => '主题';
 
   @override
-  String get themeLight => '浅色';
+  String get themeLight => '宣纸';
 
   @override
-  String get themeDark => '深色';
+  String get themeSepia => '暖纸';
+
+  @override
+  String get themeMist => '雾灰';
+
+  @override
+  String get themeDark => '夜墨';
+
+  @override
+  String get themeDusk => '暮蓝';
+
+  @override
+  String get themePine => '松绿';
 
   @override
   String get langZh => '中文';
@@ -314,6 +326,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyBilingual => '复制双语';
 
   @override
+  String get exportArticle => '导出';
+
+  @override
+  String get exportingArticle => '正在导出…';
+
+  @override
+  String get exportMarkdown => 'Markdown';
+
+  @override
+  String get exportHtml => 'HTML';
+
+  @override
+  String get exportDocx => 'Word';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportSaved => '文档已导出';
+
+  @override
+  String get exportFailed => '导出失败';
+
+  @override
+  String get exportEmpty => '没有可导出的正文';
+
+  @override
   String get ttsVoicesZh => '中文朗读人';
 
   @override
@@ -330,6 +369,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resumeSpeech => '继续';
+
+  @override
+  String get speechVolume => '音量';
 
   @override
   String get preparingSpeech => '正在生成...';
@@ -394,6 +436,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imageLoadFailed => '图片无法加载';
 
   @override
+  String get copyImage => '复制图片';
+
+  @override
+  String get imageCopied => '图片已复制';
+
+  @override
+  String get imageCopyFailed => '图片无法复制';
+
+  @override
   String relatedSources(int n) {
     return '$n 家来源';
   }
@@ -438,8 +489,85 @@ class AppLocalizationsZh extends AppLocalizations {
   String get showOriginal => '同时显示英文原文';
 
   @override
-  String get translationHint =>
-      '默认用腾讯交互翻译（国内可直连，无需代理）。填写 DeepSeek 或通义 API Key 后，译文会更稳、更像新闻口吻。';
+  String get translationHint => '按下面的顺序翻译，排在前面的优先。失败再试下一个。';
+
+  @override
+  String get translateOrderHint =>
+      '免费翻译可以直接拖动排序。填好密钥并打开开关的接口会按同样的顺序加入。每个接口可以填多把密钥；OpenAI 兼容接口还可以填多个模型，按填写顺序尝试。';
+
+  @override
+  String get translateAdd => '添加翻译接口';
+
+  @override
+  String get translateEdit => '编辑';
+
+  @override
+  String get translateDelete => '移除';
+
+  @override
+  String get translateFree => '免费';
+
+  @override
+  String get translateInactive => '未填写密钥，暂不参与翻译';
+
+  @override
+  String get translateReady => '已接入';
+
+  @override
+  String get translateName => '名称';
+
+  @override
+  String get translateKeys => '密钥';
+
+  @override
+  String get translateModels => '模型';
+
+  @override
+  String get translateAddKey => '添加密钥';
+
+  @override
+  String get translateAddModel => '添加模型';
+
+  @override
+  String get translateFetchModels => '拉取模型';
+
+  @override
+  String get translateTestConnection => '测试连通性';
+
+  @override
+  String get translateModelSearch => '搜索或填写模型 ID';
+
+  @override
+  String get translateModelSelected => '已选模型，翻译时按这个顺序尝试';
+
+  @override
+  String translateModelsFetched(int count) {
+    return '已拉取 $count 个模型';
+  }
+
+  @override
+  String get translateTestOk => '连通正常';
+
+  @override
+  String get translateNeedBase => '先填写接口地址';
+
+  @override
+  String get translateNeedKey => '先填写密钥';
+
+  @override
+  String get translateNeedModel => '先添加一个模型';
+
+  @override
+  String get translateNoMatch => '没有匹配的模型';
+
+  @override
+  String get translateCatalog => '接口上的模型';
+
+  @override
+  String get translateCatalogHint => '拉取后在这里搜索并勾选，勾中的会出现在左侧。';
+
+  @override
+  String get translateAppId => '应用 ID';
 
   @override
   String get translationApiKey => 'API Key（可选）';

@@ -286,17 +286,17 @@ class NewsDatabase {
     return ArticleRecord(
       saved: (row['saved'] as int? ?? 0) == 1,
       read: (row['read'] as int? ?? 0) == 1,
-      titleZh: row['title_zh'] as String? ?? '',
-      summaryZh: row['summary_zh'] as String? ?? '',
-      body: row['body'] as String? ?? '',
-      bodyZh: row['body_zh'] as String? ?? '',
+      titleZh: wellFormed(row['title_zh'] as String? ?? ''),
+      summaryZh: wellFormed(row['summary_zh'] as String? ?? ''),
+      body: wellFormed(row['body'] as String? ?? ''),
+      bodyZh: wellFormed(row['body_zh'] as String? ?? ''),
       bodyStatus: row['body_status'] as String? ?? '',
       item: NewsItem(
-        id: row['id'] as String,
+        id: wellFormed(row['id'] as String),
         sourceId: row['source_id'] as String,
-        title: row['title'] as String,
-        url: row['url'] as String,
-        summary: row['summary'] as String,
+        title: wellFormed(row['title'] as String),
+        url: wellFormed(row['url'] as String),
+        summary: wellFormed(row['summary'] as String),
         pubDate: row['pub_ms'] == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row['pub_ms'] as int),

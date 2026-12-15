@@ -74,41 +74,7 @@ class SourceFetcher {
     if (lead.startsWith('<!DOCTYPE') || lead.toLowerCase().startsWith('<html')) {
       throw Exception('Expected RSS, got HTML from $feedUrl');
     }
-    final doc = XmlDocument.parse(xmlText);
-    final items = <NewsItem>[];
-    final rssItems = doc.findAllElements('item');
-    if (rssItems.isNotEmpty) {
-      for (final node in rssItems) {
-        final title = _text(node, 'title');
-        final link = _text(node, 'link');
-        if (title.isEmpty || link.isEmpty) continue;
-        items.add(makeItem(
-          sourceId: source.id,
-          title: _strip(title),
-          url: link.trim(),
-          summary: _strip(_text(node, 'description')),
-          pubDate: _date(_text(node, 'pubDate')),
-        ));
-      }
-      return items;
-    }
-    for (final node in doc.findAllElements('entry')) {
-      final title = _text(node, 'title');
-      var link = '';
-      for (final l in node.findElements('link')) {
-        link = l.getAttribute('href') ?? l.innerText;
-        if (link.isNotEmpty) break;
-      }
-      if (title.isEmpty || link.isEmpty) continue;
-      items.add(makeItem(
-        sourceId: source.id,
-        title: _strip(title),
-        url: link.trim(),
-        summary: _strip(_text(node, 'summary').isEmpty ? _text(node, 'content') : _text(node, 'summary')),
-        pubDate: _date(_text(node, 'updated').isEmpty ? _text(node, 'published') : _text(node, 'updated')),
-      ));
-    }
-    return items;
+    return rssItemsFromXml(source.id, xmlText);
   }
 
   Future<List<NewsItem>> _sspai(SourceDef source) async {
@@ -189,26 +155,62 @@ class SourceFetcher {
     }
     return items;
   }
+}
 
-  String _text(XmlElement node, String name) {
-    final els = node.findElements(name);
-    if (els.isEmpty) return '';
-    return els.first.innerText;
+List<NewsItem> rssItemsFromXml(String sourceId, String xmlText) {
+  final doc = XmlDocument.parse(xmlText);
+  final items = <NewsItem>[];
+  final rssItems = doc.findAllElements('item');
+  if (rssItems.isNotEmpty) {
+    for (final node in rssItems) {
+      final title = _rssText(node, 'title');
+      final link = _rssText(node, 'link');
+      if (title.isEmpty || link.isEmpty) continue;
+      items.add(makeItem(
+        sourceId: sourceId,
+        title: _rssStrip(title),
+        url: link.trim(),
+        summary: _rssStrip(_rssText(node, 'description')),
+        pubDate: _rssDate(_rssText(node, 'pubDate')),
+      ));
+    }
+    return items;
   }
+  for (final node in doc.findAllElements('entry')) {
+    final title = _rssText(node, 'title');
+    var link = '';
+    for (final candidate in node.findElements('link')) {
+      link = candidate.getAttribute('href') ?? candidate.innerText;
+      if (link.isNotEmpty) break;
+    }
+    if (title.isEmpty || link.isEmpty) continue;
+    final summary = _rssText(node, 'summary');
+    items.add(makeItem(
+      sourceId: sourceId,
+      title: _rssStrip(title),
+      url: link.trim(),
+      summary: _rssStrip(summary.isEmpty ? _rssText(node, 'content') : summary),
+      pubDate: _rssDate(_rssText(node, 'updated').isEmpty ? _rssText(node, 'published') : _rssText(node, 'updated')),
+    ));
+  }
+  return items;
+}
 
-  String _strip(String html) {
-    return html
-        .replaceAll(RegExp(r'<[^>]+>'), ' ')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trim();
-  }
+String _rssText(XmlElement node, String name) {
+  final els = node.findElements(name);
+  if (els.isEmpty) return '';
+  return els.first.innerText;
+}
 
-  DateTime? _date(String raw) {
-    if (raw.isEmpty) return null;
-    final iso = DateTime.tryParse(raw);
-    if (iso != null) return iso.toLocal();
-    return parseRssDate(raw);
-  }
+String _rssStrip(String html) {
+  return html.replaceAll(RegExp(r'<[^>]+>'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+}
+
+DateTime? _rssDate(String raw) {
+  if (raw.isEmpty) return null;
+  final iso = DateTime.tryParse(raw);
+  if (iso != null) return iso.toLocal();
+  return parseRssDate(raw);
 }
 
 DateTime? parseRssDate(String raw) {

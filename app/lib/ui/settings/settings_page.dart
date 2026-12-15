@@ -11,6 +11,7 @@ import '../../core/settings.dart';
 import '../../core/update_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/tokens.dart';
+import 'translate_setup.dart';
 import 'update_dialog.dart';
 
 const _authorQq = '398511660';
@@ -27,11 +28,7 @@ class SettingsPage extends ConsumerStatefulWidget {
 class _SettingsPageState extends ConsumerState<SettingsPage> {
   late final TextEditingController _repo;
   late final TextEditingController _url;
-  late final TextEditingController _apiKey;
-  late final TextEditingController _baseUrl;
-  late final TextEditingController _model;
   late final TextEditingController _proxy;
-  bool _showApiKey = false;
 
   @override
   void initState() {
@@ -39,9 +36,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     final s = ref.read(settingsProvider);
     _repo = TextEditingController(text: s.snapshotRepo);
     _url = TextEditingController(text: s.snapshotUrl);
-    _apiKey = TextEditingController(text: s.translationApiKey);
-    _baseUrl = TextEditingController(text: s.translationBaseUrl);
-    _model = TextEditingController(text: s.translationModel);
     _proxy = TextEditingController(text: s.proxyUrl);
   }
 
@@ -49,9 +43,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
   void dispose() {
     _repo.dispose();
     _url.dispose();
-    _apiKey.dispose();
-    _baseUrl.dispose();
-    _model.dispose();
     _proxy.dispose();
     super.dispose();
   }
@@ -76,14 +67,24 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
           onSelectionChanged: (v) => ref.read(settingsProvider.notifier).mutate((current) => current.copyWith(language: v.first)),
         )),
         const SizedBox(height: AppTokens.s12),
-        _row(p, l10n.actionTheme, SegmentedButton<String>(
-          segments: [
-            ButtonSegment(value: 'light', label: Text(l10n.themeLight)),
-            ButtonSegment(value: 'dark', label: Text(l10n.themeDark)),
-          ],
-          selected: {settings.theme},
-          onSelectionChanged: (v) => ref.read(settingsProvider.notifier).mutate((current) => current.copyWith(theme: v.first)),
-        )),
+        _row(
+          p,
+          l10n.actionTheme,
+          Wrap(
+            spacing: AppTokens.s8,
+            runSpacing: AppTokens.s8,
+            children: [
+              for (final choice in AppPalette.all)
+                _ThemeChoice(
+                  page: p,
+                  choice: choice,
+                  label: _themeLabel(l10n, choice.id),
+                  selected: settings.theme == choice.id,
+                  onTap: () => ref.read(settingsProvider.notifier).mutate((current) => current.copyWith(theme: choice.id)),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: AppTokens.s12),
         Text(l10n.fontSize, style: TextStyle(color: p.fgMuted, fontSize: AppTokens.caption)),
         Slider(
@@ -99,6 +100,14 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         Text(l10n.settingsSectionTranslate, style: AppType.section(p.fg)),
         const SizedBox(height: AppTokens.s8),
         Text(l10n.translationHint, style: TextStyle(color: p.fgMuted, fontSize: AppTokens.caption, height: 1.5)),
+        const SizedBox(height: AppTokens.s12),
+        TranslateSetup(
+          palette: p,
+          settings: settings,
+          onChanged: (providers) {
+            ref.read(settingsProvider.notifier).mutate((current) => current.copyWith(providers: providers));
+          },
+        ),
         _inlineSwitch(
           p,
           l10n.autoTranslate,
@@ -171,51 +180,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                   onPressed: () async {
                     final saved = await _saveProxy(context);
                     if (saved) ref.read(newsProvider.notifier).refresh();
-                  },
-                  child: Text(l10n.done),
-                ),
-              ),
-              const SizedBox(height: AppTokens.s16),
-              Text(l10n.translationApiKey, style: TextStyle(color: p.fgMuted, fontSize: AppTokens.caption)),
-              const SizedBox(height: AppTokens.s8),
-              TextField(
-                controller: _apiKey,
-                obscureText: !_showApiKey,
-                style: TextStyle(color: p.inputFg, fontSize: AppTokens.body),
-                decoration: InputDecoration(
-                  hintText: 'sk-...',
-                  suffixIcon: IconButton(
-                    onPressed: () => setState(() => _showApiKey = !_showApiKey),
-                    icon: Icon(_showApiKey ? LucideIcons.eyeOff : LucideIcons.eye, size: 18, color: p.fgMuted),
-                  ),
-                ),
-                onSubmitted: (_) => _saveTranslate(context),
-              ),
-              const SizedBox(height: AppTokens.s12),
-              Text(l10n.translationBaseUrl, style: TextStyle(color: p.fgMuted, fontSize: AppTokens.caption)),
-              const SizedBox(height: AppTokens.s8),
-              TextField(
-                controller: _baseUrl,
-                style: TextStyle(color: p.inputFg, fontSize: AppTokens.body),
-                decoration: const InputDecoration(hintText: 'https://api.deepseek.com/v1'),
-                onSubmitted: (_) => _saveTranslate(context),
-              ),
-              const SizedBox(height: AppTokens.s12),
-              Text(l10n.translationModel, style: TextStyle(color: p.fgMuted, fontSize: AppTokens.caption)),
-              const SizedBox(height: AppTokens.s8),
-              TextField(
-                controller: _model,
-                style: TextStyle(color: p.inputFg, fontSize: AppTokens.body),
-                decoration: const InputDecoration(hintText: 'deepseek-chat'),
-                onSubmitted: (_) => _saveTranslate(context),
-              ),
-              const SizedBox(height: AppTokens.s8),
-              Align(
-                alignment: Alignment.centerLeft,
-                child: OutlinedButton(
-                  onPressed: () {
-                    _saveTranslate(context);
-                    ref.read(newsProvider.notifier).translatePending();
                   },
                   child: Text(l10n.done),
                 ),
@@ -348,19 +312,6 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
-  void _saveTranslate(BuildContext context) {
-    final base = _baseUrl.text.trim().isEmpty ? 'https://api.deepseek.com/v1' : _baseUrl.text.trim();
-    if (!_accept(context, acceptableHttpUrl(base))) return;
-    ref.read(settingsProvider.notifier).mutate(
-          (current) => current.copyWith(
-            translationApiKey: _apiKey.text.trim(),
-            translationBaseUrl: base,
-            translationModel: _model.text.trim().isEmpty ? 'deepseek-chat' : _model.text.trim(),
-          ),
-        );
-    _notifySaved(context);
-  }
-
   Widget _inlineSwitch(AppPalette p, String label, bool value, ValueChanged<bool> onChanged) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -388,6 +339,17 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
     );
   }
 
+  String _themeLabel(AppLocalizations l10n, String id) {
+    return switch (id) {
+      'light' => l10n.themeLight,
+      'sepia' => l10n.themeSepia,
+      'mist' => l10n.themeMist,
+      'dusk' => l10n.themeDusk,
+      'pine' => l10n.themePine,
+      _ => l10n.themeDark,
+    };
+  }
+
   Widget _row(AppPalette p, String label, Widget child) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -396,6 +358,72 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
         const SizedBox(height: AppTokens.s8),
         child,
       ],
+    );
+  }
+}
+
+class _ThemeChoice extends StatelessWidget {
+  const _ThemeChoice({
+    required this.page,
+    required this.choice,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppPalette page;
+  final AppPalette choice;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: selected ? page.bgMuted : page.bgElevated,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: selected ? page.primary : page.border, width: selected ? 1.5 : 1),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 12, 6),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 18,
+                height: 18,
+                alignment: Alignment.bottomRight,
+                decoration: BoxDecoration(
+                  color: choice.bg,
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(color: choice.border),
+                ),
+                child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: choice.primary,
+                    borderRadius: const BorderRadius.only(topLeft: Radius.circular(4), bottomRight: Radius.circular(4)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  color: page.fg,
+                  fontSize: 13,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

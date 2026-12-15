@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart';
@@ -16,6 +17,30 @@ class FetchClient {
 
   /// PAC-like directive: `PROXY host:port`, `DIRECT`, or null for environment.
   static String? findProxy;
+
+  static const directHosts = {
+    'transmart.qq.com',
+    'fanyi-api.baidu.com',
+    'openapi.youdao.com',
+    'api.interpreter.caiyunai.com',
+    'tmt.tencentcloudapi.com',
+    'mt.cn-hangzhou.aliyuncs.com',
+  };
+
+  static bool isLoopbackHost(String host) {
+    final value = host.toLowerCase();
+    return value == 'localhost' || value == '127.0.0.1' || value == '::1' || value == '[::1]';
+  }
+
+  /// Loopback and domestic translation hosts stay direct. A local proxy often
+  /// breaks the TLS handshake to those hosts, while overseas feeds still use
+  /// [directive].
+  static String proxyForRequest(Uri uri, String? directive) {
+    final host = uri.host.toLowerCase();
+    if (isLoopbackHost(host) || directHosts.contains(host)) return 'DIRECT';
+    if (directive == null || directive.isEmpty) return HttpClient.findProxyFromEnvironment(uri);
+    return directive;
+  }
 
   static const userAgent =
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36';
@@ -64,7 +89,8 @@ class FetchClient {
 
   Future<dynamic> getJson(String url, {Map<String, String>? headers}) async {
     final text = await getText(url, headers: headers);
-    return jsonDecode(text);
+    if (text.length < 24000) return jsonDecode(text);
+    return Isolate.run(() => jsonDecode(text));
   }
 
   Future<http.Response> postForm(
@@ -87,6 +113,25 @@ class FetchClient {
       throw Exception('HTTP ${response.statusCode} for $url');
     }
     return response;
+  }
+
+  Future<http.Response> sendPost(
+    String url,
+    Object body, {
+    Map<String, String>? headers,
+  }) {
+    return _client
+        .post(
+          Uri.parse(url),
+          headers: {
+            'User-Agent': userAgent,
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            ...?headers,
+          },
+          body: jsonEncode(body),
+        )
+        .timeout(timeout);
   }
 
   Future<dynamic> postJson(
@@ -117,12 +162,7 @@ class FetchClient {
   static http.Client _defaultClient(Duration? connectionTimeout) {
     final io = HttpClient();
     if (connectionTimeout != null) io.connectionTimeout = connectionTimeout;
-    final proxy = findProxy;
-    if (proxy != null && proxy.isNotEmpty) {
-      io.findProxy = (_) => proxy;
-    } else {
-      io.findProxy = HttpClient.findProxyFromEnvironment;
-    }
+    io.findProxy = (uri) => FetchClient.proxyForRequest(uri, findProxy);
     return IOClient(io);
   }
 }

@@ -14,3 +14,4 @@ export 'src/readable_sites.dart';
 export 'src/snapshot.dart';
 export 'src/snapshot_url.dart';
 export 'src/source_fetch.dart';
+export 'src/text_clean.dart';

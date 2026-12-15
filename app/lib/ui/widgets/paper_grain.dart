@@ -3,9 +3,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 class PaperGrain extends StatelessWidget {
-  const PaperGrain({super.key, required this.color});
+  const PaperGrain({super.key, required this.color, required this.tint});
 
   final Color color;
+  final Color tint;
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +21,7 @@ class PaperGrain extends StatelessWidget {
                 center: const Alignment(0.85, -1.05),
                 radius: 1.35,
                 colors: [
-                  Color(dark ? 0xFF7A94BE : 0xFF5A6A4C).withValues(alpha: dark ? 0.03 : 0.04),
+                  tint.withValues(alpha: dark ? 0.055 : 0.04),
                   Colors.transparent,
                 ],
               ),

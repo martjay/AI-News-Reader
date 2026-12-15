@@ -24,7 +24,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navSaved => 'Saved';
 
   @override
-  String get navMe => 'Me';
+  String get navMe => 'Settings';
 
   @override
   String get actionRefresh => 'Refresh';
@@ -66,10 +66,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actionTheme => 'Theme';
 
   @override
-  String get themeLight => 'Light';
+  String get themeLight => 'Paper';
 
   @override
-  String get themeDark => 'Dark';
+  String get themeSepia => 'Sepia';
+
+  @override
+  String get themeMist => 'Mist';
+
+  @override
+  String get themeDark => 'Ink';
+
+  @override
+  String get themeDusk => 'Dusk';
+
+  @override
+  String get themePine => 'Pine';
 
   @override
   String get langZh => '中文';
@@ -323,6 +335,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyBilingual => 'Copy bilingual';
 
   @override
+  String get exportArticle => 'Export';
+
+  @override
+  String get exportingArticle => 'Exporting…';
+
+  @override
+  String get exportMarkdown => 'Markdown';
+
+  @override
+  String get exportHtml => 'HTML';
+
+  @override
+  String get exportDocx => 'Word';
+
+  @override
+  String get exportPdf => 'PDF';
+
+  @override
+  String get exportSaved => 'Document saved';
+
+  @override
+  String get exportFailed => 'Couldn\'t export the document';
+
+  @override
+  String get exportEmpty => 'Nothing to export';
+
+  @override
   String get ttsVoicesZh => 'Chinese voices';
 
   @override
@@ -339,6 +378,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resumeSpeech => 'Resume';
+
+  @override
+  String get speechVolume => 'Volume';
 
   @override
   String get preparingSpeech => 'Generating...';
@@ -408,6 +450,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageLoadFailed => 'Image couldn\'t load';
 
   @override
+  String get copyImage => 'Copy image';
+
+  @override
+  String get imageCopied => 'Image copied';
+
+  @override
+  String get imageCopyFailed => 'Couldn\'t copy the image';
+
+  @override
   String relatedSources(int n) {
     return '$n sources';
   }
@@ -454,7 +505,86 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translationHint =>
-      'Uses Tencent Transmart by default (reachable in mainland China, no VPN). Add a DeepSeek or Qwen API key for more stable news-style wording.';
+      'Translation follows the list from top to bottom and falls through when one fails.';
+
+  @override
+  String get translateOrderHint =>
+      'Drag the free translators to reorder them. A service with a key and the switch on joins the same order. Each service can store several keys. An OpenAI-compatible service can also list several models, tried in the order you enter them.';
+
+  @override
+  String get translateAdd => 'Add a translation service';
+
+  @override
+  String get translateEdit => 'Edit';
+
+  @override
+  String get translateDelete => 'Remove';
+
+  @override
+  String get translateFree => 'Free';
+
+  @override
+  String get translateInactive => 'No key yet, so this service is skipped';
+
+  @override
+  String get translateReady => 'Ready';
+
+  @override
+  String get translateName => 'Name';
+
+  @override
+  String get translateKeys => 'keys';
+
+  @override
+  String get translateModels => 'Models';
+
+  @override
+  String get translateAddKey => 'Add a key';
+
+  @override
+  String get translateAddModel => 'Add a model';
+
+  @override
+  String get translateFetchModels => 'Fetch models';
+
+  @override
+  String get translateTestConnection => 'Test connection';
+
+  @override
+  String get translateModelSearch => 'Search or type a model id';
+
+  @override
+  String get translateModelSelected => 'Selected models, tried in this order';
+
+  @override
+  String translateModelsFetched(int count) {
+    return 'Fetched $count models';
+  }
+
+  @override
+  String get translateTestOk => 'Connection works';
+
+  @override
+  String get translateNeedBase => 'Enter the base URL first';
+
+  @override
+  String get translateNeedKey => 'Enter a key first';
+
+  @override
+  String get translateNeedModel => 'Add a model first';
+
+  @override
+  String get translateNoMatch => 'No matching models';
+
+  @override
+  String get translateCatalog => 'Models on this service';
+
+  @override
+  String get translateCatalogHint =>
+      'Fetch models, then search and tick them here. Ticked models appear on the left.';
+
+  @override
+  String get translateAppId => 'App ID';
 
   @override
   String get translationApiKey => 'API key (optional)';

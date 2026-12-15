@@ -80,6 +80,11 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   final _rowKeys = <String, GlobalKey>{};
   final _scroll = ScrollController();
   List<_FeedRow> _rows = const [];
+  List<String> _visibleIds = const [];
+  var _unreadTotal = 0;
+  var _visibleEmpty = true;
+  var _sourceEmpty = true;
+  int? _layoutToken;
 
   @override
   void initState() {
@@ -176,6 +181,21 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     ];
     final filter = resolveFeedSource(settings.feedFilter, sources.map((s) => s.id));
     final map = {for (final s in catalog.sources) s.id: s};
+    final newSinceMs = settings.newSinceMs == 0
+        ? DateTime.now().millisecondsSinceEpoch - const Duration(hours: 24).inMilliseconds
+        : settings.newSinceMs;
+    final layoutToken = Object.hash(
+      identityHashCode(records),
+      identityHashCode(statuses),
+      identityHashCode(catalog),
+      filter,
+      settings.isZh,
+      newSinceMs ~/ 60000,
+      order.join('\u0001'),
+      enabled.join('\u0001'),
+    );
+    if (layoutToken != _layoutToken) {
+      _layoutToken = layoutToken;
     final visible = [
       for (final r in records)
         if (enabled.contains(r.item.sourceId) && (filter == 'all' || r.item.sourceId == filter)) r,
@@ -184,11 +204,11 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       for (final r in visible)
         if (!r.read) r.item.id,
     };
-    final newSinceMs = settings.newSinceMs == 0
-        ? DateTime.now().subtract(const Duration(hours: 24)).millisecondsSinceEpoch
-        : settings.newSinceMs;
     final byId = {for (final r in visible) r.item.id: r};
-    final unreadTotal = unreadIds.length;
+    _unreadTotal = unreadIds.length;
+    _visibleEmpty = visible.isEmpty;
+    _sourceEmpty = !records.any((r) => enabled.contains(r.item.sourceId));
+    _visibleIds = [for (final r in visible) r.item.id];
 
     final feedItems = [
       for (final r in visible)
@@ -198,7 +218,6 @@ class _TodayPageState extends ConsumerState<TodayPage> {
       for (final r in visible)
         if (map[r.item.sourceId]?.board ?? false) r.item,
     ];
-
     final brief = filter == 'all' ? buildBrief(items: feedItems, unreadIds: unreadIds) : const <BriefStory>[];
     final briefIds = {for (final story in brief) ...story.memberIds};
     final boardSections = buildBySource(
@@ -222,7 +241,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           label: l10n.briefTitle,
           unread: brief.where((s) => unreadIds.contains(s.lead.id)).length,
           tightTop: true,
-          markAll: unreadTotal > 0,
+          markAll: _unreadTotal > 0,
         ),
       );
       for (final story in brief) {
@@ -272,6 +291,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     }
 
     _rows = rows;
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -281,7 +301,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           selectedId: filter,
           sources: sources,
           chinese: settings.isZh,
-          caption: unreadTotal > 0 ? l10n.unreadCount(unreadTotal) : (visible.isEmpty ? null : l10n.feedCount(visible.length)),
+          caption: _unreadTotal > 0 ? l10n.unreadCount(_unreadTotal) : (_visibleEmpty ? null : l10n.feedCount(_visibleIds.length)),
           onSelected: (next) {
             ref.read(settingsProvider.notifier).mutate((current) => current.copyWith(feedFilter: next));
             ref.read(newsProvider.notifier).translatePending();
@@ -291,7 +311,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
           child: RefreshIndicator(
             color: palette.primary,
             onRefresh: () => ref.read(newsProvider.notifier).refresh(),
-            child: visible.isEmpty
+            child: _visibleEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(),
                     children: [
@@ -299,7 +319,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                         height: 280,
                         child: EmptyState(
                           palette: palette,
-                          message: records.where((r) => enabled.contains(r.item.sourceId)).isEmpty
+                          message: _sourceEmpty
                               ? l10n.emptyToday
                               : l10n.emptyFilter,
                           icon: LucideIcons.newspaper,
@@ -322,9 +342,9 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                     controller: _scroll,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: AppTokens.s32),
-                    itemCount: rows.length,
+                    itemCount: _rows.length,
                     itemBuilder: (context, i) {
-                      final row = rows[i];
+                      final row = _rows[i];
                       final child = _TodayRow(
                         row: row,
                         catalog: catalog,
@@ -333,7 +353,7 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                         newSinceMs: newSinceMs,
                         index: i,
                         onMarkAll: row.markAll
-                            ? () => ref.read(newsProvider.notifier).markVisibleRead(visible.map((r) => r.item.id))
+                            ? () => ref.read(newsProvider.notifier).markVisibleRead(_visibleIds)
                             : null,
                       );
                       if (row.locateIds.isEmpty) return child;

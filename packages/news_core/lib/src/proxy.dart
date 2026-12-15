@@ -88,13 +88,7 @@ class _ProxyHttpOverrides extends HttpOverrides {
   @override
   HttpClient createHttpClient(SecurityContext? context) {
     final client = super.createHttpClient(context);
-    if (directive == 'DIRECT') {
-      client.findProxy = (_) => 'DIRECT';
-    } else if (directive != null && directive!.isNotEmpty) {
-      client.findProxy = (_) => directive!;
-    } else {
-      client.findProxy = HttpClient.findProxyFromEnvironment;
-    }
+    client.findProxy = (uri) => FetchClient.proxyForRequest(uri, directive);
     return client;
   }
 }

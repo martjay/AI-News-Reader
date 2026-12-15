@@ -4,11 +4,12 @@ import 'package:crypto/crypto.dart';
 
 import 'dedupe.dart';
 import 'models.dart';
+import 'text_clean.dart';
 
 String articleIdFor({required String sourceId, required String url}) {
-  final key = canonicalizeUrl(url);
-  final material = key.isEmpty ? url.trim().toLowerCase() : key;
-  return sha256.convert(utf8.encode('$sourceId|$material')).toString();
+  final key = canonicalizeUrl(wellFormed(url));
+  final material = key.isEmpty ? wellFormed(url).trim().toLowerCase() : key;
+  return sha256.convert(utf8.encode(wellFormed('$sourceId|$material'))).toString();
 }
 
 NewsItem makeItem({
@@ -22,9 +23,9 @@ NewsItem makeItem({
   return NewsItem(
     id: articleIdFor(sourceId: sourceId, url: url),
     sourceId: sourceId,
-    title: title,
-    url: url,
-    summary: summary,
+    title: wellFormed(title),
+    url: wellFormed(url),
+    summary: wellFormed(summary),
     pubDate: pubDate,
     extraSourceIds: extraSourceIds,
   );

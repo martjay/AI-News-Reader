@@ -12,6 +12,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../services/edge_tts_client.dart';
 import 'article_record.dart';
+import 'settings.dart';
 
 enum TtsStatus { idle, loading, playing, paused }
 
@@ -174,6 +175,7 @@ class _TtsCancelled implements Exception {}
 
 class TtsController extends Notifier<TtsState> {
   final AudioPlayer _player = AudioPlayer();
+  var _volume = 1.0;
   final _engine = EdgeTtsClient();
   final _prefetchEngine = EdgeTtsClient();
   final _downloadEngine = EdgeTtsClient();
@@ -185,7 +187,9 @@ class TtsController extends Notifier<TtsState> {
 
   @override
   TtsState build() {
+    _volume = ref.read(settingsProvider).ttsVolume.clamp(0.0, 1.0);
     unawaited(_player.setReleaseMode(ReleaseMode.stop));
+    unawaited(_player.setVolume(_volume));
     _positionSub = _player.onPositionChanged.listen(_onPosition);
     _durationSub = _player.onDurationChanged.listen(_onDuration);
     ref.onDispose(() {
@@ -219,6 +223,11 @@ class TtsController extends Notifier<TtsState> {
       return;
     }
     await speak(articleId: articleId, text: text, voice: voice);
+  }
+
+  Future<void> setOutputVolume(double volume) async {
+    _volume = volume.clamp(0.0, 1.0);
+    await _player.setVolume(_volume);
   }
 
   Future<void> togglePause() async {
@@ -414,6 +423,7 @@ class TtsController extends Notifier<TtsState> {
     });
     try {
       if (token != _token) return;
+      await _player.setVolume(_volume);
       await _player.play(DeviceFileSource(file.path));
       if (token != _token) return;
       await done.future;
@@ -550,7 +560,8 @@ String speechTextFor(ArticleRecord rec) {
   final useTranslation = translated.isNotEmpty && translated != original;
   final title = useTranslation && rec.titleZh.trim().isNotEmpty ? rec.titleZh.trim() : rec.item.title.trim();
   final body = speechPlaintext(useTranslation ? translated : original);
-  return [title, body].where((e) => e.isNotEmpty).join('\n\n');
+  final rest = dropRepeatedTitle(body, [title, rec.item.title, rec.titleZh]);
+  return [title, rest].where((e) => e.isNotEmpty).join('\n\n');
 }
 
 String formatTtsClock(Duration duration) {

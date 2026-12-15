@@ -83,8 +83,8 @@ class _InkBriefAppState extends ConsumerState<InkBriefApp> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider);
-    final palette = settings.isDark ? AppPalette.dark : AppPalette.light;
-    final theme = buildAppTheme(palette, dark: settings.isDark);
+    final palette = AppPalette.byId(settings.theme);
+    final theme = buildAppTheme(palette, dark: palette.isDark);
     final title = settings.isZh ? '新闻' : 'News';
     WidgetsBinding.instance.addPostFrameCallback((_) => _syncWindowTitle(title));
     return MediaQuery(
@@ -105,7 +105,7 @@ class _InkBriefAppState extends ConsumerState<InkBriefApp> {
 }
 
 AppPalette _paletteOf(WidgetRef ref) {
-  return ref.watch(settingsProvider).isDark ? AppPalette.dark : AppPalette.light;
+  return AppPalette.byId(ref.watch(settingsProvider).theme);
 }
 
 class _Today extends ConsumerWidget {

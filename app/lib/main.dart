@@ -21,14 +21,14 @@ Future<void> main() async {
   };
   ErrorWidget.builder = (details) {
     return const ColoredBox(
-      color: Color(0xFF12151A),
+      color: Color(0xFF1A1714),
       child: Center(
         child: Padding(
           padding: EdgeInsets.all(24),
           child: Text(
             '这一页没有显示出来。\nThis page could not be shown.',
             textAlign: TextAlign.center,
-            style: TextStyle(color: Color(0xFFE6E1D6), fontSize: 14, height: 1.5),
+            style: TextStyle(color: Color(0xFFE6DFD4), fontSize: 14, height: 1.5),
           ),
         ),
       ),
@@ -43,11 +43,13 @@ Future<void> main() async {
     const options = WindowOptions(
       size: Size(1200, 800),
       minimumSize: Size(420, 560),
+      center: true,
       title: '新闻',
-      backgroundColor: Color(0xFF12151A),
+      backgroundColor: Color(0xFF1A1714),
     );
     await windowManager.waitUntilReadyToShow(options, () async {
       await windowManager.setTitle('新闻');
+      await windowManager.center();
       await windowManager.show();
       await windowManager.focus();
     });

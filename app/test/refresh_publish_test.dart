@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:ai_news_reader/core/article_record.dart';
 import 'package:ai_news_reader/core/refresh_publish.dart';
 import 'package:ai_news_reader/services/feed_service.dart';
@@ -60,6 +62,12 @@ void main() {
     expect(next.firstWhere((row) => row.item.id == 'same').titleZh, '同样');
     final unchanged = [older];
     expect(identical(recordsAfterIncoming(unchanged, const []), unchanged), isTrue);
+  });
+
+  test('a source can be fetched on another isolate', () async {
+    final source = _source('away');
+    final id = await Isolate.run(() => source.id);
+    expect(id, 'away');
   });
 }
 

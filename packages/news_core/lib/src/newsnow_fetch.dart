@@ -54,9 +54,9 @@ Future<List<NewsItem>> fetchNewsnow(FetchClient client, SourceDef source) async 
       return _cankaoxiaoxi(client, source);
     case 'pcbeta':
     case 'pcbeta-windows11':
-      return _rssFallback(client, source, 'https://bbs.pcbeta.com/forum.php?mod=rss&fid=563&auth=0');
+      return _pcbeta(client, source, 563);
     case 'pcbeta-windows':
-      return _rssFallback(client, source, 'https://bbs.pcbeta.com/forum.php?mod=rss&fid=521&auth=0');
+      return _pcbeta(client, source, 521);
     case 'cls':
     case 'cls-telegraph':
       return _clsTelegraph(client, source);
@@ -792,6 +792,93 @@ Future<List<NewsItem>> _tencent(FetchClient client, SourceDef source) async {
   ].where((e) => e.title.isNotEmpty && e.url.isNotEmpty).toList();
 }
 
+Future<List<NewsItem>> _pcbeta(FetchClient client, SourceDef source, int fid) async {
+  final url = 'https://bbs.pcbeta.com/forum.php?mod=rss&fid=$fid&auth=0';
+  final xml = await _pcbetaRss(client, url);
+  final items = parseRssItems(source, xml);
+  if (items.isEmpty) throw Exception('Empty RSS for ${source.id}');
+  return items;
+}
+
+Future<String> _pcbetaRss(FetchClient client, String url) async {
+  Future<(String, String)> load(String cookie) async {
+    final response = await client.sendGet(url, headers: {if (cookie.isNotEmpty) 'Cookie': cookie});
+    final text = utf8.decode(response.bodyBytes, allowMalformed: true);
+    if ((response.statusCode < 200 || response.statusCode >= 300) &&
+        !text.contains('__access_review') &&
+        !text.contains('data-challenge')) {
+      throw Exception('HTTP ${response.statusCode} for $url');
+    }
+    return (text, _mergedCookie(cookie, response.headers['set-cookie'] ?? ''));
+  }
+
+  var (text, cookie) = await load('');
+  for (var i = 0; i < 2 && !text.contains('<rss'); i++) {
+    final fields = _pcbetaReview(text, url);
+    if (fields == null) break;
+    final review = await client.postForm(
+      'https://bbs.pcbeta.com/__access_review',
+      fields,
+      headers: {if (cookie.isNotEmpty) 'Cookie': cookie, 'Referer': url},
+    );
+    cookie = _mergedCookie(cookie, review.headers['set-cookie'] ?? '');
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    (text, cookie) = await load(cookie);
+  }
+  return text;
+}
+
+Map<String, String>? _pcbetaReview(String text, String pageUrl) {
+  if (text.contains('data-challenge')) {
+    final challenge = RegExp(r'data-challenge="([^"]+)"').firstMatch(text)?.group(1);
+    final distance = RegExp(r'data-distance="([^"]+)"').firstMatch(text)?.group(1);
+    if (challenge == null || distance == null) return null;
+    final uri = Uri.parse(pageUrl);
+    return {
+      'action': 'slide',
+      'distance': distance,
+      'challenge': challenge,
+      'return_to': uri.hasQuery ? '${uri.path}?${uri.query}' : uri.path,
+      'client_platform': 'Win32',
+      'screen_resolution': '1920x1080',
+      'webgl_vendor': 'blocked_or_unavailable',
+      'webgl_renderer': 'blocked_or_unavailable',
+    };
+  }
+  if (text.contains('__access_review') || text.contains('action=environment')) {
+    return {
+      'action': 'environment',
+      'platform': 'Win32',
+      'webdriver': '0',
+      'headless': '0',
+      'cdp': '0',
+    };
+  }
+  return null;
+}
+
+String _mergedCookie(String existing, String setCookie) {
+  final jar = <String, String>{};
+  void take(String header) {
+    for (final chunk in header.split(RegExp(r',(?=[^ ;]+=)'))) {
+      final pair = chunk.split(';').first.trim();
+      final index = pair.indexOf('=');
+      if (index <= 0) continue;
+      final key = pair.substring(0, index).trim();
+      final value = pair.substring(index + 1).trim();
+      if (value.isEmpty) {
+        jar.remove(key);
+      } else {
+        jar[key] = value;
+      }
+    }
+  }
+
+  if (existing.isNotEmpty) take(existing.replaceAll('; ', ','));
+  if (setCookie.isNotEmpty) take(setCookie);
+  return jar.entries.map((e) => '${e.key}=${e.value}').join('; ');
+}
+
 Future<List<NewsItem>> _qqvideo(FetchClient client, SourceDef source) async {
   final json = await client.postJson(
     'https://pbaccess.video.qq.com/trpc.vector_layout.page_view.PageService/getCard?video_appid=3000010&vversion_platform=2',
@@ -800,12 +887,35 @@ Future<List<NewsItem>> _qqvideo(FetchClient client, SourceDef source) async {
         'rank_channel_id': '100113',
         'rank_name': 'HotSearch',
         'rank_page_size': '30',
+        'tab_mvl_sub_mod_id': '792ac_19e77Sub_1b2',
         'tab_name': '热搜榜',
         'tab_type': 'hot_rank',
+        'tab_vl_data_src': 'f5200deb4596bbf3',
         'page_id': 'scms_shake',
         'page_type': 'scms_shake',
+        'source_key': '',
+        'tag_id': '',
+        'tag_type': '',
+        'new_mark_label_enabled': '1',
       },
       'page_context': {'page_index': '1'},
+      'flip_info': {
+        'page_strategy_id': '',
+        'page_module_id': '792ac_19e77',
+        'module_strategy_id': <String, String>{},
+        'sub_module_id': '20251106065177',
+        'flip_params': {
+          'is_mvl': '1',
+          'mvl_sub_mod_id': '20251106065177',
+          'page_id': 'scms_shake',
+          'page_num': '0',
+          'page_type': 'scms_shake',
+          'source_key': '100113',
+          'un_policy_id': '06755800b45b49238582a6fa1ad0f5c5',
+          'un_strategy_id': '06755800b45b49238582a6fa1ad0f5c5',
+        },
+        'relace_children_key': <String>[],
+      },
     },
     headers: {'Referer': 'https://v.qq.com/'},
   );

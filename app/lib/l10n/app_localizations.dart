@@ -131,7 +131,7 @@ abstract class AppLocalizations {
   /// No description provided for @navMe.
   ///
   /// In zh, this message translates to:
-  /// **'我的'**
+  /// **'设置'**
   String get navMe;
 
   /// No description provided for @actionRefresh.
@@ -215,14 +215,38 @@ abstract class AppLocalizations {
   /// No description provided for @themeLight.
   ///
   /// In zh, this message translates to:
-  /// **'浅色'**
+  /// **'宣纸'**
   String get themeLight;
+
+  /// No description provided for @themeSepia.
+  ///
+  /// In zh, this message translates to:
+  /// **'暖纸'**
+  String get themeSepia;
+
+  /// No description provided for @themeMist.
+  ///
+  /// In zh, this message translates to:
+  /// **'雾灰'**
+  String get themeMist;
 
   /// No description provided for @themeDark.
   ///
   /// In zh, this message translates to:
-  /// **'深色'**
+  /// **'夜墨'**
   String get themeDark;
+
+  /// No description provided for @themeDusk.
+  ///
+  /// In zh, this message translates to:
+  /// **'暮蓝'**
+  String get themeDusk;
+
+  /// No description provided for @themePine.
+  ///
+  /// In zh, this message translates to:
+  /// **'松绿'**
+  String get themePine;
 
   /// No description provided for @langZh.
   ///
@@ -686,6 +710,60 @@ abstract class AppLocalizations {
   /// **'复制双语'**
   String get copyBilingual;
 
+  /// No description provided for @exportArticle.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出'**
+  String get exportArticle;
+
+  /// No description provided for @exportingArticle.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在导出…'**
+  String get exportingArticle;
+
+  /// No description provided for @exportMarkdown.
+  ///
+  /// In zh, this message translates to:
+  /// **'Markdown'**
+  String get exportMarkdown;
+
+  /// No description provided for @exportHtml.
+  ///
+  /// In zh, this message translates to:
+  /// **'HTML'**
+  String get exportHtml;
+
+  /// No description provided for @exportDocx.
+  ///
+  /// In zh, this message translates to:
+  /// **'Word'**
+  String get exportDocx;
+
+  /// No description provided for @exportPdf.
+  ///
+  /// In zh, this message translates to:
+  /// **'PDF'**
+  String get exportPdf;
+
+  /// No description provided for @exportSaved.
+  ///
+  /// In zh, this message translates to:
+  /// **'文档已导出'**
+  String get exportSaved;
+
+  /// No description provided for @exportFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'导出失败'**
+  String get exportFailed;
+
+  /// No description provided for @exportEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有可导出的正文'**
+  String get exportEmpty;
+
   /// No description provided for @ttsVoicesZh.
   ///
   /// In zh, this message translates to:
@@ -721,6 +799,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'继续'**
   String get resumeSpeech;
+
+  /// No description provided for @speechVolume.
+  ///
+  /// In zh, this message translates to:
+  /// **'音量'**
+  String get speechVolume;
 
   /// No description provided for @preparingSpeech.
   ///
@@ -830,6 +914,24 @@ abstract class AppLocalizations {
   /// **'图片无法加载'**
   String get imageLoadFailed;
 
+  /// No description provided for @copyImage.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制图片'**
+  String get copyImage;
+
+  /// No description provided for @imageCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片已复制'**
+  String get imageCopied;
+
+  /// No description provided for @imageCopyFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'图片无法复制'**
+  String get imageCopyFailed;
+
   /// No description provided for @relatedSources.
   ///
   /// In zh, this message translates to:
@@ -911,8 +1013,158 @@ abstract class AppLocalizations {
   /// No description provided for @translationHint.
   ///
   /// In zh, this message translates to:
-  /// **'默认用腾讯交互翻译（国内可直连，无需代理）。填写 DeepSeek 或通义 API Key 后，译文会更稳、更像新闻口吻。'**
+  /// **'按下面的顺序翻译，排在前面的优先。失败再试下一个。'**
   String get translationHint;
+
+  /// No description provided for @translateOrderHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'免费翻译可以直接拖动排序。填好密钥并打开开关的接口会按同样的顺序加入。每个接口可以填多把密钥；OpenAI 兼容接口还可以填多个模型，按填写顺序尝试。'**
+  String get translateOrderHint;
+
+  /// No description provided for @translateAdd.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加翻译接口'**
+  String get translateAdd;
+
+  /// No description provided for @translateEdit.
+  ///
+  /// In zh, this message translates to:
+  /// **'编辑'**
+  String get translateEdit;
+
+  /// No description provided for @translateDelete.
+  ///
+  /// In zh, this message translates to:
+  /// **'移除'**
+  String get translateDelete;
+
+  /// No description provided for @translateFree.
+  ///
+  /// In zh, this message translates to:
+  /// **'免费'**
+  String get translateFree;
+
+  /// No description provided for @translateInactive.
+  ///
+  /// In zh, this message translates to:
+  /// **'未填写密钥，暂不参与翻译'**
+  String get translateInactive;
+
+  /// No description provided for @translateReady.
+  ///
+  /// In zh, this message translates to:
+  /// **'已接入'**
+  String get translateReady;
+
+  /// No description provided for @translateName.
+  ///
+  /// In zh, this message translates to:
+  /// **'名称'**
+  String get translateName;
+
+  /// No description provided for @translateKeys.
+  ///
+  /// In zh, this message translates to:
+  /// **'密钥'**
+  String get translateKeys;
+
+  /// No description provided for @translateModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型'**
+  String get translateModels;
+
+  /// No description provided for @translateAddKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加密钥'**
+  String get translateAddKey;
+
+  /// No description provided for @translateAddModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加模型'**
+  String get translateAddModel;
+
+  /// No description provided for @translateFetchModels.
+  ///
+  /// In zh, this message translates to:
+  /// **'拉取模型'**
+  String get translateFetchModels;
+
+  /// No description provided for @translateTestConnection.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试连通性'**
+  String get translateTestConnection;
+
+  /// No description provided for @translateModelSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索或填写模型 ID'**
+  String get translateModelSearch;
+
+  /// No description provided for @translateModelSelected.
+  ///
+  /// In zh, this message translates to:
+  /// **'已选模型，翻译时按这个顺序尝试'**
+  String get translateModelSelected;
+
+  /// No description provided for @translateModelsFetched.
+  ///
+  /// In zh, this message translates to:
+  /// **'已拉取 {count} 个模型'**
+  String translateModelsFetched(int count);
+
+  /// No description provided for @translateTestOk.
+  ///
+  /// In zh, this message translates to:
+  /// **'连通正常'**
+  String get translateTestOk;
+
+  /// No description provided for @translateNeedBase.
+  ///
+  /// In zh, this message translates to:
+  /// **'先填写接口地址'**
+  String get translateNeedBase;
+
+  /// No description provided for @translateNeedKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'先填写密钥'**
+  String get translateNeedKey;
+
+  /// No description provided for @translateNeedModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'先添加一个模型'**
+  String get translateNeedModel;
+
+  /// No description provided for @translateNoMatch.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的模型'**
+  String get translateNoMatch;
+
+  /// No description provided for @translateCatalog.
+  ///
+  /// In zh, this message translates to:
+  /// **'接口上的模型'**
+  String get translateCatalog;
+
+  /// No description provided for @translateCatalogHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'拉取后在这里搜索并勾选，勾中的会出现在左侧。'**
+  String get translateCatalogHint;
+
+  /// No description provided for @translateAppId.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用 ID'**
+  String get translateAppId;
 
   /// No description provided for @translationApiKey.
   ///

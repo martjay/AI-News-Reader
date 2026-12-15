@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:news_core/news_core.dart';
@@ -182,6 +184,98 @@ void main() {
     expect(readerImageUrl('![image](https://example.com/photos/hero.jpg)'), 'https://example.com/photos/hero.jpg');
   });
 
+  test('keeps an html table as one table', () {
+    const html = '''
+      <html><body><article>
+        <p>The training environments are listed below so the reader can compare them.</p>
+        <table>
+          <tr><th>Environment</th><th>Task</th><th>Train</th><th>Held out</th></tr>
+          <tr><td>Exact Math</td><td>Solve a math problem exactly, without tools</td><td>797</td><td>85</td></tr>
+          <tr><td>Parametric CAD</td><td>Design a part in FreeCAD which we can subsequently resize</td><td>500</td><td>16</td></tr>
+        </table>
+      </article></body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://example.com/table');
+    final blocks = readerBlocks(text);
+    final table = blocks.firstWhere((block) => block.kind == ReaderBlockKind.table);
+    expect(table.rows, [
+      ['Environment', 'Task', 'Train', 'Held out'],
+      ['Exact Math', 'Solve a math problem exactly, without tools', '797', '85'],
+      ['Parametric CAD', 'Design a part in FreeCAD which we can subsequently resize', '500', '16'],
+    ]);
+    expect(blocks.where((block) => block.plain == '797'), isEmpty);
+  });
+
+  test('keeps a figure image on its own line and the caption after it', () {
+    const html = '''
+      <html><body><article>
+        <p>The training environments are described before the figures in this section.</p>
+        <figure><img src="/api/img-proxy?u=https%3A%2F%2Fcdn.example.com%2Fgraph.png&amp;mode=reading&amp;sig=abc" alt="Figure 2a" width="965" height="728"></figure>
+        <p>Figure 2a. <em>Graph Navigation</em>.</p>
+      </article></body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://aihot.news/items/example');
+    final lines = text.split('\n\n');
+    expect(
+      lines,
+      contains('![image](https://aihot.news/api/img-proxy?u=https%3A%2F%2Fcdn.example.com%2Fgraph.png&mode=reading&sig=abc)'),
+    );
+    expect(lines, contains('Figure 2a. *Graph Navigation*.'));
+    final blocks = readerBlocks(text);
+    final image = blocks.firstWhere((b) => b.kind == ReaderBlockKind.image);
+    expect(
+      image.imageUrl,
+      'https://aihot.news/api/img-proxy?u=https%3A%2F%2Fcdn.example.com%2Fgraph.png&mode=reading&sig=abc',
+    );
+    expect(blocks.map((b) => b.plain).any((line) => line.startsWith('!image')), isFalse);
+  });
+
+  test('the lead image outside the article is kept from the social tag', () {
+    const html = '''
+      <html><head>
+        <meta property="og:image" content="https://cdn.example.com/hero.jpg">
+      </head><body><article>
+        <p>The article explains the funding plan in enough detail to stand on its own without the picture.</p>
+      </article></body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://techcrunch.com/story');
+    expect(text, startsWith('![image](https://cdn.example.com/hero.jpg)'));
+  });
+
+  test('lazy, picture, and noscript images keep the full-size address', () {
+    const html = '''
+      <html><body><article>
+        <p>The article explains how the model was trained and why the figures belong in the body.</p>
+        <img src="data:image/gif;base64,AAAA" data-src="https://cdn.example.com/real.jpg">
+        <img src="https://cdn.example.com/loading.gif" data-original="//images.example.com/story.png">
+        <picture>
+          <source srcset="https://cdn.example.com/wide.jpg 1600w, https://cdn.example.com/narrow.jpg 400w">
+          <img src="https://cdn.example.com/tiny.jpg,w_40,h_40" alt="wide">
+        </picture>
+        <img src="https://cdn.example.com/blank.gif">
+        <noscript><img src="https://cdn.example.com/from-noscript.jpg" alt="fallback"></noscript>
+      </article></body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://news.example.com/posts/1');
+    expect(text, contains('![image](https://cdn.example.com/real.jpg)'));
+    expect(text, contains('![image](https://images.example.com/story.png)'));
+    expect(text, contains('![image](https://cdn.example.com/wide.jpg)'));
+    expect(text, contains('![image](https://cdn.example.com/from-noscript.jpg)'));
+    expect(text.contains('loading.gif'), isFalse);
+    expect(text.contains('blank.gif'), isFalse);
+    expect(text.contains('w_40'), isFalse);
+    expect(text.contains('narrow.jpg'), isFalse);
+  });
+
+  test('a caption glued to an image markdown line still becomes an image', () {
+    const line =
+        '![image](https://cdn.example.com/graph.png)Figure 2a. *Graph Navigation* .';
+    final blocks = readerBlocks(line);
+    expect(blocks.first.kind, ReaderBlockKind.image);
+    expect(blocks.first.imageUrl, 'https://cdn.example.com/graph.png');
+    expect(blocks.last.plain, 'Figure 2a. Graph Navigation .');
+  });
+
   test('extracts readable text from article html', () {
     const html = '''
       <html><body>
@@ -220,6 +314,28 @@ Markdown Content:
     expect(text.contains('Markdown Content'), isFalse);
     expect(text.contains('wallstreetcn.com/news'), isFalse);
     expect(text.contains('[首页]'), isFalse);
+  });
+
+  test('keeps a link to the quoted post', () {
+    const html = '''
+      <html><body><article>
+        <p>Our ThreeRT team just made three.js pages run as native desktop apps 🦀, with no browser bundled in.</p>
+        <p>One small native process, no Chromium, no WebView👇</p>
+        <blockquote><p>Introducing native desktop apps with ThreeRT, built as one small native process.</p></blockquote>
+        <p><a href="https://x.com/ThreeRT3D/status/2132730000000000000">在 X 查看被引用的帖子</a></p>
+        <p>来源：<a href="https://x.com/MeshyAI/status/2132739119428321650">MeshyAI</a> · x.com</p>
+      </article></body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://aihot.news/items/example');
+    expect(text, contains('[在 X 查看被引用的帖子](https://x.com/ThreeRT3D/status/2132730000000000000)'));
+    expect(text, contains('[MeshyAI](https://x.com/MeshyAI/status/2132739119428321650)'));
+    expect(text, contains('no WebView👇'));
+    expect(text.runes, contains(0x1F447));
+    final restored = restoreReaderLinks(
+      '来源：MeshyAI · x.com',
+      '来源：[MeshyAI](https://x.com/MeshyAI/status/2132739119428321650) · x.com',
+    );
+    expect(restored, contains('https://x.com/MeshyAI/status/2132739119428321650'));
   });
 
   test('drops English and forum chrome from readable extract', () {
@@ -308,12 +424,40 @@ Markdown Content:
     expect(blocks[1].plain, '2026 年 11 月 13 日起，取消原 30 天补丁缓冲期，报告后 90 天公开');
     expect(blocks[1].spans.any((s) => s.bold && s.text == '90 天'), isTrue);
     expect(blocks[2].plain, '来源：IT之家');
+    expect(blocks[2].spans.firstWhere((s) => s.text == 'IT之家').href, 'https://www.ithome.com/0/1.htm');
     expect(blocks[3].plain.contains('\$1'), isFalse);
     expect(blocks[3].plain, '来源：ithome.com');
     final spoken = speechPlaintext(body);
     expect(spoken.contains('**'), isFalse);
     expect(spoken.contains('* 2026'), isFalse);
     expect(spoken.contains('90 天'), isTrue);
+  });
+
+  test('a repeated title is removed from the body for every source', () {
+    const qbit = '# 蚂蚁顾进杰：医疗模型的真正考场不在榜单｜MEET2027\n\n![image](https://www.qbitai.com/a.jpg)\n\n正文从这里开始。';
+    final qbitBody = dropRepeatedTitle(qbit, const ['蚂蚁顾进杰：医疗模型的真正考场不在榜单｜MEET2027']);
+    expect(qbitBody.startsWith('![image]'), isTrue);
+    expect(qbitBody.contains('蚂蚁顾进杰'), isFalse);
+    expect(qbitBody.contains('正文从这里开始'), isTrue);
+
+    const deepmind = 'Developing Gemini 4 Argon responsibly and safely\n\nThe model card follows.';
+    final deepmindBody = dropRepeatedTitle(deepmind, const ['Developing Gemini 4 Argon responsibly and safely']);
+    expect(deepmindBody, 'The model card follows.');
+
+    const kept = '第一段没有重复标题。\n\n蚂蚁顾进杰：医疗模型的真正考场不在榜单｜MEET2027';
+    expect(
+      dropRepeatedTitle(kept, const ['蚂蚁顾进杰：医疗模型的真正考场不在榜单｜MEET2027']),
+      kept,
+    );
+
+    expect(
+      dropRepeatedTitle('金建希羁押期限延长，财联社继续报道了后续进展。', const ['金建希羁押期限延长']),
+      '财联社继续报道了后续进展。',
+    );
+    expect(
+      dropRepeatedTitle('# 只有站点后缀不同\n\n后面还有正文。', const ['只有站点后缀不同 | QbitAI']),
+      '后面还有正文。',
+    );
   });
 
   test('plain prose is not rewritten as markdown', () {
@@ -323,14 +467,42 @@ Markdown Content:
     expect(blocks.every((b) => b.kind == ReaderBlockKind.paragraph), isTrue);
   });
 
-  test('markdown links keep their label when cleaned', () {
+  test('markdown links keep their label and target when cleaned', () {
     const md = '''
 谷歌将分阶段披露期限从 90 天缩短到 30 天，详见 [IT之家](https://www.ithome.com/news/1.htm) 的报道。这段文字需要足够长，避免被当成标题回退。
 ''';
     final text = cleanReadableMarkdown(md);
-    expect(text.contains('IT之家'), isTrue);
+    expect(text.contains('[IT之家](https://www.ithome.com/news/1.htm)'), isTrue);
     expect(text.contains('\$1'), isFalse);
-    expect(text.contains(']('), isFalse);
+    final link = readerBlocks(text).expand((b) => b.spans).firstWhere((s) => s.text == 'IT之家');
+    expect(link.href, 'https://www.ithome.com/news/1.htm');
+    expect(speechPlaintext(text).contains('https://'), isFalse);
+    expect(speechPlaintext(text).contains('IT之家'), isTrue);
+  });
+
+  test('article html keeps links, headings, lists, quotes, and code', () {
+    const html = '''
+      <html><body><article>
+        <h2>披露期限</h2>
+        <p>详见 <a href="/0/1.htm">IT之家</a> 的报道，这段文字需要足够长，避免被短行规则丢掉。</p>
+        <ul><li><p>第一项说明取消缓冲期</p></li></ul>
+        <blockquote><p>法院认为延期申请仍然成立，需要单独成段。</p></blockquote>
+        <pre><code>patch = 90</code></pre>
+        <p><a href="javascript:void(0)">点这里</a> 不是链接，后面仍是一段正常句子。</p>
+        <p>他说好。</p>
+      </article></body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://www.ithome.com/news/1.htm');
+    expect(text.contains('## 披露期限'), isTrue);
+    expect(text.contains('[IT之家](https://www.ithome.com/0/1.htm)'), isTrue);
+    expect(text.contains('- 第一项说明取消缓冲期'), isTrue);
+    expect(text.contains('> 法院认为延期申请仍然成立'), isTrue);
+    expect(text.contains('patch = 90'), isTrue);
+    expect(text.contains('javascript:'), isFalse);
+    expect(text.contains('他说好。'), isTrue);
+    final link = readerBlocks(text).expand((b) => b.spans).firstWhere((s) => s.href != null);
+    expect(link.text, 'IT之家');
+    expect(link.href, 'https://www.ithome.com/0/1.htm');
   });
 
   test('speech plaintext drops 阅读原文 and urls', () {
@@ -408,7 +580,7 @@ Markdown Content:
     expect(readerImageUrl('![image](https://cdn.example.com/a.png)'), 'https://cdn.example.com/a.png');
   });
 
-  test('fetchReadable returns excerpt when remote fetch fails', () async {
+  test('fetchReadable reports fail and keeps the seed when the remote errors', () async {
     final client = FetchClient(
       client: MockClient((request) async => http.Response('blocked', 500)),
     );
@@ -419,7 +591,7 @@ Markdown Content:
       seedHtml: '<p>${List.filled(40, 'word').join(' ')}</p>',
       preferRemote: true,
     );
-    expect(result.status, 'excerpt');
+    expect(result.status, 'fail');
     expect(result.text.toLowerCase(), contains('word'));
   });
 
@@ -473,7 +645,197 @@ Markdown Content:
     expect(merged.sources['empty-before']!.status, 'error');
   });
 
-  test('fetchReadable returns empty when remote fails and seed is empty', () async {
+  test('full text drops the aggregator preface and keeps the publish time', () {
+    const raw = '''
+The Decoder：AI News · Tomislav Bezmalinović · 2026-12-12 19:58 AI 评分 43
+
+# Andon Labs 新基准
+
+Real-world business test shows leading AI agents still cannot turn a profit
+
+AI 导读
+
+AI 安全研究机构发布了基准，十五家公司全部亏损。
+
+推荐理由
+
+原文引用了实验里的亏损数字。
+
+正文 · 原文
+
+The models each received a thousand dollars and every company lost money.
+
+来源：[The Decoder：AI News](https://the-decoder.com/story) · the-decoder.com
+
+[Agent 智能体](https://aihot.news/topics/agent) [论文研究](https://aihot.news/topics/papers)
+''';
+    final shown = readerBlocks(raw).map((b) => b.plain).join('\n');
+    expect(shown, contains('2026-12-12 19:58'));
+    expect(shown, contains('thousand dollars'));
+    expect(shown.contains('AI 导读'), isFalse);
+    expect(shown.contains('十五家公司'), isFalse);
+    expect(shown.contains('推荐理由'), isFalse);
+    expect(shown.contains('AI 评分'), isFalse);
+    expect(shown.contains('Andon Labs 新基准'), isFalse);
+    expect(shown, contains('the-decoder.com'));
+    expect(shown.contains('论文研究'), isFalse);
+
+    final spoken = speechPlaintext(raw);
+    expect(spoken.contains('2026-12-12'), isFalse);
+    expect(spoken, contains('thousand dollars'));
+  });
+
+  test('full text drops a translated-body preface the same way', () {
+    const raw = '''
+# OpenAI 目标未达成
+
+AI 导读
+
+据报道，季度目标没有完成。
+
+正文 · AI 翻译
+
+The company missed the quarter and still talked about an IPO.
+''';
+    final shown = readerBlocks(raw).map((b) => b.plain).join('\n');
+    expect(shown.contains('AI 导读'), isFalse);
+    expect(shown.contains('季度目标没有完成'), isFalse);
+    expect(shown, contains('missed the quarter'));
+  });
+
+  test('speech still reads a date that belongs to a sentence', () {
+    const raw = '实验记录写在 2026-12-12 这一天，十五家公司全部亏损。';
+    expect(speechPlaintext(raw), contains('2026-12-12'));
+    expect(readerBlocks(raw).single.plain, contains('十五家公司'));
+  });
+
+  test('a bare 正文 heading ends the aggregator preface', () {
+    const raw = '''
+来源名 · 2026-12-14 21:48 AI 评分 52
+
+# 重复标题
+
+AI 导读
+
+这是导读，不是正文。
+
+正文
+
+IT之家 12 月 14 日消息，数据中心项目已经租下土地，正文从这里开始。
+''';
+    final shown = readerBlocks(raw).map((b) => b.plain).join('\n');
+    expect(shown, contains('2026-12-14 21:48'));
+    expect(shown, contains('数据中心项目已经租下土地'));
+    expect(shown.contains('AI 导读'), isFalse);
+    expect(shown.contains('这是导读'), isFalse);
+  });
+
+  test('embedded article html supplies the body and a full-size image', () {
+    const html = '''
+<html><body>
+<script>{"body_html":"\\u003cp\\u003eThe laboratories borrowed RoPE and wrote down the lineage across both countries.\\u003c/p\\u003e\\u003cimg src=\\"https://cdn.example.com/hero.jpg\\">\\u003cimg src=\\"https://cdn.example.com/a.jpg,w_40,h_40\\">"}</script>
+<p>AI 导读只有一句。</p>
+</body></html>
+''';
+    final text = extractReadableHtml(html, url: 'https://magazine.example.com/p/story');
+    expect(text, contains('borrowed RoPE'));
+    expect(text.contains('AI 导读只有一句'), isFalse);
+    expect(text, contains('https://cdn.example.com/hero.jpg'));
+    expect(text.contains('w_40'), isFalse);
+  });
+
+  test('fetchReadable follows the original link when the wrapper has no article body', () async {
+    const wrapper = 'https://aihot.news/items/abc';
+    const original = 'https://magazine.example.com/p/story';
+    http.Response page(String body) => http.Response.bytes(
+          utf8.encode(body),
+          200,
+          headers: {'content-type': 'text/html; charset=utf-8'},
+        );
+    final client = FetchClient(
+      client: MockClient((request) async {
+        final url = request.url.toString();
+        if (request.url.host == 'r.jina.ai') return http.Response('nope', 500);
+        if (url == wrapper) {
+          return page('''
+<html><body><article>
+<p>AI 导读只有这一小段，没有展开后的文章。</p>
+<a href="$original">打开原文</a>
+</article></body></html>
+''');
+        }
+        return page('''
+<html><script>{"body_html":"\\u003cp\\u003eThe full story explains how the twelve companies lost the stake and what the models did next in the market over the following weeks.\\u003c/p\\u003e\\u003cimg src=\\"https://cdn.example.com/story.jpg\\">"}</script></html>
+''');
+      }),
+    );
+    addTearDown(client.close);
+    final result = await fetchReadable(client, wrapper, preferRemote: true);
+    expect(result.status, 'ok');
+    expect(result.text, contains('twelve companies'));
+    expect(result.text, contains('https://cdn.example.com/story.jpg'));
+    expect(result.text.contains('AI 导读只有这一小段'), isFalse);
+  });
+
+  test('pcbeta list survives the environment check and the slide check', () async {
+    var gets = 0;
+    final client = FetchClient(
+      client: MockClient((request) async {
+        if (request.method == 'POST') {
+          return http.Response('{"ok":true}', 200, headers: {'set-cookie': 'access_env_verified=abc; Path=/'});
+        }
+        gets += 1;
+        if (gets == 1) {
+          return http.Response('<html>action=environment __access_review</html>', 200);
+        }
+        if (gets == 2) {
+          return http.Response('<html data-challenge="c1" data-distance="12"></html>', 403);
+        }
+        return http.Response(
+          '<rss><channel><item><title>Windows 11 patch</title><link>https://bbs.pcbeta.com/thread-1.html</link></item></channel></rss>',
+          200,
+        );
+      }),
+    );
+    addTearDown(client.close);
+    final result = await SourceFetcher(client: client).fetch(const SourceDef(
+      id: 'pcbeta-windows11',
+      name: '远景',
+      nameEn: 'PCBeta',
+      category: SourceCategory.industry,
+      access: SourceAccess.direct,
+      type: SourceType.hot,
+      url: 'https://bbs.pcbeta.com',
+      home: 'https://bbs.pcbeta.com',
+      intervalMinutes: 30,
+    ));
+    expect(result.status, 'ok');
+    expect(result.items.single.title, 'Windows 11 patch');
+  });
+
+  test('fetchReadable reads the page when the reader service returns only a short blurb', () async {
+    const page = 'https://aihot.news/items/abc';
+    final article = List.filled(12, 'The laboratories borrowed RoPE and then wrote down the lineage.').join(' ');
+    final client = FetchClient(
+      client: MockClient((request) async {
+        if (request.url.host == 'r.jina.ai') {
+          return http.Response('Title: Blurb\n\nMarkdown Content:\n\nJust a short blurb.', 200);
+        }
+        return http.Response('<article><p>$article</p></article>', 200);
+      }),
+    );
+    addTearDown(client.close);
+    final result = await fetchReadable(
+      client,
+      page,
+      seedHtml: '<p>${List.filled(30, '摘要').join('')}</p>',
+      preferRemote: true,
+    );
+    expect(result.status, 'ok');
+    expect(result.text, contains('borrowed RoPE'));
+  });
+
+  test('fetchReadable reports fail when the remote errors and the seed is empty', () async {
     final client = FetchClient(
       client: MockClient((request) async => http.Response('blocked', 500)),
     );
@@ -484,7 +846,7 @@ Markdown Content:
       seedHtml: '',
       preferRemote: true,
     );
-    expect(result.status, 'empty');
+    expect(result.status, 'fail');
     expect(result.text, isEmpty);
   });
 }

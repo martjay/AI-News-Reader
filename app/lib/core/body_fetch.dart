@@ -12,16 +12,22 @@ class StoredBody {
   final String status;
 }
 
+const currentBodyStatus = 'ok.3';
+
 bool shouldAutoFetchBody(String body, String bodyStatus) {
-  return body.trim().isEmpty && bodyStatus.isEmpty;
+  if (body.trim().isEmpty && bodyStatus.isEmpty) return true;
+  if (body.trim().isEmpty) return false;
+  return isFullBodyStatus(bodyStatus) && !isCurrentBody(bodyStatus);
 }
 
-bool isFullBodyStatus(String status) => status == 'ok';
+bool isCurrentBody(String status) => status == currentBodyStatus;
+
+bool isFullBodyStatus(String status) => status == 'ok' || status.startsWith('ok.');
 
 bool hasUsableFullBody(String body, String status) {
   final text = body.trim();
   if (text.isEmpty) return false;
-  if (status == 'ok') return true;
+  if (isFullBodyStatus(status)) return true;
   if (status == 'fail' && text.length >= 80) return true;
   return false;
 }
@@ -82,6 +88,8 @@ StoredBody applyFetchedBody({
   var status = fetchedStatus;
   if (status == 'ok' && body.length < 80) {
     status = body.isEmpty ? 'empty' : 'excerpt';
+  } else if (status == 'ok') {
+    status = currentBodyStatus;
   }
   if (body.isEmpty) {
     body = summaryFallback.trim();

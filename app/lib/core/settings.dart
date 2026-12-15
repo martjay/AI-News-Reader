@@ -5,8 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../ui/theme/tokens.dart';
 import 'feed_filter.dart';
 import 'serial.dart';
+import 'translate_providers.dart';
 
 class AppSettings {
   const AppSettings({
@@ -19,9 +21,7 @@ class AppSettings {
     this.snapshotUrl = '',
     this.autoTranslate = true,
     this.showOriginal = false,
-    this.translationApiKey = '',
-    this.translationBaseUrl = 'https://api.deepseek.com/v1',
-    this.translationModel = 'deepseek-chat',
+    this.providers = TranslateProvider.defaults,
     this.feedFilter = 'all',
     this.listPaneWidth = 400,
     this.lastVisitMs = 0,
@@ -29,6 +29,7 @@ class AppSettings {
     this.useSystemProxy = true,
     this.proxyUrl = '',
     this.ttsVoice = 'zh-CN-XiaoxiaoNeural',
+    this.ttsVolume = 1.0,
     this.closeToTray = true,
     this.seenSourceIds = const [],
     this.selectedId = '',
@@ -43,9 +44,7 @@ class AppSettings {
   final String snapshotUrl;
   final bool autoTranslate;
   final bool showOriginal;
-  final String translationApiKey;
-  final String translationBaseUrl;
-  final String translationModel;
+  final List<TranslateProvider> providers;
   final String feedFilter;
   final double listPaneWidth;
   final int lastVisitMs;
@@ -53,12 +52,15 @@ class AppSettings {
   final bool useSystemProxy;
   final String proxyUrl;
   final String ttsVoice;
+
+  /// Playback loudness from 0 to 1. Kept across launches.
+  final double ttsVolume;
   final bool closeToTray;
   final List<String> seenSourceIds;
   final String selectedId;
 
   bool get isZh => language != 'en';
-  bool get isDark => theme != 'light';
+  bool get isDark => AppPalette.byId(theme).isDark;
 
   AppSettings copyWith({
     String? language,
@@ -70,9 +72,7 @@ class AppSettings {
     String? snapshotUrl,
     bool? autoTranslate,
     bool? showOriginal,
-    String? translationApiKey,
-    String? translationBaseUrl,
-    String? translationModel,
+    List<TranslateProvider>? providers,
     String? feedFilter,
     double? listPaneWidth,
     int? lastVisitMs,
@@ -80,6 +80,7 @@ class AppSettings {
     bool? useSystemProxy,
     String? proxyUrl,
     String? ttsVoice,
+    double? ttsVolume,
     bool? closeToTray,
     List<String>? seenSourceIds,
     String? selectedId,
@@ -94,9 +95,7 @@ class AppSettings {
       snapshotUrl: snapshotUrl ?? this.snapshotUrl,
       autoTranslate: autoTranslate ?? this.autoTranslate,
       showOriginal: showOriginal ?? this.showOriginal,
-      translationApiKey: translationApiKey ?? this.translationApiKey,
-      translationBaseUrl: translationBaseUrl ?? this.translationBaseUrl,
-      translationModel: translationModel ?? this.translationModel,
+      providers: providers ?? this.providers,
       feedFilter: feedFilter ?? this.feedFilter,
       listPaneWidth: listPaneWidth ?? this.listPaneWidth,
       lastVisitMs: lastVisitMs ?? this.lastVisitMs,
@@ -104,6 +103,7 @@ class AppSettings {
       useSystemProxy: useSystemProxy ?? this.useSystemProxy,
       proxyUrl: proxyUrl ?? this.proxyUrl,
       ttsVoice: ttsVoice ?? this.ttsVoice,
+      ttsVolume: ttsVolume ?? this.ttsVolume,
       closeToTray: closeToTray ?? this.closeToTray,
       seenSourceIds: seenSourceIds ?? this.seenSourceIds,
       selectedId: selectedId ?? this.selectedId,
@@ -120,8 +120,7 @@ class AppSettings {
         'snapshotUrl': snapshotUrl,
         'autoTranslate': autoTranslate,
         'showOriginal': showOriginal,
-        'translationBaseUrl': translationBaseUrl,
-        'translationModel': translationModel,
+        'providers': [for (final provider in providers) provider.toJson()],
         'feedFilter': feedFilter,
         'listPaneWidth': listPaneWidth,
         'lastVisitMs': lastVisitMs,
@@ -129,6 +128,7 @@ class AppSettings {
         'useSystemProxy': useSystemProxy,
         'proxyUrl': proxyUrl,
         'ttsVoice': ttsVoice,
+        'ttsVolume': ttsVolume,
         'closeToTray': closeToTray,
         'seenSourceIds': seenSourceIds,
         'selectedId': selectedId,
@@ -137,7 +137,7 @@ class AppSettings {
   factory AppSettings.fromJson(Map<String, dynamic> json) {
     return AppSettings(
       language: json['language'] as String? ?? 'zh',
-      theme: json['theme'] as String? ?? 'dark',
+      theme: AppPalette.byId(json['theme'] as String? ?? 'dark').id,
       fontScale: (json['fontScale'] as num?)?.toDouble() ?? 1.0,
       enabledSources: (json['enabledSources'] as List?)?.cast<String>() ?? const [],
       sourceOrder: (json['sourceOrder'] as List?)?.cast<String>() ?? const [],
@@ -145,9 +145,7 @@ class AppSettings {
       snapshotUrl: json['snapshotUrl'] as String? ?? '',
       autoTranslate: json['autoTranslate'] as bool? ?? true,
       showOriginal: json['showOriginal'] as bool? ?? false,
-      translationApiKey: json['translationApiKey'] as String? ?? '',
-      translationBaseUrl: json['translationBaseUrl'] as String? ?? 'https://api.deepseek.com/v1',
-      translationModel: json['translationModel'] as String? ?? 'deepseek-chat',
+      providers: decodeProviders(json['providers']),
       feedFilter: json['feedFilter'] as String? ?? 'all',
       listPaneWidth: (json['listPaneWidth'] as num?)?.toDouble() ?? 400,
       lastVisitMs: (json['lastVisitMs'] as num?)?.toInt() ?? 0,
@@ -155,6 +153,7 @@ class AppSettings {
       useSystemProxy: json['useSystemProxy'] as bool? ?? true,
       proxyUrl: json['proxyUrl'] as String? ?? '',
       ttsVoice: json['ttsVoice'] as String? ?? json['ttsVoiceZh'] as String? ?? 'zh-CN-XiaoxiaoNeural',
+      ttsVolume: _storedVolume(json['ttsVolume']),
       closeToTray: json['closeToTray'] as bool? ?? true,
       seenSourceIds: (json['seenSourceIds'] as List?)?.cast<String>() ?? const [],
       selectedId: json['selectedId'] as String? ?? '',
@@ -162,9 +161,18 @@ class AppSettings {
   }
 }
 
+double _storedVolume(Object? raw) {
+  final value = raw is num ? raw.toDouble() : 1.0;
+  if (value.isNaN) return 1;
+  if (value < 0) return 0;
+  if (value > 1) return 1;
+  return value;
+}
+
 class SettingsNotifier extends Notifier<AppSettings> {
   static const _key = 'inkbrief.settings';
-  static const _secretKey = 'inkbrief.translationApiKey';
+  static const _secretKey = 'inkbrief.translationSecrets';
+  static const _legacySecretKey = 'inkbrief.translationApiKey';
   static const _storage = FlutterSecureStorage();
   final _writes = Serial();
 
@@ -175,27 +183,37 @@ class SettingsNotifier extends Notifier<AppSettings> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
+      Map<String, dynamic> decoded = const {};
       var next = const AppSettings();
       if (raw != null && raw.isNotEmpty) {
-        next = AppSettings.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+        decoded = jsonDecode(raw) as Map<String, dynamic>;
+        next = AppSettings.fromJson(decoded);
       }
-      var secret = '';
+      final hadProviders = decoded['providers'] is List;
+      var secrets = <String, List<String>>{};
+      var legacy = '';
       try {
-        secret = await _storage.read(key: _secretKey) ?? '';
+        secrets = secretMapFromJson(await _storage.read(key: _secretKey));
+        legacy = await _storage.read(key: _legacySecretKey) ?? '';
       } catch (e, st) {
         debugPrint('secure storage read failed: $e\n$st');
       }
-      if (secret.isEmpty && next.translationApiKey.isNotEmpty) {
-        secret = next.translationApiKey;
-        try {
-          await _storage.write(key: _secretKey, value: secret);
-        } catch (e, st) {
-          debugPrint('secure storage migrate failed: $e\n$st');
-        }
+      if (legacy.isEmpty) legacy = decoded['translationApiKey'] as String? ?? '';
+      next = next.copyWith(providers: applySecretMap(next.providers, secrets));
+      if (!hadProviders && legacy.trim().isNotEmpty && next.providers.every((provider) => provider.id != 'legacy-openai')) {
+        next = next.copyWith(
+          providers: [
+            legacyOpenAiProvider(
+              key: legacy,
+              baseUrl: decoded['translationBaseUrl'] as String? ?? '',
+              model: decoded['translationModel'] as String? ?? '',
+            ),
+            ...next.providers,
+          ],
+        );
       }
-      next = next.copyWith(translationApiKey: secret);
       state = next;
-      await prefs.setString(_key, jsonEncode(next.toJson()));
+      await _persistCurrent();
     } catch (e, st) {
       debugPrint('settings hydrate failed: $e\n$st');
       state = const AppSettings();
@@ -218,10 +236,17 @@ class SettingsNotifier extends Notifier<AppSettings> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_key, jsonEncode(next.toJson()));
     try {
-      if (next.translationApiKey.trim().isEmpty) {
+      final secrets = {
+        for (final provider in next.providers)
+          if (provider.filledKeys.isNotEmpty) provider.id: provider.filledKeys,
+      };
+      if (secrets.isEmpty) {
         await _storage.delete(key: _secretKey);
       } else {
-        await _storage.write(key: _secretKey, value: next.translationApiKey.trim());
+        await _storage.write(key: _secretKey, value: jsonEncode(secrets));
+      }
+      if (next.providers.any((provider) => provider.id == 'legacy-openai' && provider.filledKeys.isNotEmpty)) {
+        await _storage.delete(key: _legacySecretKey);
       }
     } catch (e, st) {
       debugPrint('secure storage write failed: ${e.runtimeType}\n$st');
@@ -257,6 +282,23 @@ class SettingsNotifier extends Notifier<AppSettings> {
       final seen = [...current.seenSourceIds];
       if (!seen.contains(id)) seen.add(id);
       return current.copyWith(enabledSources: next, seenSourceIds: seen);
+    });
+  }
+
+  Future<void> disableSources(
+    Iterable<String> ids, {
+    Iterable<String> catalogEnabledIds = const [],
+  }) {
+    final turnOff = ids.toSet();
+    if (turnOff.isEmpty) return Future<void>.value();
+    return mutate((current) {
+      final next = disableSourceIds(
+        enabledSources: current.enabledSources,
+        seenSourceIds: current.seenSourceIds,
+        catalogEnabledIds: catalogEnabledIds,
+        turnOff: turnOff,
+      );
+      return current.copyWith(enabledSources: next.enabled, seenSourceIds: next.seen);
     });
   }
 }

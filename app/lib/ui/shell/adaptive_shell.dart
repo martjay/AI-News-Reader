@@ -32,7 +32,7 @@ class AdaptiveShell extends ConsumerWidget {
     final loc = GoRouterState.of(context).uri.path;
     final index = _index(loc);
     final settings = ref.watch(settingsProvider);
-    final palette = settings.isDark ? AppPalette.dark : AppPalette.light;
+    final palette = AppPalette.byId(settings.theme);
     final wide = MediaQuery.sizeOf(context).width >= AppTokens.desktopBreakpoint;
     final nested = loc == '/search' || loc.startsWith('/article') || (loc.startsWith('/sources/') && loc != '/sources');
     final showReader = wide && loc != '/me' && loc != '/search';
@@ -95,7 +95,7 @@ class AdaptiveShell extends ConsumerWidget {
     final stage = Stack(
       children: [
         ColoredBox(color: palette.bg, child: const SizedBox.expand()),
-        PaperGrain(color: palette.fg),
+        PaperGrain(color: palette.fg, tint: palette.primary),
         const UpdatePromptHost(),
         if (wide)
           Row(
@@ -204,7 +204,7 @@ class _DesktopSplitState extends ConsumerState<_DesktopSplit> {
       children: [
         SizedBox(
           width: width,
-          child: ColoredBox(color: widget.palette.bg, child: widget.list),
+          child: RepaintBoundary(child: ColoredBox(color: widget.palette.bg, child: widget.list)),
         ),
         MouseRegion(
           cursor: SystemMouseCursors.resizeColumn,
@@ -234,7 +234,7 @@ class _DesktopSplitState extends ConsumerState<_DesktopSplit> {
           ),
         ),
         Expanded(
-          child: ColoredBox(color: widget.palette.bgElevated, child: widget.reader),
+          child: RepaintBoundary(child: ColoredBox(color: widget.palette.bgElevated, child: widget.reader)),
         ),
       ],
     );

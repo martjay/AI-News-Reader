@@ -1,3 +1,5 @@
+import 'text_clean.dart';
+
 enum SourceCategory { labs, china, papers, industry, global }
 
 enum SourceAccess { direct, snapshot }
@@ -157,11 +159,11 @@ class NewsItem {
 
   factory NewsItem.fromJson(Map<String, dynamic> json) {
     return NewsItem(
-      id: json['id'] as String,
+      id: wellFormed(json['id'] as String),
       sourceId: json['sourceId'] as String? ?? '',
-      title: json['title'] as String? ?? '',
-      url: json['url'] as String? ?? '',
-      summary: json['summary'] as String? ?? '',
+      title: wellFormed(json['title'] as String? ?? ''),
+      url: wellFormed(json['url'] as String? ?? ''),
+      summary: wellFormed(json['summary'] as String? ?? ''),
       pubDate: json['pubDate'] == null
           ? null
           : DateTime.tryParse(json['pubDate'] as String)?.toLocal(),

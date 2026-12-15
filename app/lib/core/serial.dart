@@ -9,6 +9,33 @@ class Serial {
   }
 }
 
+/// Remembers one refresh that arrives while a source check is running.
+class CheckLock {
+  var _checking = false;
+  var _refreshLater = false;
+
+  bool start() {
+    if (_checking) return false;
+    _checking = true;
+    return true;
+  }
+
+  bool requestRefresh() {
+    if (_checking) {
+      _refreshLater = true;
+      return false;
+    }
+    return true;
+  }
+
+  bool finish() {
+    _checking = false;
+    if (!_refreshLater) return false;
+    _refreshLater = false;
+    return true;
+  }
+}
+
 /// Coalesces overlapping refresh requests into the current run plus one follow-up.
 class RefreshGate {
   var _running = false;

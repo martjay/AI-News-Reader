@@ -61,10 +61,51 @@ class SourcesPage extends ConsumerWidget {
       },
       itemBuilder: (context, index) {
         if (index == 0) {
+          final checking = news.checkingSources;
           return Padding(
             key: const ValueKey('hint'),
             padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s8, AppTokens.s16, AppTokens.s12),
-            child: Text(l10n.sourcesReorderHint, style: AppType.meta(palette.fgMuted)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(l10n.sourcesReorderHint, style: AppType.meta(palette.fgMuted)),
+                const SizedBox(height: AppTokens.s8),
+                OutlinedButton.icon(
+                  onPressed: checking || news.refreshing
+                      ? null
+                      : () async {
+                          final outcome = await ref.read(newsProvider.notifier).checkActiveSources();
+                          if (!context.mounted) return;
+                          final message = outcome.busy
+                              ? l10n.sourcesCheckBusy
+                              : outcome.failed
+                                  ? l10n.sourcesCheckFailed
+                                  : outcome.outage
+                                      ? l10n.sourcesCheckOutage
+                                      : outcome.checked == 0
+                                          ? l10n.sourcesCheckNone
+                                          : outcome.unchecked > 0 && outcome.deactivated == 0
+                                              ? l10n.sourcesCheckUnchecked(outcome.unchecked)
+                                              : outcome.deactivated == 0
+                                                  ? l10n.sourcesAllReachable
+                                                  : l10n.sourcesDeactivated(outcome.deactivated);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(message), duration: const Duration(seconds: 3)),
+                          );
+                        },
+                  icon: checking
+                      ? SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: palette.fgMuted),
+                        )
+                      : Icon(LucideIcons.activity, size: 16),
+                  label: Text(
+                    checking ? l10n.checkingSources(news.sourceCheckDone, news.sourceCheckTotal) : l10n.checkSources,
+                  ),
+                ),
+              ],
+            ),
           );
         }
         final source = ordered[index - 1];

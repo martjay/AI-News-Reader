@@ -30,6 +30,9 @@ class NewsState {
     this.translating = false,
     this.loadingBody = false,
     this.translatingBodyId,
+    this.checkingSources = false,
+    this.sourceCheckDone = 0,
+    this.sourceCheckTotal = 0,
   });
 
   final bool ready;
@@ -44,6 +47,9 @@ class NewsState {
   final bool translating;
   final bool loadingBody;
   final String? translatingBodyId;
+  final bool checkingSources;
+  final int sourceCheckDone;
+  final int sourceCheckTotal;
 
   ArticleRecord? get selected {
     if (selectedId == null) return null;
@@ -70,6 +76,9 @@ class NewsState {
     bool? loadingBody,
     String? translatingBodyId,
     bool clearTranslatingBody = false,
+    bool? checkingSources,
+    int? sourceCheckDone,
+    int? sourceCheckTotal,
   }) {
     return NewsState(
       ready: ready ?? this.ready,
@@ -84,6 +93,9 @@ class NewsState {
       translating: translating ?? this.translating,
       loadingBody: loadingBody ?? this.loadingBody,
       translatingBodyId: clearTranslatingBody ? null : (translatingBodyId ?? this.translatingBodyId),
+      checkingSources: checkingSources ?? this.checkingSources,
+      sourceCheckDone: sourceCheckDone ?? this.sourceCheckDone,
+      sourceCheckTotal: sourceCheckTotal ?? this.sourceCheckTotal,
     );
   }
 }
@@ -94,14 +106,20 @@ class NewsController extends Notifier<NewsState> {
   final _loadingBodies = <String>{};
   final _bodyToken = <String, int>{};
   final _refreshGate = RefreshGate();
+  final _checkLock = CheckLock();
   final _translateTried = <String>{};
   var _translateToken = 0;
   var _translateRunning = false;
   var _translateAgain = false;
   var _translateQuiet = false;
+  var _refreshPaint = 0;
+  Timer? _refreshPaintTimer;
 
   @override
-  NewsState build() => const NewsState();
+  NewsState build() {
+    ref.onDispose(() => _refreshPaintTimer?.cancel());
+    return const NewsState();
+  }
 
   Future<void> bootstrap() async {
     try {
@@ -214,6 +232,98 @@ class NewsController extends Notifier<NewsState> {
     if (on) unawaited(refresh());
   }
 
+  /// Probes every enabled source. Sources that error are turned off.
+  /// A result of empty stays on. If every decisive probe errors, nothing is turned off.
+  Future<SourceCheckOutcome> checkActiveSources() async {
+    if (state.refreshing || state.catalog == null || _db == null || !_checkLock.start()) {
+      return const SourceCheckOutcome(checked: 0, deactivated: 0, outage: false, busy: true);
+    }
+    final catalog = state.catalog!;
+    final db = _db!;
+    final enabled = _enabled;
+    final sources = [for (final source in catalog.sources) if (enabled.contains(source.id)) source];
+    state = state.copyWith(checkingSources: true, sourceCheckDone: 0, sourceCheckTotal: sources.length);
+    try {
+      var done = 0;
+      final results = await _feeds.fetchDirect(sources, onEach: (_) async {
+        done += 1;
+        state = state.copyWith(
+          checkingSources: true,
+          sourceCheckDone: done,
+          sourceCheckTotal: sources.length,
+        );
+      });
+      final byId = {for (final result in results) result.sourceId: result};
+      final snapshotErrors = [
+        for (final source in sources)
+          if (source.access == SourceAccess.snapshot && byId[source.id]?.status == 'error') source.id,
+      ];
+      final inconclusive = <String>{};
+      if (snapshotErrors.isNotEmpty) {
+        final downloaded = await _downloadSnapshot(catalog);
+        if (downloaded.remote == null) {
+          inconclusive.addAll(snapshotErrors);
+        } else {
+          for (final id in snapshotErrors) {
+            final snap = downloaded.remote!.sources[id];
+            if (snap != null && snap.items.isNotEmpty) {
+              byId[id] = SourceFetchResult(
+                sourceId: id,
+                status: 'ok',
+                updatedAt: snap.updatedAt,
+                items: [for (final item in snap.items) item.copyWith(sourceId: id)],
+              );
+            } else if (snap != null && snap.status != 'error') {
+              byId[id] = SourceFetchResult(
+                sourceId: id,
+                status: snap.status,
+                updatedAt: snap.updatedAt,
+                error: snap.error,
+              );
+            }
+          }
+        }
+      }
+      final merged = byId.values.toList();
+      final plan = planSourceCheck(enabled: enabled, results: merged, inconclusive: inconclusive);
+      if (!plan.outage) {
+        var known = await db.loadRecentForDedupe();
+        final statuses = Map<String, SourceFetchResult>.of(state.statuses);
+        var records = state.records;
+        for (final result in merged) {
+          if (inconclusive.contains(result.sourceId)) continue;
+          statuses[result.sourceId] = result;
+          await db.upsertStatus(result);
+          if (result.items.isEmpty) continue;
+          final folded = foldIncoming(known, result.items);
+          known = folded.known;
+          if (folded.changed.isNotEmpty) await db.upsertItems(folded.changed);
+          records = recordsAfterIncoming(records, folded.changed);
+        }
+        if (plan.deactivate.isNotEmpty) {
+          await ref.read(settingsProvider.notifier).disableSources(
+                plan.deactivate,
+                catalogEnabledIds: catalog.enabled.map((source) => source.id),
+              );
+        }
+        state = state.copyWith(statuses: statuses, records: records, checkingSources: true);
+      }
+      return SourceCheckOutcome(
+        checked: merged.length,
+        deactivated: plan.deactivate.length,
+        outage: plan.outage,
+        unchecked: plan.unchecked,
+      );
+    } catch (e, st) {
+      debugPrint('source check failed: $e\n$st');
+      return const SourceCheckOutcome(checked: 0, deactivated: 0, outage: false, failed: true);
+    } finally {
+      final refreshNow = _checkLock.finish();
+      if (state.checkingSources) state = state.copyWith(checkingSources: false);
+      if (refreshNow) unawaited(refresh());
+    }
+  }
+
   void selectAdjacent(int delta) {
     if (delta == 0) return;
     final ids = [for (final r in visibleRecords()) r.item.id];
@@ -233,6 +343,7 @@ class NewsController extends Notifier<NewsState> {
   }
 
   Future<void> refresh() async {
+    if (!_checkLock.requestRefresh()) return;
     _translateQuiet = false;
     _translateTried.clear();
     if (!_refreshGate.request()) return;
@@ -259,6 +370,20 @@ class NewsController extends Notifier<NewsState> {
     state = state.copyWith(refreshing: true, clearBanner: true, partialFailure: false);
     var failed = false;
     var fetchedItems = 0;
+    final paint = ++_refreshPaint;
+    var liveRecords = state.records;
+    final liveStatuses = Map<String, SourceFetchResult>.of(state.statuses);
+    void paintSoon() {
+      _refreshPaintTimer?.cancel();
+      _refreshPaintTimer = Timer(const Duration(milliseconds: 350), () {
+        if (paint != _refreshPaint) return;
+        state = state.copyWith(
+          records: liveRecords,
+          statuses: Map<String, SourceFetchResult>.of(liveStatuses),
+        );
+      });
+    }
+
     try {
       final enabled = _enabled;
       final direct = catalog.direct.where((s) => enabled.contains(s.id)).toList();
@@ -267,9 +392,8 @@ class NewsController extends Notifier<NewsState> {
       var known = await db.loadRecentForDedupe();
 
       void showStatus(SourceFetchResult result) {
-        final statuses = Map<String, SourceFetchResult>.of(state.statuses);
-        statuses[result.sourceId] = result;
-        state = state.copyWith(statuses: statuses);
+        liveStatuses[result.sourceId] = result;
+        paintSoon();
       }
 
       Future<void> showItems(SourceFetchResult result, List<NewsItem> items) async {
@@ -279,12 +403,9 @@ class NewsController extends Notifier<NewsState> {
         if (folded.changed.isNotEmpty) await db.upsertItems(folded.changed);
         fetchedItems += items.length;
         got.add(result.sourceId);
-        final statuses = Map<String, SourceFetchResult>.of(state.statuses);
-        statuses[result.sourceId] = result;
-        state = state.copyWith(
-          records: recordsAfterIncoming(state.records, folded.changed),
-          statuses: statuses,
-        );
+        liveRecords = recordsAfterIncoming(liveRecords, folded.changed);
+        liveStatuses[result.sourceId] = result;
+        paintSoon();
       }
 
       final liveOverseas = Platform.isWindows || Platform.isLinux || Platform.isMacOS;
@@ -341,7 +462,7 @@ class NewsController extends Notifier<NewsState> {
               await db.upsertStatus(stamped);
               showStatus(stamped);
             } else if (downloaded.remote == null) {
-              final hasCached = state.records.any((r) => r.item.sourceId == source.id);
+              final hasCached = liveRecords.any((r) => r.item.sourceId == source.id);
               if (hasCached) {
                 final cached = SourceFetchResult(
                   sourceId: source.id,
@@ -360,6 +481,8 @@ class NewsController extends Notifier<NewsState> {
       }
       await snapshotApplied;
 
+      _refreshPaintTimer?.cancel();
+      _refreshPaint++;
       await db.prune(keepId: state.selectedId);
       final loaded = await db.loadArticles();
       final statuses = await db.loadStatuses();
@@ -375,6 +498,8 @@ class NewsController extends Notifier<NewsState> {
       );
     } catch (e, st) {
       debugPrint('refresh failed: ${e.runtimeType}\n$st');
+      _refreshPaintTimer?.cancel();
+      _refreshPaint++;
       state = state.copyWith(banner: 'network', partialFailure: true);
     }
   }
@@ -617,7 +742,7 @@ class NewsController extends Notifier<NewsState> {
     if (db == null) return;
     final rec = state.records.where((r) => r.item.id == id).firstOrNull;
     if (rec == null) return;
-    if (!force && rec.bodyStatus == 'ok' && rec.body.trim().isNotEmpty) return;
+    if (!force && isCurrentBody(rec.bodyStatus) && rec.body.trim().isNotEmpty) return;
     if (_loadingBodies.contains(id)) return;
     final token = (_bodyToken[id] ?? 0) + 1;
     _bodyToken[id] = token;
@@ -656,13 +781,20 @@ class NewsController extends Notifier<NewsState> {
           preferRemote: true,
         );
         if (!mine()) return;
-        final stored = applyFetchedBody(
-          previousBody: rec.body,
-          previousBodyZh: rec.bodyZh,
-          fetchedText: extracted.text,
-          fetchedStatus: extracted.ok ? 'ok' : (extracted.text.trim().isEmpty ? 'empty' : extracted.status),
-          summaryFallback: plaintextFromHtml(rec.item.summary, url: rec.item.url),
-        );
+        final legacy = rec.bodyStatus == 'ok' && rec.body.trim().isNotEmpty;
+        final stored = !extracted.ok && legacy
+            ? applyFailedBody(
+                previousBody: rec.body,
+                previousBodyZh: rec.bodyZh,
+                summaryFallback: plaintextFromHtml(rec.item.summary, url: rec.item.url),
+              )
+            : applyFetchedBody(
+                previousBody: rec.body,
+                previousBodyZh: rec.bodyZh,
+                fetchedText: dropRepeatedTitle(extracted.text, [rec.item.title, rec.titleZh]),
+                fetchedStatus: extracted.ok ? 'ok' : (extracted.text.trim().isEmpty ? 'empty' : extracted.status),
+                summaryFallback: plaintextFromHtml(rec.item.summary, url: rec.item.url),
+              );
         await db.setBody(id, body: stored.body, bodyZh: stored.bodyZh, status: stored.status);
         publish(stored);
       } finally {
@@ -741,9 +873,11 @@ class NewsController extends Notifier<NewsState> {
       final latest = state.records.where((r) => r.item.id == id).firstOrNull ?? rec;
       if (latest.body.trim().isNotEmpty) {
         await tx.translateToZh(
-          latest.body,
+          dropRepeatedTitle(stripReaderChrome(latest.body), [latest.item.title, titleZh]),
           settings,
-          onPartial: (partial) => publish(nextBody: partial),
+          onPartial: (partial) => publish(
+            nextBody: dropRepeatedTitle(partial, [titleZh, latest.item.title]),
+          ),
         );
       } else {
         final summarySrc = plaintextFromHtml(latest.item.summary);

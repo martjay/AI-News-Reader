@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:ai_news_reader/core/settings.dart';
+import 'package:ai_news_reader/core/translate_providers.dart';
 import 'package:ai_news_reader/services/translate_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -32,8 +33,13 @@ void main() {
               ),
             );
           }
+          final query = request.url.queryParameters['q'] ?? '';
+          final marks = RegExp(r'\[(\d+)\]').allMatches(query).map((match) => match.group(1)!).toList();
+          final text = marks.length >= 2
+              ? [for (final mark in marks) '[$mark] 第一段'].join('\n')
+              : '第一段';
           return Future.value(
-            http.Response.bytes(utf8.encode('[[["第一段","source"]]]'), 200),
+            http.Response.bytes(utf8.encode(jsonEncode([[[text, 'source']]])), 200),
           );
         }),
       ),
@@ -43,13 +49,69 @@ void main() {
     const article = 'OpenAI released a new model today for long documents.\n\n'
         'Google published research about software agents this week.';
     final sw = Stopwatch()..start();
+    const settings = AppSettings(
+      providers: [
+        TranslateProvider(id: 'google', kind: 'google'),
+        TranslateProvider(id: 'transmart', kind: 'transmart'),
+      ],
+    );
     final translated = await service
-        .translateToZh(article, const AppSettings())
+        .translateToZh(article, settings)
         .timeout(const Duration(milliseconds: 400));
 
     expect(translated, '第一段\n\n第一段');
     expect(sw.elapsedMilliseconds, lessThan(400));
-    expect(hosts.where((host) => host == 'transmart.qq.com'), hasLength(1));
-    expect(hosts.where((host) => host == 'translate.googleapis.com'), hasLength(2));
+    expect(hosts.where((host) => host == 'transmart.qq.com'), isEmpty);
+    expect(hosts.where((host) => host == 'translate.googleapis.com'), hasLength(1));
+  });
+
+  test('keeps an image address and translates only the caption', () async {
+    final sent = <String>[];
+    final service = TranslateService(
+      client: FetchClient(
+        client: MockClient((request) async {
+          sent.add(utf8.decode(request.bodyBytes));
+          final query = request.url.queryParameters['q'] ?? utf8.decode(request.bodyBytes);
+          final marks = RegExp(r'\[(\d+)\]').allMatches(query).map((match) => match.group(1)!).toList();
+          final text = marks.isEmpty ? '图注' : [for (final mark in marks) '[$mark] 图注'].join('\n');
+          return http.Response.bytes(utf8.encode(jsonEncode([[[text, 'source']]])), 200);
+        }),
+      ),
+    );
+    addTearDown(service.close);
+
+    const article = '![image](https://cdn.example.com/graph.png)Figure 2a. Graph Navigation is shown.\n\n'
+        'The model improved on the held-out tasks this week.';
+    final translated = await service.translateToZh(article, const AppSettings());
+    expect(translated, '![image](https://cdn.example.com/graph.png)\n\n图注\n\n图注');
+    expect(sent.any((body) => body.contains('cdn.example.com')), isFalse);
+  });
+
+  test('translates table cells in one request and keeps numbers', () async {
+    final google = <String>[];
+    final service = TranslateService(
+      client: FetchClient(
+        client: MockClient((request) async {
+          final query = request.url.queryParameters['q'] ?? '';
+          if (request.url.host == 'translate.googleapis.com') google.add(query);
+          final marks = RegExp(r'\[(\d+)\]').allMatches(query).map((match) => match.group(1)!).toList();
+          final text = marks.isEmpty ? '单元格' : [for (final mark in marks) '[$mark] 单元格'].join('\n');
+          if (request.url.host != 'translate.googleapis.com') {
+            return http.Response('{}', 500);
+          }
+          return http.Response.bytes(utf8.encode(jsonEncode([[[text, 'source']]])), 200);
+        }),
+      ),
+    );
+    addTearDown(service.close);
+
+    const article = '| Environment | Task | Train |\n'
+        '| --- | --- | --- |\n'
+        '| Exact Math | Solve a math problem exactly, without tools | 797 |';
+    final translated = await service.translateToZh(article, const AppSettings());
+    expect(google, hasLength(1));
+    expect(translated, contains('| 单元格 | 单元格 | 单元格 |'));
+    expect(translated, contains('| 单元格 | 单元格 | 797 |'));
+    expect(translated, isNot(contains('Exact Math')));
   });
 }

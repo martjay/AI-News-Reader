@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/settings.dart';
 import '../../core/tts_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../theme/motion.dart';
@@ -23,14 +26,19 @@ class TtsPlayerBar extends ConsumerStatefulWidget {
 
 class _TtsPlayerBarState extends ConsumerState<TtsPlayerBar> {
   double? _dragging;
+  double? _volumeDrag;
+  double _lastHeard = 1;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final palette = widget.palette;
+    final savedVolume = ref.watch(settingsProvider.select((s) => s.ttsVolume)).clamp(0.0, 1.0);
     final tts = ref.watch(ttsProvider);
     if (!tts.active || tts.articleId != widget.articleId) return const SizedBox.shrink();
 
+    if (savedVolume > 0) _lastHeard = savedVolume;
+    final volume = (_volumeDrag ?? savedVolume).clamp(0.0, 1.0);
     final paused = tts.status == TtsStatus.paused;
     final canPause = tts.status == TtsStatus.playing || paused;
     final durationMs = tts.duration.inMilliseconds;
@@ -111,6 +119,38 @@ class _TtsPlayerBarState extends ConsumerState<TtsPlayerBar> {
                       ),
                     ],
                     GhostIconButton(
+                      tooltip: '${l10n.speechVolume} ${(volume * 100).round()}%',
+                      onPressed: () => _setVolume(volume <= 0 ? _lastHeard : 0, persist: true),
+                      icon: volume <= 0
+                          ? LucideIcons.volumeOff
+                          : (volume < 0.5 ? LucideIcons.volume1 : LucideIcons.volume2),
+                      color: palette.fgMuted,
+                      hoverColor: palette.accent,
+                    ),
+                    SizedBox(
+                      width: 88,
+                      height: 28,
+                      child: SliderTheme(
+                        data: SliderTheme.of(context).copyWith(
+                          padding: EdgeInsets.zero,
+                          trackHeight: 2,
+                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 5),
+                          overlayShape: const RoundSliderOverlayShape(overlayRadius: 10),
+                          activeTrackColor: palette.primary,
+                          inactiveTrackColor: palette.border,
+                          thumbColor: palette.primary,
+                          overlayColor: palette.primary.withValues(alpha: 0.16),
+                        ),
+                        child: Slider(
+                          min: 0,
+                          max: 1,
+                          value: volume,
+                          onChanged: (value) => _setVolume(value, persist: false),
+                          onChangeEnd: (value) => _setVolume(value, persist: true),
+                        ),
+                      ),
+                    ),
+                    GhostIconButton(
                       tooltip: l10n.stopListening,
                       onPressed: () => ref.read(ttsProvider.notifier).stop(),
                       icon: LucideIcons.square,
@@ -125,5 +165,16 @@ class _TtsPlayerBarState extends ConsumerState<TtsPlayerBar> {
         ),
       ),
     );
+  }
+
+  void _setVolume(double value, {required bool persist}) {
+    final next = value.clamp(0.0, 1.0);
+    if (next > 0) _lastHeard = next;
+    setState(() => _volumeDrag = persist ? null : next);
+    unawaited(ref.read(ttsProvider.notifier).setOutputVolume(next));
+    ref.read(settingsProvider.notifier).mutate(
+          (current) => current.copyWith(ttsVolume: next),
+          persist: persist,
+        );
   }
 }

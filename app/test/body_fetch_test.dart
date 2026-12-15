@@ -9,6 +9,9 @@ void main() {
     expect(shouldAutoFetchBody('already here', ''), isFalse);
     expect(shouldAutoFetchBody('', 'fail'), isFalse);
     expect(shouldAutoFetchBody('', 'ok'), isFalse);
+    expect(shouldAutoFetchBody('旧正文没有链接', 'ok'), isTrue);
+    expect(shouldAutoFetchBody('旧正文没有表格', 'ok.2'), isTrue);
+    expect(shouldAutoFetchBody('新正文保留了链接', currentBodyStatus), isFalse);
   });
 
   test('keeps existing translation when fetched body is unchanged', () {
@@ -21,7 +24,7 @@ void main() {
       fetchedStatus: 'ok',
       summaryFallback: 'summary',
     );
-    expect(stored.status, 'ok');
+    expect(stored.status, currentBodyStatus);
     expect(stored.bodyZh, '已有译文');
   });
 
@@ -33,7 +36,7 @@ void main() {
       fetchedStatus: 'ok',
       summaryFallback: 'summary',
     );
-    expect(stored.status, 'ok');
+    expect(stored.status, currentBodyStatus);
     expect(stored.bodyZh, isEmpty);
   });
 

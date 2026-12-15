@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:typed_data';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:news_core/news_core.dart';
 
+import '../../core/article_export.dart';
 import '../../core/article_record.dart';
 import '../../core/body_fetch.dart';
 import '../../core/relative_time.dart';
@@ -13,6 +16,7 @@ import '../../core/settings.dart';
 import '../../core/tts_controller.dart';
 import '../../core/tts_voices.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/image_clipboard.dart';
 import '../../services/open_link.dart';
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
@@ -55,7 +59,7 @@ class ArticlePane extends StatelessWidget {
       color: palette.bgElevated,
       child: Stack(
         children: [
-          PaperGrain(color: palette.fg),
+          PaperGrain(color: palette.fg, tint: palette.primary),
           AnimatedSwitcher(
             duration: AppMotion.pane,
             switchInCurve: AppMotion.out,
@@ -240,19 +244,29 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
     final hasFullText = hasUsableFullBody(rec.body, rec.bodyStatus);
     final fetched = rec.bodyStatus.isNotEmpty;
     final showingSummary = _preferSummary || !hasFullText;
-    final originalBody = hasFullText && !showingSummary ? rec.body.trim() : '';
-    final translatedBody = hasFullText && !showingSummary ? rec.bodyZh.trim() : '';
+    final titles = [item.title, rec.titleZh];
+    final originalBody = hasFullText && !showingSummary ? dropRepeatedTitle(rec.body.trim(), titles) : '';
+    final strippedZh = hasFullText && !showingSummary ? dropRepeatedTitle(rec.bodyZh.trim(), titles) : '';
+    final translatedBody = strippedZh.isEmpty || originalBody.isEmpty
+        ? strippedZh
+        : restoreReaderLinks(strippedZh, originalBody);
     final showBilingual = settings.isZh &&
         translatedBody.isNotEmpty &&
         originalBody.isNotEmpty &&
         translatedBody != originalBody;
+    final shown = !showingSummary ? dropRepeatedTitle(rec.displayBody(settings.isZh).trim(), titles) : '';
     final body = showBilingual
         ? translatedBody
-        : (!showingSummary ? rec.displayBody(settings.isZh).trim() : '');
-    final summaryText = rec.bodyStatus == 'excerpt' && rec.body.trim().isNotEmpty
-        ? rec.displayBody(settings.isZh).trim()
-        : plaintextFromHtml(rec.displaySummary(settings.isZh), url: item.url).trim();
-    final fallback = showingSummary ? summaryText : plaintextFromHtml(rec.displaySummary(settings.isZh), url: item.url).trim();
+        : (shown.isEmpty || originalBody.isEmpty ? shown : restoreReaderLinks(shown, originalBody));
+    final summaryText = dropRepeatedTitle(
+      rec.bodyStatus == 'excerpt' && rec.body.trim().isNotEmpty
+          ? rec.displayBody(settings.isZh).trim()
+          : plaintextFromHtml(rec.displaySummary(settings.isZh), url: item.url).trim(),
+      titles,
+    );
+    final fallback = showingSummary
+        ? summaryText
+        : dropRepeatedTitle(plaintextFromHtml(rec.displaySummary(settings.isZh), url: item.url).trim(), titles);
     final paragraphs = readerBlocks(body.isNotEmpty ? body : fallback);
     final originalParas = showBilingual ? readerBlocks(originalBody) : const <ReaderBlock>[];
     final busy = loadingBody || translatingBody;
@@ -337,12 +351,8 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                 AppTokens.s32,
                 spokenHere ? 132 : AppTokens.s48,
               ),
-              child: Align(
-                alignment: Alignment.topCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: AppTokens.measure),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                     Text(kicker, style: AppType.kicker(palette.fgMuted)),
                     const SizedBox(height: AppTokens.s12),
@@ -370,10 +380,13 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                     Container(width: 32, height: 1, color: palette.border),
                     const SizedBox(height: AppTokens.s16),
                     SelectionContainer.disabled(
-                      child: SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: [
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: AppTokens.s8,
+                            runSpacing: AppTokens.s8,
+                            children: [
                             OutlinedButton.icon(
                               style: _readerActionStyle(palette),
                               onPressed: busy
@@ -392,23 +405,19 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                                     : (fetched ? l10n.refetchFullText : l10n.fetchFullText),
                               ),
                             ),
-                            if (!showingSummary) ...[
-                              const SizedBox(width: AppTokens.s8),
+                            if (!showingSummary)
                               OutlinedButton.icon(
                                 style: _readerActionStyle(palette),
                                 onPressed: busy ? null : () => setState(() => _preferSummary = true),
                                 icon: const Icon(LucideIcons.alignLeft, size: 16),
                                 label: Text(l10n.showSummary),
                               ),
-                            ],
-                            const SizedBox(width: AppTokens.s8),
                             OutlinedButton.icon(
                               style: _readerActionStyle(palette),
                               onPressed: busy ? null : onTranslate,
                               icon: const Icon(LucideIcons.languages, size: 16),
                               label: Text(translatingBody ? l10n.translatingArticle : l10n.translateArticle),
                             ),
-                            const SizedBox(width: AppTokens.s8),
                             _CopyArticleButton(
                               palette: palette,
                               hasTranslation: rec.titleZh.trim().isNotEmpty || translatedBody.isNotEmpty,
@@ -418,26 +427,40 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                               bodyOriginal: originalBody.isNotEmpty ? originalBody : fallback,
                               originalLabel: l10n.originalBody,
                             ),
-                            const SizedBox(width: AppTokens.s8),
+                            _ExportArticleButton(
+                              palette: palette,
+                              title: rec.displayTitle(settings.isZh),
+                              originalTitle: item.title.trim(),
+                              url: item.url,
+                              kicker: kicker,
+                              body: originalBody.isNotEmpty ? originalBody : fallback,
+                              bodyZh: translatedBody,
+                            ),
+                            ],
+                          ),
+                          const SizedBox(height: AppTokens.s8),
+                          Wrap(
+                            spacing: AppTokens.s8,
+                            runSpacing: AppTokens.s8,
+                            children: [
                             _ListenArticleButton(
                               palette: palette,
                               articleId: rec.item.id,
                               text: speechTextFor(rec),
                             ),
-                            const SizedBox(width: AppTokens.s8),
                             _DownloadSpeechButton(
                               palette: palette,
                               articleId: rec.item.id,
                               text: speechTextFor(rec),
                               title: rec.displayTitle(settings.isZh),
                             ),
-                            const SizedBox(width: AppTokens.s8),
                             _TtsVoiceButton(
                               palette: palette,
                               chineseUi: settings.isZh,
                             ),
-                          ],
-                        ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: AppTokens.s20),
@@ -499,8 +522,6 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                 ),
               ),
             ),
-            ),
-          ),
           ),
         ),
       ],
@@ -510,6 +531,9 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
   Widget _paragraph(ReaderBlock block, TextStyle style, AppPalette palette, String articleUrl) {
     final url = block.imageUrl ?? (block.kind == ReaderBlockKind.image ? readerImageUrl(block.plain) : null);
     if (url != null) return _readerImage(url, palette, articleUrl);
+    if (block.kind == ReaderBlockKind.table && block.rows != null) {
+      return ReaderTable(rows: block.rows!, style: style, palette: palette);
+    }
     final base = block.kind == ReaderBlockKind.heading
         ? style.copyWith(
             fontSize: (style.fontSize ?? AppTokens.readerBody) + (4 - block.headingLevel).clamp(0, 3) * 1.5.toDouble(),
@@ -517,23 +541,7 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
             height: 1.4,
           )
         : style;
-    final rich = Text.rich(
-      TextSpan(
-        children: [
-          for (final span in block.spans)
-            if (span.text.isNotEmpty)
-              TextSpan(
-                text: span.text,
-                style: base.copyWith(
-                  fontWeight: span.bold ? FontWeight.w700 : base.fontWeight,
-                  fontStyle: span.italic ? FontStyle.italic : FontStyle.normal,
-                  backgroundColor: span.code && block.kind != ReaderBlockKind.code ? palette.bgMuted : null,
-                ),
-              ),
-        ],
-      ),
-      style: base,
-    );
+    final rich = _ReaderText(block: block, style: base, palette: palette);
     if (block.kind == ReaderBlockKind.code) {
       return DecoratedBox(
         decoration: BoxDecoration(
@@ -569,44 +577,7 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
   }
 
   Widget _readerImage(String url, AppPalette palette, String articleUrl) {
-    final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppTokens.s8),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppTokens.radius),
-        child: Image.network(
-          url,
-          fit: BoxFit.contain,
-          filterQuality: FilterQuality.medium,
-          headers: {
-            'User-Agent': FetchClient.userAgent,
-            'Referer': articleUrl,
-            'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
-          },
-          errorBuilder: (context, error, stack) {
-            return Material(
-              color: palette.bgMuted,
-              child: InkWell(
-                onTap: () => openOriginal(articleUrl),
-                child: SizedBox(
-                  height: 96,
-                  child: Center(
-                    child: Text(l10n.imageLoadFailed, style: AppType.meta(palette.fgMuted)),
-                  ),
-                ),
-              ),
-            );
-          },
-          loadingBuilder: (context, child, progress) {
-            if (progress == null) return child;
-            return SizedBox(
-              height: 120,
-              child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: palette.fgMuted)),
-            );
-          },
-        ),
-      ),
-    );
+    return _FetchedImage(url: url, palette: palette, articleUrl: articleUrl);
   }
 
   List<Widget> _spokenBody({
@@ -654,7 +625,7 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
     while (i < count) {
       if (!spoken[i]) {
         out.add(unit(i));
-        out.add(const SizedBox(height: AppTokens.s16));
+        out.add(const SizedBox(height: AppTokens.s20));
         i++;
         continue;
       }
@@ -670,17 +641,168 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var j = start; j < i; j++) ...[
-                if (j > start) const SizedBox(height: AppTokens.s16),
+                if (j > start) const SizedBox(height: AppTokens.s20),
                 unit(j),
               ],
             ],
           ),
         ),
       );
-      out.add(const SizedBox(height: AppTokens.s16));
+      out.add(const SizedBox(height: AppTokens.s20));
     }
     return out;
   }
+}
+
+class ReaderTable extends StatelessWidget {
+  const ReaderTable({super.key, required this.rows, required this.style, required this.palette});
+
+  final List<List<String>> rows;
+  final TextStyle style;
+  final AppPalette palette;
+
+  @override
+  Widget build(BuildContext context) {
+    final cols = rows.fold<int>(0, (n, row) => row.length > n ? row.length : n);
+    if (cols == 0) return const SizedBox.shrink();
+    final header = style.copyWith(fontWeight: FontWeight.w600);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.s8),
+      child: Table(
+        border: TableBorder.all(color: palette.border, width: 1),
+        columnWidths: {for (var c = 0; c < cols; c++) c: FlexColumnWidth(_columnWeight(rows, c))},
+        children: [
+          for (var r = 0; r < rows.length; r++)
+            TableRow(
+              decoration: r == 0 ? BoxDecoration(color: palette.bgMuted) : null,
+              children: [
+                for (var c = 0; c < cols; c++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    child: Text(c < rows[r].length ? rows[r][c] : '', style: r == 0 ? header : style),
+                  ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+double _columnWeight(List<List<String>> rows, int column) {
+  var longest = 1;
+  for (final row in rows) {
+    if (column >= row.length) continue;
+    final len = row[column].trim().length;
+    if (len > longest) longest = len;
+  }
+  return 1 + longest.clamp(8, 72) / 16;
+}
+
+class _FetchedImage extends StatefulWidget {
+  const _FetchedImage({required this.url, required this.palette, required this.articleUrl});
+
+  final String url;
+  final AppPalette palette;
+  final String articleUrl;
+
+  @override
+  State<_FetchedImage> createState() => _FetchedImageState();
+}
+
+class _FetchedImageState extends State<_FetchedImage> {
+  late final Future<Uint8List?> _bytes = _load();
+
+  Future<Uint8List?> _load() async {
+    final client = FetchClient(timeout: const Duration(seconds: 20));
+    try {
+      try {
+        return Uint8List.fromList(await client.getBytes(widget.url, headers: {
+          'Referer': widget.articleUrl,
+          'Accept': 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+        }));
+      } catch (_) {
+        return Uint8List.fromList(await client.getBytes(widget.url));
+      }
+    } catch (_) {
+      return null;
+    } finally {
+      client.close();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = widget.palette;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: AppTokens.s8),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppTokens.radius),
+        child: FutureBuilder<Uint8List?>(
+          future: _bytes,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState != ConnectionState.done) {
+              return SizedBox(
+                height: 120,
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2, color: palette.fgMuted)),
+              );
+            }
+            final bytes = snapshot.data;
+            if (bytes == null || bytes.isEmpty) {
+              return Material(
+                color: palette.bgMuted,
+                child: InkWell(
+                  onTap: () => openOriginal(widget.articleUrl),
+                  child: SizedBox(
+                    height: 96,
+                    child: Center(child: Text(l10n.imageLoadFailed, style: AppType.meta(palette.fgMuted))),
+                  ),
+                ),
+              );
+            }
+            return SelectionContainer.disabled(
+              child: GestureDetector(
+                onSecondaryTapDown: (details) => _copyImageMenu(context, details.globalPosition, bytes),
+                child: Image.memory(
+              bytes,
+              fit: BoxFit.contain,
+              filterQuality: FilterQuality.medium,
+              errorBuilder: (context, error, stack) => Material(
+                color: palette.bgMuted,
+                child: InkWell(
+                  onTap: () => openOriginal(widget.articleUrl),
+                  child: SizedBox(
+                    height: 96,
+                    child: Center(child: Text(l10n.imageLoadFailed, style: AppType.meta(palette.fgMuted))),
+                  ),
+                ),
+              ),
+            ),
+                ),
+              );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+Future<void> _copyImageMenu(BuildContext context, Offset position, Uint8List bytes) async {
+  final l10n = AppLocalizations.of(context);
+  final overlay = Overlay.of(context).context.findRenderObject() as RenderBox?;
+  if (overlay == null) return;
+  final selected = await showMenu<String>(
+    context: context,
+    position: RelativeRect.fromRect(Rect.fromLTWH(position.dx, position.dy, 0, 0), Offset.zero & overlay.size),
+    items: [PopupMenuItem(value: 'copy', child: Text(l10n.copyImage))],
+  );
+  if (selected != 'copy' || !context.mounted) return;
+  final copied = copyImageToClipboard(bytes);
+  if (!context.mounted) return;
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(copied ? l10n.imageCopied : l10n.imageCopyFailed)),
+  );
 }
 
 class _SpokenPassage extends StatelessWidget {
@@ -792,6 +914,100 @@ class _CopyArticleButton extends StatelessWidget {
               : null,
           child: Text(l10n.copyBilingual, style: TextStyle(color: hasTranslation ? palette.menuFg : palette.fgMuted)),
         ),
+      ],
+    );
+  }
+}
+
+class _ExportArticleButton extends StatefulWidget {
+  const _ExportArticleButton({
+    required this.palette,
+    required this.title,
+    required this.originalTitle,
+    required this.url,
+    required this.kicker,
+    required this.body,
+    required this.bodyZh,
+  });
+
+  final AppPalette palette;
+  final String title;
+  final String originalTitle;
+  final String url;
+  final String kicker;
+  final String body;
+  final String bodyZh;
+
+  @override
+  State<_ExportArticleButton> createState() => _ExportArticleButtonState();
+}
+
+class _ExportArticleButtonState extends State<_ExportArticleButton> {
+  var _busy = false;
+
+  Future<void> _export(ArticleExportFormat format) async {
+    final l10n = AppLocalizations.of(context);
+    if (widget.body.trim().isEmpty && widget.bodyZh.trim().isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.exportEmpty)));
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      final path = await saveArticleExport(
+        ArticleExport(
+          title: widget.title,
+          originalTitle: widget.originalTitle,
+          url: widget.url,
+          kicker: widget.kicker,
+          body: widget.body,
+          bodyZh: widget.bodyZh,
+        ),
+        format,
+      );
+      if (!mounted || path == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.exportSaved)));
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.exportFailed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = widget.palette;
+    return MenuAnchor(
+      alignmentOffset: const Offset(0, 4),
+      style: _readerMenuStyle(palette),
+      builder: (context, controller, child) {
+        return OutlinedButton.icon(
+          style: _readerActionStyle(palette),
+          onPressed: _busy ? null : () => controller.isOpen ? controller.close() : controller.open(),
+          icon: const Icon(LucideIcons.download, size: 16),
+          label: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(_busy ? l10n.exportingArticle : l10n.exportArticle),
+              const SizedBox(width: 4),
+              const Icon(LucideIcons.chevronDown, size: 14),
+            ],
+          ),
+        );
+      },
+      menuChildren: [
+        for (final item in [
+          (ArticleExportFormat.markdown, l10n.exportMarkdown),
+          (ArticleExportFormat.html, l10n.exportHtml),
+          (ArticleExportFormat.docx, l10n.exportDocx),
+          (ArticleExportFormat.pdf, l10n.exportPdf),
+        ])
+          MenuItemButton(
+            style: _menuItemStyle(palette),
+            onPressed: _busy ? null : () => _export(item.$1),
+            child: Text(item.$2, style: TextStyle(color: palette.menuFg)),
+          ),
       ],
     );
   }
@@ -1033,4 +1249,66 @@ ButtonStyle _readerActionStyle(AppPalette palette) {
       RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTokens.radius)),
     ),
   );
+}
+
+class _ReaderText extends StatefulWidget {
+  const _ReaderText({required this.block, required this.style, required this.palette});
+
+  final ReaderBlock block;
+  final TextStyle style;
+  final AppPalette palette;
+
+  @override
+  State<_ReaderText> createState() => _ReaderTextState();
+}
+
+class _ReaderTextState extends State<_ReaderText> {
+  final _recognizers = <TapGestureRecognizer>[];
+
+  @override
+  void dispose() {
+    _releaseRecognizers();
+    super.dispose();
+  }
+
+  void _releaseRecognizers() {
+    for (final recognizer in _recognizers) {
+      recognizer.dispose();
+    }
+    _recognizers.clear();
+  }
+
+  TapGestureRecognizer _link(String href) {
+    final recognizer = TapGestureRecognizer()..onTap = () => openOriginal(href);
+    _recognizers.add(recognizer);
+    return recognizer;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _releaseRecognizers();
+    final base = widget.style;
+    final palette = widget.palette;
+    return Text.rich(
+      TextSpan(
+        children: [
+          for (final span in widget.block.spans)
+            if (span.text.isNotEmpty)
+              TextSpan(
+                text: span.text,
+                recognizer: span.href == null ? null : _link(span.href!),
+                mouseCursor: span.href == null ? null : SystemMouseCursors.click,
+                style: base.copyWith(
+                  color: span.href == null ? null : palette.primary,
+                  decoration: span.href == null ? null : TextDecoration.underline,
+                  fontWeight: span.bold ? FontWeight.w700 : base.fontWeight,
+                  fontStyle: span.italic ? FontStyle.italic : FontStyle.normal,
+                  backgroundColor: span.code && widget.block.kind != ReaderBlockKind.code ? palette.bgMuted : null,
+                ),
+              ),
+        ],
+      ),
+      style: base,
+    );
+  }
 }

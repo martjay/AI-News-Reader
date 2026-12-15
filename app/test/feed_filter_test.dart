@@ -98,6 +98,69 @@ void main() {
       ['aihot', 'qbit'],
     );
   });
+
+  test('a failed probe turns that source off and an empty feed stays on', () {
+    final plan = planSourceCheck(
+      enabled: {'aihot', 'qbit', 'openai'},
+      results: [
+        _result('aihot', 'ok'),
+        _result('qbit', 'error'),
+        _result('openai', 'empty'),
+        _result('ignored', 'error'),
+      ],
+    );
+    expect(plan.outage, isFalse);
+    expect(plan.deactivate, ['qbit']);
+  });
+
+  test('every probe failing is an outage and turns nothing off', () {
+    final plan = planSourceCheck(
+      enabled: {'aihot', 'qbit'},
+      results: [_result('aihot', 'error'), _result('qbit', 'error')],
+    );
+    expect(plan.outage, isTrue);
+    expect(plan.deactivate, isEmpty);
+  });
+
+  test('an inconclusive source is not turned off', () {
+    final plan = planSourceCheck(
+      enabled: {'aihot', 'overseas'},
+      results: [_result('aihot', 'ok'), _result('overseas', 'error')],
+      inconclusive: {'overseas'},
+    );
+    expect(plan.deactivate, isEmpty);
+    expect(plan.outage, isFalse);
+    expect(plan.unchecked, 1);
+  });
+
+  test('turning sources off is idempotent and records them as seen', () {
+    final once = disableSourceIds(
+      enabledSources: const ['aihot', 'qbit'],
+      seenSourceIds: const ['aihot', 'qbit'],
+      catalogEnabledIds: const ['aihot', 'qbit'],
+      turnOff: const ['qbit'],
+    );
+    final twice = disableSourceIds(
+      enabledSources: once.enabled,
+      seenSourceIds: once.seen,
+      catalogEnabledIds: const ['aihot', 'qbit'],
+      turnOff: const ['qbit'],
+    );
+    expect(once.enabled, ['aihot']);
+    expect(twice.enabled, ['aihot']);
+    expect(twice.seen, contains('qbit'));
+    final adopted = adoptUnseenSources(
+      enabledSources: twice.enabled,
+      seenSourceIds: twice.seen,
+      sources: [_source('qbit'), _source('fresh')],
+    );
+    expect(adopted.enabled.contains('qbit'), isFalse);
+    expect(adopted.enabled.contains('fresh'), isTrue);
+  });
+}
+
+SourceFetchResult _result(String id, String status) {
+  return SourceFetchResult(sourceId: id, status: status, updatedAt: DateTime.utc(2026, 12, 12));
 }
 
 SourceDef _source(String id, {bool enabled = true, bool board = false}) {

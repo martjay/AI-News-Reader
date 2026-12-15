@@ -1,3 +1,5 @@
+import 'dart:isolate';
+
 import 'package:flutter/services.dart';
 import 'package:news_core/news_core.dart';
 
@@ -14,7 +16,7 @@ class FeedService {
 
   Future<NewsSnapshot> loadBundledSnapshot() async {
     final text = await rootBundle.loadString('assets/data/snapshot.json');
-    return NewsSnapshot.decode(text);
+    return Isolate.run(() => NewsSnapshot.decode(text));
   }
 
   String? resolveSnapshotUrl(AppSettings settings, SourceCatalog catalog) {
@@ -48,7 +50,7 @@ class FeedService {
     final client = FetchClient(timeout: const Duration(seconds: 12));
     try {
       final text = await client.getText(url, maxBytes: snapshotMaxBytes);
-      return NewsSnapshot.decode(text);
+      return Isolate.run(() => NewsSnapshot.decode(text));
     } finally {
       client.close();
     }
@@ -60,30 +62,38 @@ class FeedService {
     Future<SourceFetchResult> Function(SourceDef source)? fetchOne,
     Future<void> Function(SourceFetchResult result)? onEach,
   }) async {
-    final fetcher = fetchOne == null ? SourceFetcher() : null;
     final results = <SourceFetchResult>[];
     final publish = Serial();
-    try {
-      if (sources.isEmpty) return results;
-      var next = 0;
-      final width = parallelism < 1
-          ? 1
-          : (parallelism > sources.length ? sources.length : parallelism);
-      Future<void> worker() async {
-        while (true) {
-          if (next >= sources.length) return;
-          final source = sources[next];
-          next += 1;
-          final result = fetchOne != null ? await fetchOne(source) : await fetcher!.fetch(source);
-          results.add(result);
-          if (onEach != null) await publish.run(() => onEach(result));
-        }
+    final proxy = FetchClient.findProxy;
+    if (sources.isEmpty) return results;
+    var next = 0;
+    final width = parallelism < 1
+        ? 1
+        : (parallelism > sources.length ? sources.length : parallelism);
+    Future<void> worker() async {
+      while (true) {
+        if (next >= sources.length) return;
+        final source = sources[next];
+        next += 1;
+        final result = fetchOne != null ? await fetchOne(source) : await fetchSourceAway(source, proxy);
+        results.add(result);
+        if (onEach != null) await publish.run(() => onEach(result));
       }
-
-      await Future.wait([for (var i = 0; i < width; i++) worker()]);
-      return results;
-    } finally {
-      fetcher?.client.close();
     }
+
+    await Future.wait([for (var i = 0; i < width; i++) worker()]);
+    return results;
   }
+}
+
+Future<SourceFetchResult> fetchSourceAway(SourceDef source, String? proxy) {
+  return Isolate.run(() async {
+    FetchClient.findProxy = proxy;
+    final fetcher = SourceFetcher();
+    try {
+      return await fetcher.fetch(source);
+    } finally {
+      fetcher.client.close();
+    }
+  });
 }

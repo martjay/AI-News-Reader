@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
@@ -38,10 +40,68 @@ String plaintextFromHtml(String raw, {String url = ''}) {
   return extractReadableHtml(decoded, url: url);
 }
 
+String? _embeddedArticleHtml(String html) {
+  const key = '"body_html":"';
+  final at = html.indexOf(key);
+  if (at < 0) return null;
+  final open = at + key.length - 1;
+  var escaped = false;
+  for (var i = open + 1; i < html.length; i++) {
+    final char = html[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char == '\\') {
+      escaped = true;
+      continue;
+    }
+    if (char != '"') continue;
+    try {
+      final value = jsonDecode(html.substring(open, i + 1));
+      if (value is String && value.length >= 80) return value;
+    } catch (_) {
+      return null;
+    }
+    return null;
+  }
+  return null;
+}
+
+bool _hasBodySection(String text) {
+  var seen = 0;
+  for (final line in text.split('\n')) {
+    final t = line.trim();
+    if (t.isEmpty) continue;
+    seen += 1;
+    if (seen > 40) return false;
+    if (_bodyMarker.hasMatch(t)) return true;
+  }
+  return false;
+}
+
+String? _originalArticleUrl(String html, String pageUrl) {
+  final pageHost = Uri.tryParse(pageUrl)?.host ?? '';
+  final doc = html_parser.parse(html);
+  for (final anchor in doc.querySelectorAll('a')) {
+    final label = anchor.text.replaceAll(RegExp(r'\s+'), '');
+    if (label != '打开原文' && label != '阅读原文' && label != '查看原文' && label != '原文') continue;
+    final href = _httpUrl(anchor.attributes['href'] ?? '', pageUrl: pageUrl);
+    if (href == null) continue;
+    final host = Uri.tryParse(href)?.host ?? '';
+    if (host.isEmpty || host == pageHost || host.endsWith('aihot.news')) continue;
+    return href;
+  }
+  return null;
+}
+
 String extractReadableHtml(String html, {String url = ''}) {
+  final embedded = _embeddedArticleHtml(html);
+  final source = embedded ?? html;
   final site = siteForUrl(url);
   final extraNoise = site?.noise ?? const <RegExp>[];
-  final document = html_parser.parse(html);
+  final document = html_parser.parse(source);
+  _promoteNoscriptImages(document, url);
   for (final tag in ['script', 'style', 'noscript', 'iframe', 'svg', 'form', 'button', 'nav', 'footer', 'aside', 'header']) {
     document.querySelectorAll(tag).forEach((node) => node.remove());
   }
@@ -111,7 +171,37 @@ String extractReadableHtml(String html, {String url = ''}) {
     }
   }
 
+  final social = _socialImage(document, url);
+  if (social != null && !best.contains(social)) {
+    best = '![image]($social)\n\n$best';
+  }
   return best.trim();
+}
+
+String? _socialImage(Document document, String pageUrl) {
+  const selectors = [
+    'meta[property="og:image"]',
+    'meta[property="og:image:url"]',
+    'meta[name="twitter:image"]',
+  ];
+  for (final selector in selectors) {
+    final content = document.querySelector(selector)?.attributes['content'];
+    final src = _resolveImageUrl(content, pageUrl);
+    if (src.isEmpty || _isPlaceholderImage(src) || src.toLowerCase().endsWith('.svg')) continue;
+    return src;
+  }
+  return null;
+}
+
+bool _preferReadable(String next, String current, {List<RegExp> extraNoise = const []}) {
+  final nextScore = _readableScore(next, extraNoise: extraNoise);
+  if (current.isEmpty) return nextScore > 0 || next.trim().isNotEmpty;
+  final currentScore = _readableScore(current, extraNoise: extraNoise);
+  final nextImages = '!['.allMatches(next).length;
+  final currentImages = '!['.allMatches(current).length;
+  if (nextImages > currentImages && nextScore >= currentScore * 0.45) return true;
+  if (currentImages > nextImages && currentScore >= nextScore * 0.45) return false;
+  return nextScore > currentScore;
 }
 
 int _readableScore(String text, {List<RegExp> extraNoise = const []}) {
@@ -129,31 +219,126 @@ int _readableScore(String text, {List<RegExp> extraNoise = const []}) {
   return content + lines.length * 40 - noise * 3;
 }
 
+const _lazySrcAttrs = [
+  'data-original',
+  'data-src',
+  'data-lazy-src',
+  'data-actualsrc',
+  'data-url',
+  'data-echo',
+  'data-lazyload',
+  'data-image',
+];
+
+final _placeholderUrl = RegExp(
+  r'(^|[^\w])(1x1|pixel|spacer|gravatar|emoji|favicon|placeholder|blank|loading|logo|icon|avatar|sprite)([^\w]|$)',
+  caseSensitive: false,
+);
+
+final _thumbUrl = RegExp(r'[?&,/][wh]_\d{1,2}(?!\d)');
+
+class _ImageCandidate {
+  const _ImageCandidate(this.url, this.width);
+
+  final String url;
+  final int width;
+}
+
+void _promoteNoscriptImages(Document document, String pageUrl) {
+  for (final noscript in document.querySelectorAll('noscript').toList()) {
+    final prev = noscript.previousElementSibling;
+    if (prev != null && prev.localName == 'img' && _imageSrc(prev, pageUrl).isNotEmpty) continue;
+    final parent = noscript.parent;
+    if (parent == null) continue;
+    final index = parent.nodes.indexOf(noscript);
+    if (index < 0) continue;
+    final inner = html_parser.parseFragment(noscript.text);
+    var shift = 0;
+    for (final img in inner.querySelectorAll('img')) {
+      parent.nodes.insert(index + shift, img.clone(true));
+      shift++;
+    }
+  }
+}
+
 String _imageSrc(Element img, String pageUrl) {
-  final raw = (img.attributes['src'] ??
-          img.attributes['data-src'] ??
-          img.attributes['data-original'] ??
-          '')
-      .trim();
-  var src = raw;
-  final srcset = img.attributes['srcset'] ?? img.attributes['data-srcset'] ?? '';
-  if (src.isEmpty && srcset.isNotEmpty) {
-    src = srcset.split(',').map((e) => e.trim().split(' ').first).lastWhere((e) => e.isNotEmpty, orElse: () => '');
-  }
-  if (src.isEmpty || src.startsWith('data:')) return '';
-  try {
-    src = (pageUrl.isEmpty ? Uri.parse(src) : Uri.parse(pageUrl).resolve(src)).toString();
-  } catch (_) {
-    return '';
-  }
-  if (!src.startsWith('http')) return '';
-  if (RegExp(r'(1x1|pixel|spacer|gravatar|emoji|favicon)', caseSensitive: false).hasMatch(src)) {
-    return '';
-  }
   final w = int.tryParse(img.attributes['width'] ?? '');
   final h = int.tryParse(img.attributes['height'] ?? '');
   if (w != null && h != null && w <= 8 && h <= 8) return '';
-  return src;
+  final found = <_ImageCandidate>[];
+  void consider(String? raw, {int width = 0}) {
+    final src = _resolveImageUrl(raw, pageUrl);
+    if (src.isEmpty || _isPlaceholderImage(src)) return;
+    if (found.any((candidate) => candidate.url == src)) return;
+    found.add(_ImageCandidate(src, width));
+  }
+
+  for (final attr in _lazySrcAttrs) {
+    consider(img.attributes[attr]);
+  }
+  consider(img.attributes['src']);
+  final srcset = _largestSrcset(img.attributes['srcset'] ?? img.attributes['data-srcset'] ?? '');
+  if (srcset != null) consider(srcset.$1, width: srcset.$2);
+  final parent = img.parent;
+  if (parent != null && parent.localName == 'picture') {
+    for (final source in parent.children) {
+      if (source.localName != 'source') continue;
+      final fromSet = _largestSrcset(source.attributes['srcset'] ?? source.attributes['data-srcset'] ?? '');
+      if (fromSet != null) consider(fromSet.$1, width: fromSet.$2);
+      consider(source.attributes['src']);
+    }
+  }
+  if (found.isEmpty) return '';
+  final wide = found.where((candidate) => candidate.width >= 800).toList();
+  if (wide.isEmpty) return found.first.url;
+  wide.sort((a, b) => b.width.compareTo(a.width));
+  return wide.first.url;
+}
+
+String _resolveImageUrl(String? raw, String pageUrl) {
+  final value = (raw ?? '').trim();
+  if (value.isEmpty || value.startsWith('data:')) return '';
+  try {
+    final resolved = (pageUrl.isEmpty ? Uri.parse(value) : Uri.parse(pageUrl).resolve(value)).toString();
+    if (!resolved.startsWith('http')) return '';
+    return resolved;
+  } catch (_) {
+    return '';
+  }
+}
+
+bool _isPlaceholderImage(String src) => _placeholderUrl.hasMatch(src) || _thumbUrl.hasMatch(src);
+
+(String, int)? _largestSrcset(String srcset) {
+  String best = '';
+  var bestW = -1;
+  for (final part in srcset.split(',')) {
+    final bits = part.trim().split(RegExp(r'\s+'));
+    if (bits.isEmpty || bits.first.isEmpty) continue;
+    var width = 0;
+    if (bits.length > 1 && bits[1].endsWith('w')) {
+      width = int.tryParse(bits[1].substring(0, bits[1].length - 1)) ?? 0;
+    }
+    if (width >= bestW) {
+      bestW = width;
+      best = bits.first;
+    }
+  }
+  if (best.isEmpty) return null;
+  return (best, bestW < 0 ? 0 : bestW);
+}
+
+String? _httpUrl(String raw, {String pageUrl = ''}) {
+  final href = raw.trim();
+  if (href.isEmpty || href.startsWith('#') || href.toLowerCase().startsWith('javascript:')) return null;
+  try {
+    final resolved = pageUrl.isEmpty ? Uri.parse(href) : Uri.parse(pageUrl).resolve(href);
+    if (resolved.scheme != 'http' && resolved.scheme != 'https') return null;
+    if (resolved.host.isEmpty) return null;
+    return resolved.toString();
+  } catch (_) {
+    return null;
+  }
 }
 
 String _blocksFromElement(Element? node, {List<RegExp> extraNoise = const [], String url = ''}) {
@@ -165,6 +350,14 @@ String _blocksFromElement(Element? node, {List<RegExp> extraNoise = const [], St
       buf.write('\n');
       lastNl = true;
     }
+  }
+
+  void replaceFrom(int mark, String next) {
+    final head = buf.toString().substring(0, mark);
+    buf
+      ..clear()
+      ..write(head)
+      ..write(next);
   }
 
   void walk(Node current) {
@@ -188,11 +381,110 @@ String _blocksFromElement(Element? node, {List<RegExp> extraNoise = const [], St
       if (src.isEmpty) return;
       nl();
       buf.write('![image]($src)');
+      lastNl = false;
       nl();
       return;
     }
+    if (tag == 'pre') {
+      final code = current.text.replaceAll('\r\n', '\n').trim();
+      if (code.isEmpty) return;
+      nl();
+      buf.write('```\n$code\n```');
+      nl();
+      return;
+    }
+    final heading = RegExp(r'^h([1-6])$').firstMatch(tag);
+    if (heading != null) {
+      nl();
+      buf.write('${'#' * int.parse(heading.group(1)!)} ');
+      for (final child in current.nodes) {
+        walk(child);
+      }
+      nl();
+      return;
+    }
+    if (tag == 'li') {
+      nl();
+      final mark = buf.length;
+      for (final child in current.nodes) {
+        walk(child);
+      }
+      final inner = buf.toString().substring(mark).replaceAll(RegExp(r'\s+'), ' ').trim();
+      replaceFrom(mark, inner.isEmpty ? '' : '- $inner');
+      lastNl = inner.isEmpty;
+      nl();
+      return;
+    }
+    if (tag == 'blockquote') {
+      nl();
+      final mark = buf.length;
+      for (final child in current.nodes) {
+        walk(child);
+      }
+      final quoted = buf
+          .toString()
+          .substring(mark)
+          .split('\n')
+          .map((line) => line.trim())
+          .where((line) => line.isNotEmpty)
+          .map((line) => line.startsWith('> ') ? line : '> $line')
+          .join('\n');
+      replaceFrom(mark, quoted);
+      lastNl = quoted.isEmpty;
+      nl();
+      return;
+    }
+    if (tag == 'a') {
+      final mark = buf.length;
+      for (final child in current.nodes) {
+        walk(child);
+      }
+      final written = buf.toString().substring(mark);
+      if (written.contains('![image](')) {
+        lastNl = false;
+        buf.write(' ');
+        return;
+      }
+      final label = written.replaceAll(RegExp(r'\s+'), ' ').trim();
+      final href = _httpUrl(current.attributes['href'] ?? '', pageUrl: url);
+      if (label.isEmpty) {
+        replaceFrom(mark, '');
+        return;
+      }
+      replaceFrom(mark, href == null ? label : '[$label]($href)');
+      lastNl = false;
+      return;
+    }
+    if (tag == 'table') {
+      final rows = _htmlTableRows(current);
+      if (rows.isEmpty) return;
+      nl();
+      buf.write(_markdownTable(rows));
+      lastNl = false;
+      nl();
+      return;
+    }
+    if (tag == 'strong' || tag == 'b' || tag == 'em' || tag == 'i' || tag == 'code') {
+      final mark = buf.length;
+      if (tag == 'code') {
+        buf.write(current.text);
+      } else {
+        for (final child in current.nodes) {
+          walk(child);
+        }
+      }
+      final inner = buf.toString().substring(mark).trim();
+      if (inner.isEmpty) {
+        replaceFrom(mark, '');
+        return;
+      }
+      final marker = tag == 'strong' || tag == 'b' ? '**' : (tag == 'code' ? '`' : '*');
+      replaceFrom(mark, '$marker$inner$marker');
+      lastNl = false;
+      return;
+    }
     final isBlock = const {
-      'p', 'div', 'section', 'article', 'li', 'blockquote', 'tr', 'br', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'figcaption', 'figure',
+      'p', 'div', 'section', 'article', 'tr', 'td', 'th', 'br', 'figcaption', 'figure',
     }.contains(tag);
     if (isBlock) nl();
     for (final child in current.nodes) {
@@ -209,16 +501,52 @@ String _blocksFromElement(Element? node, {List<RegExp> extraNoise = const [], St
   return _blocks(buf.toString(), extraNoise: extraNoise);
 }
 
+bool _structuralReaderLine(String t) {
+  if (RegExp(r'^#{1,6}\s+\S').hasMatch(t)) return true;
+  if (RegExp(r'^[-*+]\s+\S').hasMatch(t)) return true;
+  if (RegExp(r'^>\s+\S').hasMatch(t)) return true;
+  if (t.contains('](http://') || t.contains('](https://')) return true;
+  return false;
+}
+
 String _blocks(String raw, {List<RegExp> extraNoise = const []}) {
-  final lines = raw
-      .split(RegExp(r'[\r\n]+'))
-      .map((e) => e.replaceAll(RegExp(r'\s+'), ' ').trim())
-      .map(_unwrapTitlePrefix)
-      .expand(_breakReadOriginal)
-      .map((e) => e.trim())
-      .where((e) => e.length >= 12 || isReaderImageLine(e))
-      .where((e) => !_noiseLine(e, extraNoise: extraNoise));
-  return lines.join('\n\n');
+  final kept = <String>[];
+  final lines = raw.split(RegExp(r'\r?\n'));
+  var inFence = false;
+  final code = StringBuffer();
+  void takeLine(String line) {
+    final normalized = line.replaceAll(RegExp(r'\s+'), ' ').trim();
+    for (final piece in _breakReadOriginal(_unwrapTitlePrefix(normalized))) {
+      final e = piece.trim();
+      if (e.isEmpty) continue;
+      if (_noiseLine(e, extraNoise: extraNoise)) continue;
+      kept.add(e);
+    }
+  }
+
+  for (final rawLine in lines) {
+    final fence = rawLine.trim();
+    if (fence.startsWith('```')) {
+      if (inFence) {
+        final body = code.toString().trimRight();
+        code.clear();
+        inFence = false;
+        if (body.isNotEmpty) kept.add('```\n$body\n```');
+      } else {
+        inFence = true;
+      }
+      continue;
+    }
+    if (inFence) {
+      code.writeln(rawLine.replaceAll(RegExp(r'[ \t]+$'), ''));
+      continue;
+    }
+    takeLine(rawLine);
+  }
+  if (inFence && code.toString().trim().isNotEmpty) {
+    kept.add('```\n${code.toString().trimRight()}\n```');
+  }
+  return kept.join('\n\n');
 }
 
 Iterable<String> _breakReadOriginal(String line) {
@@ -237,7 +565,9 @@ Iterable<String> _breakReadOriginal(String line) {
       t = t.replaceFirst(RegExp(r'[·•|]\s*$'), '').trim();
     }
   }
-  t = t.replaceAll(RegExp('[🔗📎]'), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
+  // unicode: true so the class matches those two symbols, not every emoji
+  // that shares their UTF-16 high surrogate.
+  t = t.replaceAll(RegExp('[🔗📎]', unicode: true), ' ').replaceAll(RegExp(r'\s+'), ' ').trim();
   t = t.replaceAll(
     RegExp(r'\s+(?=(阅读原文|查看原文|原文链接|Read original))', caseSensitive: false),
     '\n\n',
@@ -259,8 +589,13 @@ String _unwrapTitlePrefix(String line) {
 bool _markdownNavLine(String t) {
   if (RegExp(r'^\[\]\([^)]+\)\s*$').hasMatch(t)) return true;
   if (RegExp(r'^\*+\s*\[[^\]]*]\([^)]+\)\s*$').hasMatch(t)) return true;
-  if (RegExp(r'^\[[^\]]{1,20}]\(https?:[^)]+\)\s*$').hasMatch(t)) return true;
-  return false;
+  final lone = RegExp(r'^\[([^\]]+)\]\(https?:[^)]+\)\s*$').firstMatch(t);
+  if (lone == null) return false;
+  final label = lone.group(1)!.replaceAll(RegExp(r'\s+'), '');
+  return RegExp(
+    r'^(首页|资讯|快讯|行情|日历|评论|分享|关注|登录|注册|关于|更多|详情|app|home|news|about|share|login|signup|readmore|more)$',
+    caseSensitive: false,
+  ).hasMatch(label);
 }
 
 String cleanReadableMarkdown(String md, {List<RegExp> extraNoise = const []}) {
@@ -290,7 +625,7 @@ String cleanReadableMarkdown(String md, {List<RegExp> extraNoise = const []}) {
       continue;
     }
     if (_markdownNavLine(t)) continue;
-    bodyBits.add(t.replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)]+\)'), (m) => m.group(1)!));
+    bodyBits.add(t);
   }
   final body = _blocks(bodyBits.join('\n'), extraNoise: extraNoise);
   if (body.length >= 80) return body;
@@ -298,10 +633,108 @@ String cleanReadableMarkdown(String md, {List<RegExp> extraNoise = const []}) {
   return fromTitle.length >= body.length ? fromTitle : body;
 }
 
+bool isReaderTableLine(String line) {
+  final t = line.trim();
+  if (!t.startsWith('|') || !t.endsWith('|')) return false;
+  return '|'.allMatches(t).length >= 3;
+}
+
+List<List<String>>? readerTableRows(List<String> lines) {
+  final rows = <List<String>>[];
+  for (final line in lines) {
+    if (!isReaderTableLine(line) || _isTableRule(line)) continue;
+    final cells = _splitTableCells(line);
+    if (cells == null) return null;
+    rows.add(cells);
+  }
+  if (rows.isEmpty) return null;
+  final width = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
+  if (width < 2) return null;
+  for (final row in rows) {
+    while (row.length < width) {
+      row.add('');
+    }
+  }
+  return rows;
+}
+
+List<List<String>> _htmlTableRows(Element table) {
+  final rows = <List<String>>[];
+  for (final row in table.querySelectorAll('tr')) {
+    if (!_rowBelongsTo(row, table)) continue;
+    final cells = row.children.where((cell) => cell.localName == 'td' || cell.localName == 'th');
+    final values = cells
+        .map((cell) => cell.text.replaceAll(RegExp(r'\s+'), ' ').trim().replaceAll('|', r'\|'))
+        .toList();
+    if (values.every((cell) => cell.isEmpty)) continue;
+    rows.add(values);
+  }
+  if (rows.isEmpty) return rows;
+  final width = rows.map((row) => row.length).reduce((a, b) => a > b ? a : b);
+  if (width < 2) return const [];
+  for (final row in rows) {
+    while (row.length < width) {
+      row.add('');
+    }
+  }
+  return rows;
+}
+
+bool _rowBelongsTo(Element row, Element table) {
+  Element? parent = row.parent;
+  while (parent != null && parent != table) {
+    if (parent.localName == 'table') return false;
+    parent = parent.parent;
+  }
+  return parent == table;
+}
+
+String _markdownTable(List<List<String>> rows) {
+  String line(List<String> cells) => '| ${cells.join(' | ')} |';
+  final buf = StringBuffer()
+    ..writeln(line(rows.first))
+    ..writeln('| ${List.filled(rows.first.length, '---').join(' | ')} |');
+  for (final row in rows.skip(1)) {
+    buf.writeln(line(row));
+  }
+  return buf.toString().trimRight();
+}
+
+bool _isTableRule(String line) {
+  final cells = _splitTableCells(line);
+  if (cells == null || cells.isEmpty) return false;
+  return cells.every((cell) => RegExp(r'^:?-{3,}:?$').hasMatch(cell.trim()));
+}
+
+List<String>? _splitTableCells(String line) {
+  final trimmed = line.trim();
+  if (!trimmed.startsWith('|') || !trimmed.endsWith('|')) return null;
+  final inner = trimmed.substring(1, trimmed.length - 1);
+  final cells = <String>[];
+  final buf = StringBuffer();
+  for (var i = 0; i < inner.length; i++) {
+    if (inner[i] == '\\' && i + 1 < inner.length && inner[i + 1] == '|') {
+      buf.write('|');
+      i++;
+      continue;
+    }
+    if (inner[i] == '|') {
+      cells.add(buf.toString().trim());
+      buf.clear();
+      continue;
+    }
+    buf.write(inner[i]);
+  }
+  cells.add(buf.toString().trim());
+  return cells;
+}
+
 bool _noiseLine(String line, {List<RegExp> extraNoise = const []}) {
   final t = line.trim();
-  if (isReaderImageLine(t)) return false;
-  if (t.length < 12) return true;
+  if (isReaderImageLine(t) || isReaderTableLine(t)) return false;
+  if (_markdownNavLine(t)) return true;
+  if (_structuralReaderLine(t)) return false;
+  if (t.length < 2) return true;
   for (final re in extraNoise) {
     if (re.hasMatch(t) && t.length < 72) return true;
   }
@@ -350,7 +783,8 @@ bool _noiseLine(String line, {List<RegExp> extraNoise = const []}) {
   ).hasMatch(t)) {
     return true;
   }
-  if (RegExp(r'^https?://\S+$').hasMatch(t)) return true;
+    if (_stampLine.hasMatch(t)) return false;
+    if (RegExp(r'^https?://\S+$').hasMatch(t)) return true;
   if (RegExp(r'^\d{4}[-年/]\d{1,2}[-月/]\d{1,2}').hasMatch(t) && t.length < 48) return true;
   if (RegExp(r'editor@|copyright|©|All rights reserved', caseSensitive: false).hasMatch(t) && t.length < 180) {
     return true;
@@ -410,15 +844,16 @@ bool looksUnreadable(String text) {
   return false;
 }
 
-enum ReaderBlockKind { paragraph, heading, bullet, quote, code, image }
+enum ReaderBlockKind { paragraph, heading, bullet, quote, code, image, table }
 
 class ReaderSpan {
-  const ReaderSpan(this.text, {this.bold = false, this.italic = false, this.code = false});
+  const ReaderSpan(this.text, {this.bold = false, this.italic = false, this.code = false, this.href});
 
   final String text;
   final bool bold;
   final bool italic;
   final bool code;
+  final String? href;
 }
 
 class ReaderBlock {
@@ -428,6 +863,7 @@ class ReaderBlock {
     this.kind = ReaderBlockKind.paragraph,
     this.headingLevel = 0,
     this.imageUrl,
+    this.rows,
   });
 
   final String plain;
@@ -435,14 +871,61 @@ class ReaderBlock {
   final ReaderBlockKind kind;
   final int headingLevel;
   final String? imageUrl;
+  final List<List<String>>? rows;
 }
 
+final _bodyMarker = RegExp(r'^#{0,6}\s*正文(?:\s*[·•|｜/]\s*\S.{0,16})?\s*$');
+final _publishStamp = RegExp(r'\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?');
+final _stampLine = RegExp(r'^\d{4}-\d{2}-\d{2}(?:[ T]\d{1,2}:\d{2})?$');
+final _chipLine = RegExp(r'^(?:\[[^\]]{1,30}\]\(https?:[^)\s]+\)\s*){2,}$');
+
+String stripReaderChrome(String text) {
+  final lines = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+  var seen = 0;
+  var marker = -1;
+  for (var i = 0; i < lines.length; i++) {
+    final t = lines[i].trim();
+    if (t.isEmpty) continue;
+    seen += 1;
+    if (seen > 40) break;
+    if (_bodyMarker.hasMatch(t)) {
+      marker = i;
+      break;
+    }
+  }
+  final kept = marker < 0 ? lines : _prefaceStamp(lines.sublist(0, marker)) + lines.sublist(marker + 1);
+  return kept.sublist(0, _withoutTrailingChips(kept)).join('\n').trim();
+}
+
+List<String> _prefaceStamp(List<String> preface) {
+  final match = _publishStamp.firstMatch(preface.join('\n'));
+  if (match == null) return const [];
+  return [match.group(0)!.replaceFirst('T', ' '), ''];
+}
+
+int _withoutTrailingChips(List<String> lines) {
+  var end = lines.length;
+  while (end > 0 && lines[end - 1].trim().isEmpty) {
+    end -= 1;
+  }
+  while (end > 0 && _isChipLine(lines[end - 1].trim())) {
+    end -= 1;
+    while (end > 0 && lines[end - 1].trim().isEmpty) {
+      end -= 1;
+    }
+  }
+  return end;
+}
+
+bool _isChipLine(String t) => _chipLine.hasMatch(t);
+
 List<ReaderBlock> readerBlocks(String text) {
-  final lines = splitReaderParagraphs(text);
+  final lines = splitReaderParagraphs(stripReaderChrome(text));
   final out = <ReaderBlock>[];
   var inFence = false;
   final code = StringBuffer();
-  for (final line in lines) {
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
     final fence = line.trim();
     if (fence == '```' || fence.startsWith('```')) {
       if (inFence) {
@@ -466,6 +949,18 @@ List<ReaderBlock> readerBlocks(String text) {
       code.write(line);
       continue;
     }
+    if (isReaderTableLine(line)) {
+      final chunk = <String>[line];
+      while (i + 1 < lines.length && isReaderTableLine(lines[i + 1])) {
+        i++;
+        chunk.add(lines[i]);
+      }
+      final table = _tableBlock(chunk);
+      if (table != null) {
+        out.add(table);
+        continue;
+      }
+    }
     final block = readerBlock(line);
     if (block.kind == ReaderBlockKind.image || block.plain.trim().isNotEmpty) out.add(block);
   }
@@ -474,6 +969,18 @@ List<ReaderBlock> readerBlocks(String text) {
     out.add(ReaderBlock(plain: body, spans: [ReaderSpan(body, code: true)], kind: ReaderBlockKind.code));
   }
   return out;
+}
+
+ReaderBlock? _tableBlock(List<String> lines) {
+  final rows = readerTableRows(lines);
+  if (rows == null) return null;
+  final plain = rows.map((row) => row.where((cell) => cell.isNotEmpty).join(', ')).join('\n');
+  return ReaderBlock(
+    plain: plain,
+    spans: [ReaderSpan(plain)],
+    kind: ReaderBlockKind.table,
+    rows: rows,
+  );
 }
 
 ReaderBlock readerBlock(String line) {
@@ -515,7 +1022,6 @@ ReaderBlock readerBlock(String line) {
 
 String _repairReaderLine(String line) {
   var raw = line.trim();
-  raw = raw.replaceAllMapped(RegExp(r'\[([^\]]+)\]\([^)]*\)'), (m) => m.group(1)!);
   raw = raw.replaceAll(RegExp(r'(?<![\w\\])\$1(?![\w])'), '');
   raw = raw.replaceAll(RegExp(r'：\s*[·•∙]\s*'), '：');
   raw = raw.replaceAll(RegExp(r'[ \t]{2,}'), ' ');
@@ -574,8 +1080,8 @@ List<ReaderSpan> parseInlineMarkdown(String input) {
       final link = _linkAt(input, i);
       if (link != null) {
         flush();
-        buf.write(link.$1);
-        i = link.$2;
+        spans.add(ReaderSpan(link.$1, bold: bold, italic: italic, code: code, href: link.$2));
+        i = link.$3;
         continue;
       }
     }
@@ -602,16 +1108,115 @@ bool _hasItalicCloser(String input, int opener, String mark) {
   return false;
 }
 
-(String, int)? _linkAt(String input, int start) {
-  final match = RegExp(r'^\[([^\]]+)\]\([^)]*\)').matchAsPrefix(input, start);
+(String, String?, int)? _linkAt(String input, int start) {
+  final match = RegExp(r'\[([^\]]+)\]\(([^)]*)\)').matchAsPrefix(input, start);
   if (match == null) return null;
-  final label = match.group(1)!.trim();
+  final label = match.group(1)!.replaceAll(RegExp(r'[*_`]'), '').trim();
   if (label.isEmpty) return null;
-  return (label, match.end);
+  return (label, _httpUrl(match.group(2)!), match.end);
+}
+
+/// Puts a block's link labels back into markdown. Plain text drops the address.
+String readerInlineMarkdown(ReaderBlock block) {
+  if (!block.spans.any((span) => span.href != null)) return block.plain;
+  return block.spans.map((span) {
+    final href = span.href;
+    final label = span.text;
+    if (href == null || label.trim().isEmpty) return label;
+    return '[${label.replaceAll('[', '').replaceAll(']', '')}]($href)';
+  }).join();
+}
+
+/// Copies addresses from [source] onto matching labels in [text].
+String restoreReaderLinks(String text, String source) {
+  if (text.trim().isEmpty || source.trim().isEmpty) return text;
+  final links = <(String, String)>[];
+  for (final block in readerBlocks(source)) {
+    for (final span in block.spans) {
+      final href = span.href;
+      final label = span.text.trim();
+      if (href == null || label.isEmpty) continue;
+      links.add((label, href));
+    }
+  }
+  var out = text;
+  for (final link in links) {
+    final label = link.$1;
+    final href = link.$2;
+    if (out.contains(']($href)')) continue;
+    final at = out.indexOf(label);
+    if (at < 0) continue;
+    out = out.replaceRange(at, at + label.length, '[$label]($href)');
+  }
+  return out;
 }
 
 String readerPlainText(String text) {
   return readerBlocks(text).map((block) => block.plain.trim()).where((line) => line.isNotEmpty).join('\n\n');
+}
+
+/// Drops a leading heading or paragraph that repeats [titles].
+/// A title already shown above the article stays out of the body for every source.
+String dropRepeatedTitle(String text, Iterable<String> titles) {
+  final heads = titles.map((title) => title.trim()).where((title) => title.isNotEmpty).toList();
+  final keys = heads.map(_titleKey).where((key) => key.length >= 4).toList();
+  if (keys.isEmpty || text.trim().isEmpty) return text;
+  final lines = text.replaceAll('\r\n', '\n').replaceAll('\r', '\n').split('\n');
+  var index = 0;
+  while (index < lines.length) {
+    while (index < lines.length && lines[index].trim().isEmpty) {
+      index += 1;
+    }
+    if (index >= lines.length) break;
+    final line = lines[index].trim();
+    if (_lineRepeatsTitle(line, keys)) {
+      index += 1;
+      continue;
+    }
+    final stripped = _stripRepeatedTitlePrefix(line, heads);
+    if (stripped == null) break;
+    final rest = lines.sublist(index + 1).join('\n').trim();
+    if (stripped.isEmpty) return rest;
+    return rest.isEmpty ? stripped : '$stripped\n$rest';
+  }
+  return lines.sublist(index).join('\n').trim();
+}
+
+String _titleKey(String value) {
+  var text = value.trim().replaceFirst(RegExp(r'^#{1,6}\s+'), '');
+  text = text.replaceAll(RegExp(r'[*_`]+'), '');
+  text = text.replaceAll(RegExp(r'\s+'), '');
+  text = text.replaceAll('｜', '|').replaceAll('丨', '|').replaceAll('–', '-').replaceAll('—', '-');
+  text = text.toLowerCase().replaceAll(RegExp(r'[。．.!?！？:：,，、]+$'), '');
+  return text;
+}
+
+bool _lineRepeatsTitle(String line, List<String> keys) {
+  final key = _titleKey(line);
+  if (key.length < 4) return false;
+  for (final wanted in keys) {
+    if (key == wanted) return true;
+    if (_titleSiteSuffix(key, wanted) || _titleSiteSuffix(wanted, key)) return true;
+  }
+  return false;
+}
+
+bool _titleSiteSuffix(String longer, String shorter) {
+  if (shorter.length < 4 || !longer.startsWith(shorter) || longer.length - shorter.length > 32) return false;
+  final extra = longer.substring(shorter.length);
+  return RegExp(r'^[|\-·•][^|\-·•。！？!?]{1,32}$').hasMatch(extra);
+}
+
+String? _stripRepeatedTitlePrefix(String line, List<String> titles) {
+  final text = line.trim().replaceFirst(RegExp(r'^#{1,6}\s+'), '');
+  for (final title in titles) {
+    if (title.length < 8) continue;
+    if (!text.toLowerCase().startsWith(title.toLowerCase())) continue;
+    final tail = text.substring(title.length);
+    if (!RegExp(r'^[\s]*[,，、:：.。．!！?？]').hasMatch(tail)) continue;
+    return tail.replaceFirst(RegExp(r'^[\s,，、:：.。．!！?？]+'), '').trim();
+  }
+  return null;
 }
 
 String speechPlaintext(String text) {
@@ -621,6 +1226,7 @@ String speechPlaintext(String text) {
     if (t.isEmpty) return false;
     if (t.startsWith('🔗')) return false;
     if (RegExp(r'^https?://\S+$').hasMatch(t)) return false;
+    if (_stampLine.hasMatch(t)) return false;
     if (RegExp(r'^(阅读原文|查看原文|原文链接)', caseSensitive: false).hasMatch(t)) return false;
     if (RegExp(r'^read original', caseSensitive: false).hasMatch(t)) return false;
     return true;
@@ -653,29 +1259,57 @@ Future<ReadableArticle> fetchReadable(
   }
 
   String remote = '';
+  var transportFailed = false;
+
+  void keep(String text) {
+    if (_preferReadable(text, remote, extraNoise: extraNoise)) remote = text;
+    if (remote.isNotEmpty && !looksUnreadable(remote)) transportFailed = false;
+  }
+
+  bool thin() => looksUnreadable(remote) || looksUnstructured(remote) || remote.length < 120;
+
+  bool missingPictures() => '!['.allMatches(remote).isEmpty && remote.length < 1800;
+
+  Future<void> readPage(String pageUrl) async {
+    final html = await client.getText(pageUrl);
+    keep(extractReadableHtml(html, url: pageUrl));
+    if (site?.id != 'aihot' || _hasBodySection(remote)) return;
+    final next = _originalArticleUrl(html, pageUrl);
+    if (next == null) return;
+    keep(extractReadableHtml(await client.getText(next), url: next));
+  }
+
   if (site?.jinaFirst == true) {
     try {
-      remote = await fromJina();
-    } catch (_) {}
+      keep(await fromJina());
+    } catch (_) {
+      transportFailed = true;
+    }
   }
-  if (looksUnreadable(remote)) {
+  if (thin() || missingPictures() || (site?.id == 'aihot' && !_hasBodySection(remote))) {
     try {
-      final html = await client.getText(url);
-      remote = extractReadableHtml(html, url: url);
-    } catch (_) {}
+      await readPage(url);
+    } catch (_) {
+      transportFailed = true;
+    }
+  }
+  if (thin() || missingPictures()) {
+    try {
+      keep(await fromJina());
+    } catch (_) {
+      transportFailed = true;
+    }
   }
 
-  if (looksUnreadable(remote) || looksUnstructured(remote) || remote.length < 120) {
-    try {
-      final text = await fromJina();
-      if (_readableScore(text, extraNoise: extraNoise) > _readableScore(remote, extraNoise: extraNoise)) {
-        remote = text;
-      }
-    } catch (_) {}
-  }
-
-  remote = cleanReadableMarkdown(remote, extraNoise: extraNoise);
+  remote = stripReaderChrome(cleanReadableMarkdown(remote, extraNoise: extraNoise));
   if (looksUnreadable(remote)) remote = '';
+
+  if (transportFailed && remote.isEmpty) {
+    if (seed.isNotEmpty && !looksUnreadable(seed)) {
+      return ReadableArticle(text: seed, status: 'fail');
+    }
+    return const ReadableArticle(text: '', status: 'fail');
+  }
 
   ReadableArticle result;
   if (remote.length >= 120 && !looksUnreadable(remote)) {

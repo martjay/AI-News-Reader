@@ -30,6 +30,15 @@ void main() {
     expect(gate.finish(), isFalse);
   });
 
+  test('a refresh requested during a source check runs after the check', () {
+    final lock = CheckLock();
+    expect(lock.start(), isTrue);
+    expect(lock.requestRefresh(), isFalse);
+    expect(lock.finish(), isTrue);
+    expect(lock.requestRefresh(), isTrue);
+    expect(lock.finish(), isFalse);
+  });
+
   test('proxy, repo, and http addresses are rejected before they are saved', () {
     expect(acceptableProxy(''), isTrue);
     expect(acceptableProxy('127.0.0.1:7890'), isTrue);
