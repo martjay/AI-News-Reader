@@ -10,6 +10,15 @@ on:
         description: Existing release tag to attach Android and macOS packages to
         required: true
         default: v1.1.1
+      target:
+        description: Packages to build
+        required: true
+        default: all
+        type: choice
+        options:
+          - all
+          - macos
+          - android
 
 permissions:
   contents: write
@@ -122,12 +131,13 @@ jobs:
           body: |
             - Windows：`News-Setup-${{ steps.ver.outputs.version }}.exe`。运行后出现安装窗口，需要你自己确认安装，安装时会请求管理员权限。
             - Android：`News-android.apk`。
-            - macOS：`News-macos.zip`。解压后把 `News.app` 放进「应用程序」。没有公证，第一次请右键打开。
+            - macOS：`News-universal.dmg`。打开后把 `News` 拖进「应用程序」。没有公证，第一次请右键打开。
             已安装的 Windows 版本可以在「我的」里检查更新。下载默认走系统代理，连不上时改用 GitHub 镜像。
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   android:
+    if: github.event_name == 'push' || github.event.inputs.target != 'macos'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -205,6 +215,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   macos:
+    if: github.event_name == 'push' || github.event.inputs.target != 'android'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -233,13 +244,35 @@ jobs:
           flutter config --enable-macos-desktop
           flutter pub get
           flutter build macos --release
+          app="build/macos/Build/Products/Release/News.app"
+          bin="$app/Contents/MacOS/News"
+          archs=$(lipo -archs "$bin")
+          echo "News.app architectures: $archs"
+          echo "$archs" | grep -qw arm64
+          echo "$archs" | grep -qw x86_64
+          stage=$(mktemp -d)
+          cp -R "$app" "$stage/News.app"
+          ln -s /Applications "$stage/Applications"
           mkdir -p ../dist
-          ditto -c -k --keepParent build/macos/Build/Products/Release/News.app ../dist/News-macos.zip
+          hdiutil create \
+            -volname "News" \
+            -srcfolder "$stage" \
+            -ov \
+            -format UDZO \
+            "../dist/News-universal.dmg"
+          rm -rf "$stage"
+
+      - name: Remove previous macOS zip
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}"
+          gh release delete-asset "$tag" News-macos.zip --yes || true
 
       - name: Publish GitHub release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          files: dist/News-macos.zip
+          files: dist/News-universal.dmg
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
