@@ -123,4 +123,78 @@ void main() {
     expect(translated, contains('| 单元格 | 单元格 | 797 |'));
     expect(translated, isNot(contains('Exact Math')));
   });
+
+  test('an OpenAI-compatible article shows each batch of four paragraphs', () async {
+    final batches = <int>[];
+    final service = TranslateService(
+      client: FetchClient(
+        client: MockClient((request) async {
+          String raw;
+          try {
+            raw = utf8.decode(request.bodyBytes, allowMalformed: true);
+          } catch (error) {
+            raw = 'ERR $error';
+          }
+          final marks = RegExp(r'\[(\d+)\]').allMatches(raw).map((match) => match.group(1)!).toList();
+          batches.add(marks.length);
+          final reply = [for (final mark in marks) '[$mark] part$mark'].join('\n');
+          return http.Response(jsonEncode({
+            'choices': [
+              {'message': {'content': reply}},
+            ],
+          }), 200);
+        }),
+      ),
+    );
+    addTearDown(service.close);
+
+    final article = [
+      for (var i = 1; i <= 6; i++) 'Paragraph $i explains a new model release in enough English words.',
+    ].join('\n\n');
+    final partials = <String>[];
+    final translated = await service.translateToZh(
+      article,
+      const AppSettings(providers: [
+        TranslateProvider(
+          id: 'openai',
+          kind: 'openai',
+          baseUrl: 'https://api.example.com/v1',
+          keys: ['key'],
+          models: ['demo'],
+        ),
+      ]),
+      onPartial: partials.add,
+    );
+    expect(batches, [4, 2]);
+    expect(partials, hasLength(2));
+    expect(partials.first, contains('part1'));
+    expect(partials.first, contains('Paragraph 6 explains'));
+    expect(translated, contains('part4'));
+    expect(translated, isNot(contains('Paragraph 6 explains')));
+  });
+
+  test('headlines share one request', () async {
+    final queries = <String>[];
+    final service = TranslateService(
+      client: FetchClient(
+        client: MockClient((request) {
+          final query = request.url.queryParameters['q'] ?? '';
+          queries.add(query);
+          final marks = RegExp(r'\[(\d+)\]').allMatches(query).map((match) => match.group(1)!).toList();
+          final text = [for (final mark in marks) '[$mark] 标题$mark'].join('\n');
+          return Future.value(
+            http.Response.bytes(utf8.encode(jsonEncode([[[text, 'source']]])), 200),
+          );
+        }),
+      ),
+    );
+    addTearDown(service.close);
+
+    final translated = await service.translateLines(
+      const ['OpenAI ships a model', 'Google ships an agent', 'Microsoft ships a tool'],
+      const AppSettings(providers: [TranslateProvider(id: 'google', kind: 'google')]),
+    );
+    expect(queries, hasLength(1));
+    expect(translated, ['标题1', '标题2', '标题3']);
+  });
 }

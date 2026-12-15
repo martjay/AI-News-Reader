@@ -664,6 +664,7 @@ class _ProviderEditorState extends State<_ProviderEditor> {
   Widget _selectedColumn(AppLocalizations l10n, AppPalette palette) {
     return ReorderableListView.builder(
       primary: false,
+      padding: const EdgeInsets.only(right: 20),
       buildDefaultDragHandles: false,
       header: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

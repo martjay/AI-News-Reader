@@ -489,7 +489,12 @@ class _CopyAuthorRowState extends State<_CopyAuthorRow> {
             children: [
               Text(widget.label, style: TextStyle(color: muted, fontSize: AppTokens.body)),
               const SizedBox(width: AppTokens.s8),
-              Text(widget.value, style: TextStyle(color: p.fg, fontSize: AppTokens.body, fontWeight: FontWeight.w600)),
+              Flexible(
+                child: Text(
+                  widget.value,
+                  style: TextStyle(color: p.fg, fontSize: AppTokens.body, fontWeight: FontWeight.w600),
+                ),
+              ),
               const SizedBox(width: AppTokens.s8),
               Icon(LucideIcons.copy, size: 14, color: muted),
             ],

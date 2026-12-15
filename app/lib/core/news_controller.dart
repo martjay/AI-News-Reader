@@ -613,37 +613,56 @@ class NewsController extends Notifier<NewsState> {
       if (showBanner && !_translateQuiet) state = state.copyWith(translating: true);
       tx = TranslateService(timeout: const Duration(seconds: 8));
       final translated = <(String, String, String)>[];
+      final settings = ref.read(settingsProvider);
+      final titleRecs = [for (final rec in pending) if (_needsTitle(rec)) rec];
+      final titleById = <String, String>{};
+      if (titleRecs.isNotEmpty &&
+          settings.autoTranslate &&
+          !(_translateQuiet && showBanner) &&
+          _selectedSourceId() == sourceAtStart) {
+        for (final rec in titleRecs) {
+          _translateTried.add('${rec.item.id}:title');
+        }
+        try {
+          final lines = await tx.translateLines(
+            [for (final rec in titleRecs) rec.item.title],
+            settings,
+          );
+          for (var i = 0; i < titleRecs.length && i < lines.length; i++) {
+            final text = lines[i].trim();
+            titleById[titleRecs[i].item.id] = text.isEmpty ? titleRecs[i].item.title : text;
+          }
+        } catch (e, st) {
+          debugPrint('translate titles failed: ${e.runtimeType}\n$st');
+          failures += titleRecs.length;
+        }
+      }
       for (final rec in pending) {
         if (!ref.read(settingsProvider).autoTranslate || (_translateQuiet && showBanner)) break;
         if (_selectedSourceId() != sourceAtStart) break;
-        final titleKey = '${rec.item.id}:title';
         final summaryKey = '${rec.item.id}:summary';
-        final translateTitle = _needsTitle(rec);
         final translateSummary = !showBanner && _needsSummary(rec);
-        if (translateTitle) _translateTried.add(titleKey);
         if (translateSummary) _translateTried.add(summaryKey);
-        var titleZh = rec.titleZh;
+        final batchedTitle = titleById[rec.item.id];
         var summaryZh = rec.summaryZh;
-        try {
-          final settings = ref.read(settingsProvider);
-          if (translateTitle) {
-            titleZh = await tx.translateToZh(rec.item.title, settings);
-          }
-          if (translateSummary) {
+        var summaryOk = false;
+        if (translateSummary) {
+          try {
             final source = plaintextFromHtml(rec.item.summary);
             final clipped = source.length > 500 ? source.substring(0, 500) : source;
             if (clipped.trim().isNotEmpty && !isPrimarilyChinese(clipped)) {
-              summaryZh = await tx.translateToZh(clipped, settings);
+              summaryZh = await tx.translateToZh(clipped, ref.read(settingsProvider));
             }
+            summaryOk = true;
+          } catch (e, st) {
+            debugPrint('translatePending ${rec.item.id} failed: ${e.runtimeType}\n$st');
+            failures++;
           }
-        } catch (e, st) {
-          debugPrint('translatePending ${rec.item.id} failed: ${e.runtimeType}\n$st');
-          failures++;
-          continue;
         }
-        if (titleZh.isEmpty) titleZh = rec.item.title;
+        if (batchedTitle == null && !summaryOk) continue;
+        final titleZh = batchedTitle ?? rec.titleZh;
         saved++;
-        translated.add((rec.item.id, titleZh, summaryZh));
+        translated.add((rec.item.id, titleZh, summaryOk ? summaryZh : rec.summaryZh));
         final latest = {
           for (final current in state.records) current.item.id: current,
         };

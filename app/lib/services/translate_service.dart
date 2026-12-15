@@ -87,7 +87,7 @@ class TranslateService {
             segments.addAll(parts);
           }
         }
-        pieces.add('');
+        pieces.add(_markdownTable(rows));
         fills.add(_Fill(pieces.length - 1, rows, cells));
         continue;
       }
@@ -96,25 +96,36 @@ class TranslateService {
         continue;
       }
       final parts = _chunks(block.plain, _charLimit(settings));
-      pieces.add('');
+      pieces.add(_marked(block, links: true));
       fills.add(_Fill.text(pieces.length - 1, block, segments.length, parts.length));
       segments.addAll(parts);
     }
 
-    final translated = segments.isEmpty ? const <String>[] : await _translateSegments(segments, settings);
-    for (final fill in fills) {
-      pieces[fill.index] = fill.apply(translated);
+    final translated = <String>[];
+    if (segments.isEmpty) {
+      final out = _compose(pieces, fills, translated);
+      await onPartial?.call(out);
+      return out;
     }
-    final out = wellFormed(pieces.where((piece) => piece.trim().isNotEmpty).join('\n\n').trim());
-    await onPartial?.call(out);
-    return out;
+    final groups = _pack(segments, _charLimit(settings), maxItems: _paragraphBatch(settings));
+    for (final group in groups) {
+      translated.addAll(await _translateGroup(group, settings));
+      await onPartial?.call(_compose(pieces, fills, translated));
+    }
+    return _compose(pieces, fills, translated);
   }
 
-  Future<List<String>> _translateSegments(List<String> segments, AppSettings settings) async {
-    final groups = _pack(segments, _charLimit(settings));
+  /// Several short strings, such as headlines, go out in one request.
+  Future<List<String>> translateLines(List<String> lines, AppSettings settings) async {
+    if (lines.isEmpty) return const [];
+    final groups = _pack(lines, _charLimit(settings), maxItems: _paragraphBatch(settings));
     final out = <String>[];
     for (final group in groups) {
-      out.addAll(await _translateGroup(group, settings));
+      final translated = await _translateGroup(group, settings);
+      if (translated.length != group.length) {
+        throw TranslateException('none', 'batch');
+      }
+      out.addAll(translated);
     }
     return out;
   }
@@ -563,6 +574,31 @@ class TranslateService {
     if (route.isEmpty) return 4000;
     return route.first.charLimit;
   }
+
+  /// OpenAI-compatible calls are slow, so each request stays within about four paragraphs.
+  int _paragraphBatch(AppSettings settings) {
+    final route = translateRoute(settings.providers);
+    if (route.isEmpty || route.first.kind != 'openai') return 0;
+    return 4;
+  }
+}
+
+String _compose(List<String> pieces, List<_Fill> fills, List<String> translated) {
+  final next = [...pieces];
+  for (final fill in fills) {
+    if (_fillReady(fill, translated.length)) next[fill.index] = fill.apply(translated);
+  }
+  return wellFormed(next.where((piece) => piece.trim().isNotEmpty).join('\n\n').trim());
+}
+
+bool _fillReady(_Fill fill, int done) {
+  if (fill.rows != null) {
+    for (final cell in fill.cells) {
+      if (cell.pending && cell.index + cell.count > done) return false;
+    }
+    return true;
+  }
+  return fill.start + fill.count <= done;
 }
 
 final _marker = RegExp(r'(?:^|\n)\s*[\[【［]\s*(\d+)\s*[\]】］]\s*');
@@ -614,13 +650,14 @@ List<String> _chunks(String text, int limit) {
   return out;
 }
 
-List<List<String>> _pack(List<String> segments, int limit) {
+List<List<String>> _pack(List<String> segments, int limit, {int maxItems = 0}) {
   final groups = <List<String>>[];
   var current = <String>[];
   var size = 0;
   for (final segment in segments) {
     final cost = segment.length + 8;
-    if (current.isNotEmpty && size + cost > limit) {
+    final full = current.isNotEmpty && (size + cost > limit || (maxItems > 0 && current.length >= maxItems));
+    if (full) {
       groups.add(current);
       current = [];
       size = 0;
