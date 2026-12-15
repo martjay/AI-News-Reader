@@ -38,6 +38,7 @@ class ArticlePane extends StatelessWidget {
     this.loadingBody = false,
     this.translatingBody = false,
     this.translateFailed = false,
+    this.translateError,
   });
 
   final ArticleRecord? record;
@@ -51,6 +52,7 @@ class ArticlePane extends StatelessWidget {
   final bool loadingBody;
   final bool translatingBody;
   final bool translateFailed;
+  final String? translateError;
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +93,7 @@ class ArticlePane extends StatelessWidget {
                     loadingBody: loadingBody,
                     translatingBody: translatingBody,
                     translateFailed: translateFailed,
+                    translateError: translateError,
                     onToggleSaved: onToggleSaved,
                     onClose: onClose,
                     onFetchBody: onFetchBody,
@@ -120,6 +123,7 @@ class _ReaderBody extends ConsumerStatefulWidget {
     required this.loadingBody,
     required this.translatingBody,
     required this.translateFailed,
+    this.translateError,
     required this.onToggleSaved,
     required this.onClose,
     required this.onFetchBody,
@@ -133,6 +137,7 @@ class _ReaderBody extends ConsumerStatefulWidget {
   final bool loadingBody;
   final bool translatingBody;
   final bool translateFailed;
+  final String? translateError;
   final VoidCallback? onToggleSaved;
   final VoidCallback? onClose;
   final VoidCallback? onFetchBody;
@@ -222,6 +227,7 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
     final loadingBody = widget.loadingBody;
     final translatingBody = widget.translatingBody;
     final translateFailed = widget.translateFailed;
+    final translateError = widget.translateError;
     final tts = ref.watch(ttsProvider.select(SpeechHighlight.of));
     final speechFailed = tts.articleId == rec.item.id &&
         (tts.error == TtsError.network || tts.error == TtsError.saveFailed);
@@ -477,7 +483,10 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                     if (!translatingBody && translateFailed)
                       Padding(
                         padding: const EdgeInsets.only(bottom: AppTokens.s16),
-                        child: Text(l10n.errorTranslate, style: AppType.meta(palette.danger)),
+                        child: Text(
+                          translateError == null || translateError.isEmpty ? l10n.errorTranslate : translateError,
+                          style: AppType.meta(palette.danger),
+                        ),
                       ),
                     if (speechFailed)
                       Padding(

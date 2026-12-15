@@ -27,6 +27,7 @@ class NewsState {
     this.partialFailure = false,
     this.banner,
     this.translateFailedId,
+    this.translateError,
     this.translating = false,
     this.loadingBody = false,
     this.translatingBodyId,
@@ -44,6 +45,7 @@ class NewsState {
   final bool partialFailure;
   final String? banner;
   final String? translateFailedId;
+  final String? translateError;
   final bool translating;
   final bool loadingBody;
   final String? translatingBodyId;
@@ -71,6 +73,7 @@ class NewsState {
     String? banner,
     bool clearBanner = false,
     String? translateFailedId,
+    String? translateError,
     bool clearTranslateFailed = false,
     bool? translating,
     bool? loadingBody,
@@ -90,6 +93,7 @@ class NewsState {
       partialFailure: partialFailure ?? this.partialFailure,
       banner: clearBanner ? null : (banner ?? this.banner),
       translateFailedId: clearTranslateFailed ? null : (translateFailedId ?? this.translateFailedId),
+      translateError: clearTranslateFailed ? null : (translateError ?? this.translateError),
       translating: translating ?? this.translating,
       loadingBody: loadingBody ?? this.loadingBody,
       translatingBodyId: clearTranslatingBody ? null : (translatingBodyId ?? this.translatingBodyId),
@@ -891,7 +895,13 @@ class NewsController extends Notifier<NewsState> {
       }
     } catch (e, st) {
       debugPrint('translateArticle $id failed: ${e.runtimeType}\n$st');
-      if (mine()) state = state.copyWith(banner: 'translate', translateFailedId: id);
+      if (mine()) {
+        state = state.copyWith(
+          banner: 'translate',
+          translateFailedId: id,
+          translateError: briefTranslateFailure(e),
+        );
+      }
     } finally {
       tx.close();
       if (mine()) state = state.copyWith(clearTranslatingBody: true);

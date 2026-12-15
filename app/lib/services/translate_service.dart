@@ -4,10 +4,23 @@ import 'dart:io';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:news_core/news_core.dart';
 
 import '../core/settings.dart';
 import '../core/translate_providers.dart';
+import '../core/translate_quota.dart';
+
+String briefTranslateFailure(Object error) {
+  var text = error is TranslateException ? '${error.cause}' : '$error';
+  text = text.replaceFirst(RegExp(r'^Exception: '), '').replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (text.contains('timed out') || text.contains('SocketException') || text.contains('HandshakeException')) {
+    final host = RegExp(r'host: ([^,\s]+)').firstMatch(text)?.group(1);
+    return host == null ? '连接超时' : '连接超时：$host';
+  }
+  if (text.length > 160) text = text.substring(0, 160);
+  return text;
+}
 
 class TranslateException implements Exception {
   TranslateException(this.backend, this.cause, {this.previous = const []});
@@ -30,6 +43,7 @@ class TranslateService {
 
   final FetchClient _client;
   final FetchClient _slow;
+  final Set<String> _unreachable = {};
 
   Future<String> translateToZh(
     String text,
@@ -141,28 +155,43 @@ class TranslateService {
     if (!hasTranslatableLatin(text) && isPrimarilyChinese(text)) return text;
     final route = translateRoute(settings.providers);
     if (route.isEmpty) throw TranslateException('none', 'no provider');
-    Object? last;
+    final failures = <String>[];
     var tooLong = 0;
     for (final provider in route) {
       if (text.length > provider.charLimit) {
         tooLong++;
         continue;
       }
+      if (_unreachable.contains(provider.id)) continue;
+      final ledger = await TranslateLedger.read();
+      final blocked = ledger.blockReason(provider, text.length, chinese: settings.isZh);
+      if (blocked != null) {
+        failures.add('${provider.kind}: $blocked');
+        continue;
+      }
       try {
-        return await _callProvider(provider, text);
+        final out = await _callProvider(provider, text);
+        await TranslateLedger.record(provider.id, text.length);
+        return out;
       } catch (e, st) {
-        last = e;
-        final brief = e is TimeoutException || e is HandshakeException;
+        final failure = briefTranslateFailure(e);
+        if (_transportDown(e)) _unreachable.add(provider.id);
+        if (translationBillingHalt(provider.kind, failure)) {
+          await TranslateLedger.pause(provider.id, failure);
+        }
+        failures.add('${provider.kind}: $failure');
+        final brief = _transportDown(e);
         debugPrint(brief ? 'translate ${provider.kind} failed: $e' : 'translate ${provider.kind} failed: ${e.runtimeType}\n$st');
       }
     }
     if (tooLong == route.length) throw TranslateException('length', text.length);
-    throw last ?? TranslateException('none', 'failed');
+    throw TranslateException('none', failures.isEmpty ? 'failed' : failures.join('；'));
   }
 
   Future<String> _callProvider(TranslateProvider provider, String text) {
     return switch (provider.kind) {
       'transmart' => _viaTransmart(text),
+      'microsoft' => _viaMicrosoft(text),
       'mymemory' => _viaMyMemory(text),
       'google' => _viaGoogle(text),
       'baidu' => _viaBaidu(provider, text),
@@ -225,39 +254,104 @@ class TranslateService {
       'q': text,
       'langpair': 'en|zh-CN',
     });
-    final json = await _client.getJson(uri.toString()) as Map;
+    final response = await _client.sendGet(uri.toString());
+    final json = jsonDecode(utf8.decode(response.bodyBytes, allowMalformed: true));
+    if (json is! Map) throw Exception('MyMemory empty');
+    final details = '${json['responseDetails'] ?? ''} ${((json['responseData'] as Map?)?['translatedText'] ?? '')}';
+    if (response.statusCode == 429 || details.contains('USED ALL AVAILABLE FREE') || details.contains('MYMEMORY WARNING')) {
+      throw Exception('MyMemory 今日免费额度已用完');
+    }
     final out = ((json['responseData'] as Map?)?['translatedText'] as String?)?.trim() ?? '';
-    if (out.isEmpty || out.contains('MYMEMORY WARNING')) throw Exception('MyMemory empty');
+    if (out.isEmpty) throw Exception('MyMemory HTTP ${response.statusCode}');
     return out;
   }
 
+  Future<String> translateSample(TranslateProvider provider) async {
+    try {
+      return await _callProvider(provider, 'hello');
+    } catch (e) {
+      final failure = briefTranslateFailure(e);
+      if (provider.id != 'probe' && translationBillingHalt(provider.kind, failure)) {
+        await TranslateLedger.pause(provider.id, failure);
+      }
+      rethrow;
+    }
+  }
+
+  Future<String> _viaMicrosoft(String text) async {
+    final response = await _client.sendPost(
+      'https://edge.microsoft.com/translate/translatetext?from=&to=zh-Hans&isEnterpriseClient=false',
+      [text],
+    );
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      final body = utf8.decode(response.bodyBytes, allowMalformed: true).replaceAll(RegExp(r'\s+'), ' ').trim();
+      final brief = body.length > 120 ? body.substring(0, 120) : body;
+      throw Exception(brief.isEmpty ? 'Microsoft HTTP ${response.statusCode}' : 'Microsoft HTTP ${response.statusCode} $brief');
+    }
+    return microsoftText(jsonDecode(utf8.decode(response.bodyBytes, allowMalformed: true)));
+  }
+
   Future<String> _viaBaidu(TranslateProvider provider, String text) async {
+    final appId = provider.appId.trim();
     Object? last;
-    for (final secret in provider.filledKeys) {
+    for (final apiKey in provider.filledKeys) {
       try {
-        final salt = Random().nextInt(1 << 30).toString();
+        return await _baiduJson(
+          {
+            'appid': appId,
+            'from': 'auto',
+            'to': 'zh',
+            'q': text,
+          },
+          headers: {'Authorization': 'Bearer $apiKey'},
+        );
+      } catch (e) {
+        last = e;
+      }
+    }
+    final secret = provider.token.trim();
+    if (secret.isNotEmpty) {
+      final salt = Random().nextInt(1 << 30);
+      final signed = {
+        'appid': appId,
+        'from': 'auto',
+        'to': 'zh',
+        'q': text,
+        'salt': salt,
+        'sign': baiduSign(appId, text, '$salt', secret),
+      };
+      try {
+        return await _baiduJson(signed);
+      } catch (e) {
+        last = e;
+      }
+      try {
         final response = await _client.postForm(
           'https://fanyi-api.baidu.com/api/trans/vip/translate',
           {
             'q': text,
             'from': 'auto',
             'to': 'zh',
-            'appid': provider.appId.trim(),
-            'salt': salt,
-            'sign': baiduSign(provider.appId.trim(), text, salt, secret),
+            'appid': appId,
+            'salt': '$salt',
+            'sign': baiduSign(appId, text, '$salt', secret),
           },
         );
-        final json = jsonDecode(utf8.decode(response.bodyBytes));
-        if (json is! Map || json['error_code'] != null) throw Exception('Baidu ${json is Map ? json['error_code'] : 'empty'}');
-        final rows = json['trans_result'] as List? ?? const [];
-        final out = rows.map((row) => row is Map ? '${row['dst'] ?? ''}'.trim() : '').where((row) => row.isNotEmpty).join('\n');
-        if (out.isEmpty) throw Exception('Baidu empty');
-        return out;
+        return baiduText(jsonDecode(utf8.decode(response.bodyBytes, allowMalformed: true)));
       } catch (e) {
         last = e;
       }
     }
     throw last ?? Exception('Baidu empty');
+  }
+
+  Future<String> _baiduJson(Map<String, Object> body, {Map<String, String>? headers}) async {
+    final response = await _client.sendPost(
+      'https://fanyi-api.baidu.com/ait/api/aiTextTranslate',
+      body,
+      headers: headers,
+    );
+    return baiduText(jsonDecode(utf8.decode(response.bodyBytes, allowMalformed: true)));
   }
 
   Future<String> _viaYoudao(TranslateProvider provider, String text) async {
@@ -300,16 +394,14 @@ class TranslateService {
         final json = await _client.postJson(
           'https://api.interpreter.caiyunai.com/v1/translator',
           {
-            'source': text,
+            'source': [text],
             'trans_type': 'auto2zh',
             'request_id': 'news',
             'detect': true,
           },
           headers: {'X-Authorization': 'token $token'},
-        ) as Map;
-        final out = '${json['target'] ?? ''}'.trim();
-        if (out.isEmpty) throw Exception('Caiyun empty');
-        return out;
+        );
+        return caiyunText(json);
       } catch (e) {
         last = e;
       }
@@ -318,10 +410,7 @@ class TranslateService {
   }
 
   Future<String> _viaDeepL(TranslateProvider provider, String text) async {
-    var base = provider.baseUrl.trim();
-    if (base.isEmpty) base = 'https://api-free.deepl.com';
-    if (base.endsWith('/')) base = base.substring(0, base.length - 1);
-    if (!base.endsWith('/v2/translate')) base = '$base/v2/translate';
+    final base = deeplEndpoint(provider.baseUrl);
     Object? last;
     for (final key in provider.filledKeys) {
       try {
@@ -390,7 +479,7 @@ class TranslateService {
     Object? last;
     for (final secret in provider.filledKeys) {
       try {
-        final timestamp = DateTime.now().toUtc().toIso8601String().split('.').first;
+        final timestamp = aliyunTimestamp(DateTime.now());
         final params = <String, String>{
           'AccessKeyId': provider.appId.trim(),
           'Action': 'TranslateGeneral',
@@ -407,13 +496,13 @@ class TranslateService {
           'Timestamp': timestamp,
           'Version': '2018-10-12',
         };
-        params['Signature'] = aliyunSignature(secret: secret, params: params);
-        final query = params.entries.map((entry) => '${Uri.encodeQueryComponent(entry.key)}=${Uri.encodeQueryComponent(entry.value)}').join('&');
-        final json = await _client.getJson('https://mt.cn-hangzhou.aliyuncs.com/?$query');
+        final query = aliyunSignedQuery(secret: secret, params: params);
+        final response = await _client.sendGet('https://mt.cn-hangzhou.aliyuncs.com/?$query');
+        final json = jsonDecode(utf8.decode(response.bodyBytes, allowMalformed: true));
         if (json is! Map) throw Exception('Aliyun empty');
         final data = json['Data'] as Map?;
         final out = '${data?['Translated'] ?? ''}'.trim();
-        if (out.isEmpty) throw Exception('Aliyun ${json['Code'] ?? 'empty'}');
+        if (out.isEmpty) throw Exception('Aliyun ${json['Code'] ?? ''} ${json['Message'] ?? 'empty'}'.trim());
         return out;
       } catch (e) {
         last = e;
@@ -453,6 +542,15 @@ class TranslateService {
       }
     }
     throw last ?? Exception('OpenAI empty');
+  }
+
+  bool _transportDown(Object error) {
+    return error is TimeoutException ||
+        error is SocketException ||
+        error is HandshakeException ||
+        error is http.ClientException ||
+        '$error'.contains('SocketException') ||
+        '$error'.contains('HandshakeException');
   }
 
   void close() {

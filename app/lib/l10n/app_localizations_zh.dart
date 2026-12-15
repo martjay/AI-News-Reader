@@ -499,6 +499,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get translateAdd => '添加翻译接口';
 
   @override
+  String get translateApply => '申请接口';
+
+  @override
   String get translateEdit => '编辑';
 
   @override
@@ -518,6 +521,38 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get translateKeys => '密钥';
+
+  @override
+  String get translateApiKey => 'API Key';
+
+  @override
+  String get translateApiKeyHint => '可添加多把 API Key。翻译和测试都会按从上到下的顺序逐个尝试。';
+
+  @override
+  String get translateAddApiKey => '添加 API Key';
+
+  @override
+  String get translateTestTranslation => '测试翻译';
+
+  @override
+  String get translateSecretHint => '开发者信息里的密钥。只用 API Key 时可以留空。';
+
+  @override
+  String get translateMonthlyFree => '每月免费字符';
+
+  @override
+  String get translateMonthlyFreeHint =>
+      '达到这个字数后，本月不再调用，避免免费额度用完后继续扣费。留空表示不限制。计数从本机保存之后的成功翻译开始，读不到控制台里已经用掉的字数。百度个人认证和阿里云通用版一般是 100 万，DeepL 免费版是 50 万。买过资源包可以把数字调大。';
+
+  @override
+  String get translateQuotaResume => '恢复调用';
+
+  @override
+  String get translateYoudaoKey => '应用密钥';
+
+  @override
+  String get translateYoudaoHint =>
+      '有道只有应用 ID 和应用密钥，没有单独的 API Key。上面填控制台的应用ID，这里填应用密钥。';
 
   @override
   String get translateModels => '模型';
@@ -553,6 +588,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get translateNeedKey => '先填写密钥';
+
+  @override
+  String get translateNeedAppId => '先填写应用 ID';
 
   @override
   String get translateNeedModel => '先添加一个模型';

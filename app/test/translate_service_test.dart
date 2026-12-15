@@ -10,6 +10,15 @@ import 'package:http/testing.dart';
 import 'package:news_core/news_core.dart';
 
 void main() {
+  test('a connection timeout is reported with the host', () {
+    expect(
+      briefTranslateFailure(
+        Exception('ClientException with SocketException: HTTP connection timed out after 0:00:04.000000, host: transmart.qq.com, port: 443'),
+      ),
+      '连接超时：transmart.qq.com',
+    );
+  });
+
   test('shows a translation without waiting for a stalled backend', () async {
     final hosts = <String>[];
     final stalled = Completer<http.Response>();

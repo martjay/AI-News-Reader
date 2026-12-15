@@ -190,7 +190,7 @@ class SettingsNotifier extends Notifier<AppSettings> {
         next = AppSettings.fromJson(decoded);
       }
       final hadProviders = decoded['providers'] is List;
-      var secrets = <String, List<String>>{};
+      var secrets = <String, ProviderSecret>{};
       var legacy = '';
       try {
         secrets = secretMapFromJson(await _storage.read(key: _secretKey));
@@ -238,7 +238,12 @@ class SettingsNotifier extends Notifier<AppSettings> {
     try {
       final secrets = {
         for (final provider in next.providers)
-          if (provider.filledKeys.isNotEmpty) provider.id: provider.filledKeys,
+          if (provider.filledKeys.isNotEmpty || provider.token.trim().isNotEmpty)
+            provider.id: ProviderSecret(
+              keys: provider.filledKeys,
+              token: provider.token.trim(),
+              layout: provider.kind == 'baidu' ? baiduApiKeyLayout : '',
+            ).toJson(),
       };
       if (secrets.isEmpty) {
         await _storage.delete(key: _secretKey);

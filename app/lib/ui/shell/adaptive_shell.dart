@@ -536,6 +536,7 @@ class _ReaderHost extends ConsumerWidget {
     final loadingBody = ref.watch(newsProvider.select((s) => s.loadingBody));
     final translatingBodyId = ref.watch(newsProvider.select((s) => s.translatingBodyId));
     final translateFailedId = ref.watch(newsProvider.select((s) => s.translateFailedId));
+    final translateError = ref.watch(newsProvider.select((s) => s.translateError));
     return ArticlePane(
       record: selected,
       catalog: catalog,
@@ -544,6 +545,7 @@ class _ReaderHost extends ConsumerWidget {
       loadingBody: loadingBody,
       translatingBody: selected != null && translatingBodyId == selected.item.id,
       translateFailed: selected != null && translateFailedId == selected.item.id,
+      translateError: selected != null && translateFailedId == selected.item.id ? translateError : null,
       onFetchBody: selected == null ? null : () => ref.read(newsProvider.notifier).fetchBody(selected.item.id, force: true),
       onTranslate: selected == null ? null : () => ref.read(newsProvider.notifier).translateArticle(selected.item.id),
       onToggleSaved: selected == null ? null : () => ref.read(newsProvider.notifier).toggleSaved(selected.item.id),

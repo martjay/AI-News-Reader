@@ -190,6 +190,7 @@ class _ArticleState extends ConsumerState<_Article> {
       loadingBody: news.loadingBody && news.selectedId == widget.id,
       translatingBody: news.translatingBodyId == widget.id,
       translateFailed: news.translateFailedId == widget.id,
+      translateError: news.translateFailedId == widget.id ? news.translateError : null,
       onFetchBody: record == null ? null : () => ref.read(newsProvider.notifier).fetchBody(widget.id, force: true),
       onTranslate: record == null ? null : () => ref.read(newsProvider.notifier).translateArticle(widget.id),
       onToggleSaved: record == null ? null : () => ref.read(newsProvider.notifier).toggleSaved(widget.id),

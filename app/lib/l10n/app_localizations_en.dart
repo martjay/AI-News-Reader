@@ -515,6 +515,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get translateAdd => 'Add a translation service';
 
   @override
+  String get translateApply => 'Apply';
+
+  @override
   String get translateEdit => 'Edit';
 
   @override
@@ -534,6 +537,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateKeys => 'keys';
+
+  @override
+  String get translateApiKey => 'API Key';
+
+  @override
+  String get translateApiKeyHint =>
+      'Add several API keys. Translation and the test try them from top to bottom.';
+
+  @override
+  String get translateAddApiKey => 'Add API Key';
+
+  @override
+  String get translateTestTranslation => 'Test translation';
+
+  @override
+  String get translateSecretHint =>
+      'The developer secret. Leave it empty when you only use API keys.';
+
+  @override
+  String get translateMonthlyFree => 'Monthly free characters';
+
+  @override
+  String get translateMonthlyFreeHint =>
+      'After this many source characters, this service is skipped for the rest of the month so a used-up free allowance does not keep billing. Leave it empty for no local cap. Counting starts from successful translations on this device and does not include usage already shown in the vendor console. Baidu personal and Alibaba general are usually 1,000,000; DeepL Free is 500,000. Raise the number if you bought a package.';
+
+  @override
+  String get translateQuotaResume => 'Resume';
+
+  @override
+  String get translateYoudaoKey => 'App secret';
+
+  @override
+  String get translateYoudaoHint =>
+      'Youdao uses an app ID and an app secret. There is no separate API key. Put the console app ID above and the app secret here.';
 
   @override
   String get translateModels => 'Models';
@@ -569,6 +606,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get translateNeedKey => 'Enter a key first';
+
+  @override
+  String get translateNeedAppId => 'Enter the App ID first';
 
   @override
   String get translateNeedModel => 'Add a model first';

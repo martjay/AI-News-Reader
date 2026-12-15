@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../../core/input_check.dart';
 import '../../core/settings.dart';
 import '../../core/translate_providers.dart';
+import '../../core/translate_quota.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/open_link.dart';
 import '../../services/openai_probe.dart';
+import '../../services/translate_service.dart';
 import '../theme/tokens.dart';
 
 class TranslateSetup extends StatelessWidget {
@@ -80,6 +83,10 @@ class TranslateSetup extends StatelessWidget {
                     'deepl' => 'https://api-free.deepl.com',
                     _ => '',
                   },
+                  freeChars: defaultMonthlyFreeChars(
+                    kind,
+                    baseUrl: kind == 'deepl' ? 'https://api-free.deepl.com' : '',
+                  ),
                   keys: const [''],
                   models: kind == 'openai' ? const [''] : const [],
                 ),
@@ -143,6 +150,10 @@ class _ProviderRow extends StatelessWidget {
   String _detail(AppLocalizations l10n) {
     if (provider.builtin) return l10n.translateFree;
     if (!provider.ready) return l10n.translateInactive;
+    if (provider.kind == 'baidu') {
+      if (provider.filledKeys.isEmpty) return l10n.translateReady;
+      return '${l10n.translateReady} · ${provider.filledKeys.length} ${l10n.translateApiKey}';
+    }
     final keys = '${provider.filledKeys.length} ${l10n.translateKeys}';
     if (!provider.usesModels || provider.filledModels.isEmpty) return '${l10n.translateReady} · $keys';
     return '${l10n.translateReady} · $keys · ${provider.filledModels.join(', ')}';
@@ -177,9 +188,22 @@ class _ProviderRow extends StatelessWidget {
                   children: [
                     Text(provider.label(chinese), style: TextStyle(color: palette.fg, fontSize: AppTokens.body, fontWeight: FontWeight.w600)),
                     Text(detail, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
+                    if (!provider.builtin) _QuotaLine(palette: palette, provider: provider),
                   ],
                 ),
               ),
+              if (provider.applyUrl case final url?)
+                TextButton(
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                  onPressed: () => openOriginal(url),
+                  child: Text(l10n.translateApply),
+                ),
+              if (provider.builtin)
+                TextButton(
+                  style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                  onPressed: () => _probeProvider(context, palette, provider),
+                  child: Text(l10n.translateTestTranslation),
+                ),
               if (onEdit != null)
                 IconButton(
                   tooltip: l10n.translateEdit,
@@ -234,9 +258,11 @@ class _ProviderEditorState extends State<_ProviderEditor> {
   late final TextEditingController _name;
   late final TextEditingController _base;
   late final TextEditingController _appId;
+  late final TextEditingController _token;
   late final List<TextEditingController> _keys;
   late final List<TextEditingController> _models;
   late final TextEditingController _query;
+  late final TextEditingController _free;
   var _obscure = true;
   var _busy = false;
   var _fetched = false;
@@ -251,11 +277,16 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     _name = TextEditingController(text: provider.name);
     _base = TextEditingController(text: provider.baseUrl);
     _appId = TextEditingController(text: provider.appId);
+    _token = TextEditingController(text: provider.token);
     _keys = [for (final key in provider.keys.isEmpty ? const [''] : provider.keys) TextEditingController(text: key)];
     _models = [for (final model in provider.models) if (model.trim().isNotEmpty) TextEditingController(text: model.trim())];
     _query = TextEditingController();
+    _free = TextEditingController(text: provider.freeChars > 0 ? '${provider.freeChars}' : '');
     _query.addListener(() {
       if (mounted) setState(() {});
+    });
+    _base.addListener(() {
+      if (mounted && widget.initial.kind == 'openai') setState(() {});
     });
   }
 
@@ -264,6 +295,7 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     _name.dispose();
     _base.dispose();
     _appId.dispose();
+    _token.dispose();
     for (final controller in _keys) {
       controller.dispose();
     }
@@ -271,6 +303,7 @@ class _ProviderEditorState extends State<_ProviderEditor> {
       controller.dispose();
     }
     _query.dispose();
+    _free.dispose();
     super.dispose();
   }
 
@@ -350,6 +383,64 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     }
     if (!mounted) return;
     _note('$last'.replaceFirst('Exception: ', ''), ok: false);
+  }
+
+  void _removeKey(int index) {
+    if (_keys.length == 1) {
+      _keys.first.clear();
+      setState(() {});
+      return;
+    }
+    final removed = _keys.removeAt(index);
+    setState(() {});
+    removed.dispose();
+  }
+
+  Future<void> _testBaidu(AppLocalizations l10n) async {
+    final appId = _appId.text.trim();
+    if (appId.isEmpty) {
+      _note(l10n.translateNeedAppId, ok: false);
+      return;
+    }
+    final apiKeys = _filledKeys;
+    final secret = _token.text.trim();
+    if (apiKeys.isEmpty && secret.isEmpty) {
+      _note(l10n.translateNeedKey, ok: false);
+      return;
+    }
+    setState(() => _busy = true);
+    final service = TranslateService();
+    final lines = <String>[];
+    var ok = false;
+    try {
+      for (var i = 0; i < apiKeys.length; i++) {
+        final label = '${l10n.translateApiKey} ${i + 1}';
+        try {
+          final text = await service.translateSample(
+            TranslateProvider(id: 'probe', kind: 'baidu', appId: appId, keys: [apiKeys[i]]),
+          );
+          ok = true;
+          lines.add('$label：$text');
+        } catch (error) {
+          lines.add('$label：${briefTranslateFailure(error)}');
+        }
+      }
+      if (secret.isNotEmpty) {
+        try {
+          final text = await service.translateSample(
+            TranslateProvider(id: 'probe', kind: 'baidu', appId: appId, token: secret),
+          );
+          ok = true;
+          lines.add('${l10n.translateKeys}：$text');
+        } catch (error) {
+          lines.add('${l10n.translateKeys}：${briefTranslateFailure(error)}');
+        }
+      }
+    } finally {
+      service.close();
+    }
+    if (!mounted) return;
+    _note(lines.join('\n'), ok: ok);
   }
 
   void _addModel(String raw) {
@@ -436,7 +527,12 @@ class _ProviderEditorState extends State<_ProviderEditor> {
               baseUrl: _base.text.trim(),
               appId: _appId.text.trim(),
               keys: [for (final controller in _keys) controller.text.trim()].where((key) => key.isNotEmpty).toList(),
+              token: _token.text.trim(),
               models: [for (final controller in _models) controller.text.trim()].where((model) => model.isNotEmpty).toList(),
+              freeChars: () {
+                final parsed = int.tryParse(_free.text.trim().replaceAll(',', '')) ?? 0;
+                return parsed < 0 ? 0 : parsed;
+              }(),
             ),
           );
         },
@@ -446,7 +542,17 @@ class _ProviderEditorState extends State<_ProviderEditor> {
   }
 
   List<Widget> _credentialFields(AppLocalizations l10n, AppPalette palette, TranslateProvider provider) {
+    final applyUrl = translateApplyUrl(kind: provider.kind, baseUrl: provider.kind == 'openai' ? _base.text : provider.baseUrl);
     return [
+      if (applyUrl != null)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: TextButton.icon(
+            onPressed: () => openOriginal(applyUrl),
+            icon: const Icon(Icons.open_in_new, size: 16),
+            label: Text(l10n.translateApply),
+          ),
+        ),
       if (provider.kind == 'openai') ...[
         Text(l10n.translateName, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
         const SizedBox(height: AppTokens.s8),
@@ -465,23 +571,77 @@ class _ProviderEditorState extends State<_ProviderEditor> {
         TextField(controller: _appId, style: TextStyle(color: palette.inputFg)),
         const SizedBox(height: AppTokens.s12),
       ],
-      Text(l10n.translateKeys, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
+      if (provider.kind == 'baidu') ...[
+        Text(l10n.translateKeys, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
+        const SizedBox(height: AppTokens.s8),
+        TextField(controller: _token, obscureText: _obscure, style: TextStyle(color: palette.inputFg)),
+        const SizedBox(height: AppTokens.s8),
+        Text(l10n.translateSecretHint, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption, height: 1.4)),
+        const SizedBox(height: AppTokens.s12),
+      ],
+      if (provider.kind == 'youdao') ...[
+        ..._keyList(l10n, palette, label: l10n.translateYoudaoKey, addLabel: l10n.translateAddKey),
+        Text(l10n.translateYoudaoHint, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption, height: 1.4)),
+        const SizedBox(height: AppTokens.s12),
+        ..._monthlyCap(l10n, palette),
+      ],
+      if (provider.kind != 'baidu' && provider.kind != 'youdao') ...[
+        ..._keyList(l10n, palette, label: l10n.translateKeys, addLabel: l10n.translateAddKey),
+        ..._monthlyCap(l10n, palette),
+      ],
+      if (provider.kind == 'baidu') ...[
+        ..._keyList(l10n, palette, label: l10n.translateApiKey, addLabel: l10n.translateAddApiKey),
+        Text(l10n.translateApiKeyHint, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption, height: 1.4)),
+        const SizedBox(height: AppTokens.s12),
+        ..._monthlyCap(l10n, palette),
+        Wrap(
+          spacing: AppTokens.s8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            OutlinedButton(onPressed: _busy ? null : () => _testBaidu(l10n), child: Text(l10n.translateTestTranslation)),
+            if (_busy) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+          ],
+        ),
+        if (_status.isNotEmpty) ...[
+          const SizedBox(height: AppTokens.s8),
+          Text(_status, style: TextStyle(color: _statusOk ? palette.fg : palette.danger, fontSize: AppTokens.caption, height: 1.4)),
+        ],
+      ],
+    ];
+  }
+
+  List<Widget> _keyList(AppLocalizations l10n, AppPalette palette, {required String label, required String addLabel}) {
+    return [
+      Text(label, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
       const SizedBox(height: AppTokens.s8),
-      for (var i = 0; i < _keys.length; i++) ...[
-        TextField(
-          controller: _keys[i],
-          obscureText: _obscure,
-          style: TextStyle(color: palette.inputFg),
-          decoration: InputDecoration(
-            suffixIcon: IconButton(
-              onPressed: () => setState(() => _obscure = !_obscure),
-              icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18, color: palette.fgMuted),
-            ),
+      for (var i = 0; i < _keys.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: AppTokens.s8),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _keys[i],
+                  obscureText: _obscure,
+                  style: TextStyle(color: palette.inputFg),
+                  decoration: InputDecoration(
+                    suffixIcon: IconButton(
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(_obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined, size: 18, color: palette.fgMuted),
+                    ),
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.translateDelete,
+                onPressed: () => _removeKey(i),
+                icon: Icon(Icons.close, size: 16, color: palette.fgMuted),
+              ),
+            ],
           ),
         ),
-        const SizedBox(height: AppTokens.s8),
-      ],
-      TextButton(onPressed: () => setState(() => _keys.add(TextEditingController())), child: Text(l10n.translateAddKey)),
+      TextButton(onPressed: () => setState(() => _keys.add(TextEditingController())), child: Text(addLabel)),
+      const SizedBox(height: AppTokens.s8),
     ];
   }
 
@@ -633,11 +793,140 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     );
   }
 
+  List<Widget> _monthlyCap(AppLocalizations l10n, AppPalette palette) {
+    return [
+      Text(l10n.translateMonthlyFree, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
+      const SizedBox(height: AppTokens.s8),
+      TextField(
+        controller: _free,
+        keyboardType: TextInputType.number,
+        style: TextStyle(color: palette.inputFg),
+      ),
+      const SizedBox(height: AppTokens.s8),
+      Text(l10n.translateMonthlyFreeHint, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption, height: 1.4)),
+      const SizedBox(height: AppTokens.s12),
+    ];
+  }
+
   String _appIdLabel(AppLocalizations l10n, String kind) {
     return switch (kind) {
       'tencent' => 'SecretId',
       'aliyun' => 'AccessKey ID',
       _ => l10n.translateAppId,
     };
+  }
+}
+
+Future<void> _probeProvider(BuildContext context, AppPalette palette, TranslateProvider provider) {
+  return showDialog<void>(
+    context: context,
+    builder: (dialogContext) => _ProbeDialog(palette: palette, provider: provider),
+  );
+}
+
+class _ProbeDialog extends StatefulWidget {
+  const _ProbeDialog({required this.palette, required this.provider});
+
+  final AppPalette palette;
+  final TranslateProvider provider;
+
+  @override
+  State<_ProbeDialog> createState() => _ProbeDialogState();
+}
+
+class _ProbeDialogState extends State<_ProbeDialog> {
+  var _busy = true;
+  var _ok = false;
+  String _text = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _run();
+  }
+
+  Future<void> _run() async {
+    final service = TranslateService();
+    try {
+      final text = await service.translateSample(widget.provider);
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _ok = true;
+        _text = text;
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _ok = false;
+        _text = briefTranslateFailure(error);
+      });
+    } finally {
+      service.close();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final palette = widget.palette;
+    return AlertDialog(
+      backgroundColor: palette.bgElevated,
+      title: Text(l10n.translateTestTranslation, style: TextStyle(color: palette.fg, fontSize: 18)),
+      content: _busy
+          ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 2))
+          : Text(_text, style: TextStyle(color: _ok ? palette.fg : palette.danger, height: 1.4)),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.done)),
+      ],
+    );
+  }
+}
+
+class _QuotaLine extends StatelessWidget {
+  const _QuotaLine({required this.palette, required this.provider});
+
+  final AppPalette palette;
+  final TranslateProvider provider;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return ValueListenableBuilder<int>(
+      valueListenable: TranslateLedger.revision,
+      builder: (context, _, _) {
+        return FutureBuilder<TranslateLedger>(
+          future: TranslateLedger.watch(),
+          builder: (context, snapshot) {
+            final use = snapshot.data?.current(provider.id);
+            final halted = use?.halted ?? false;
+            if (!halted && provider.freeChars <= 0) return const SizedBox.shrink();
+            final used = formatCharCount(use?.chars ?? 0);
+            final cap = provider.freeChars > 0 ? ' / ${formatCharCount(provider.freeChars)}' : '';
+            final reason = (use?.reason ?? '').trim();
+            return Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                children: [
+                  Text(
+                    halted && reason.isNotEmpty ? reason : '$used$cap',
+                    style: TextStyle(color: halted ? palette.danger : palette.fgMuted, fontSize: AppTokens.caption, height: 1.3),
+                  ),
+                  if (halted)
+                    TextButton(
+                      style: TextButton.styleFrom(visualDensity: VisualDensity.compact, padding: const EdgeInsets.symmetric(horizontal: 8)),
+                      onPressed: () => TranslateLedger.clearHalt(provider.id),
+                      child: Text(l10n.translateQuotaResume),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 }

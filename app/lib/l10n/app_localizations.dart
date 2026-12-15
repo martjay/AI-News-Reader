@@ -1028,6 +1028,12 @@ abstract class AppLocalizations {
   /// **'添加翻译接口'**
   String get translateAdd;
 
+  /// No description provided for @translateApply.
+  ///
+  /// In zh, this message translates to:
+  /// **'申请接口'**
+  String get translateApply;
+
   /// No description provided for @translateEdit.
   ///
   /// In zh, this message translates to:
@@ -1069,6 +1075,66 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'密钥'**
   String get translateKeys;
+
+  /// No description provided for @translateApiKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'API Key'**
+  String get translateApiKey;
+
+  /// No description provided for @translateApiKeyHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'可添加多把 API Key。翻译和测试都会按从上到下的顺序逐个尝试。'**
+  String get translateApiKeyHint;
+
+  /// No description provided for @translateAddApiKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'添加 API Key'**
+  String get translateAddApiKey;
+
+  /// No description provided for @translateTestTranslation.
+  ///
+  /// In zh, this message translates to:
+  /// **'测试翻译'**
+  String get translateTestTranslation;
+
+  /// No description provided for @translateSecretHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'开发者信息里的密钥。只用 API Key 时可以留空。'**
+  String get translateSecretHint;
+
+  /// No description provided for @translateMonthlyFree.
+  ///
+  /// In zh, this message translates to:
+  /// **'每月免费字符'**
+  String get translateMonthlyFree;
+
+  /// No description provided for @translateMonthlyFreeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'达到这个字数后，本月不再调用，避免免费额度用完后继续扣费。留空表示不限制。计数从本机保存之后的成功翻译开始，读不到控制台里已经用掉的字数。百度个人认证和阿里云通用版一般是 100 万，DeepL 免费版是 50 万。买过资源包可以把数字调大。'**
+  String get translateMonthlyFreeHint;
+
+  /// No description provided for @translateQuotaResume.
+  ///
+  /// In zh, this message translates to:
+  /// **'恢复调用'**
+  String get translateQuotaResume;
+
+  /// No description provided for @translateYoudaoKey.
+  ///
+  /// In zh, this message translates to:
+  /// **'应用密钥'**
+  String get translateYoudaoKey;
+
+  /// No description provided for @translateYoudaoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'有道只有应用 ID 和应用密钥，没有单独的 API Key。上面填控制台的应用ID，这里填应用密钥。'**
+  String get translateYoudaoHint;
 
   /// No description provided for @translateModels.
   ///
@@ -1135,6 +1201,12 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'先填写密钥'**
   String get translateNeedKey;
+
+  /// No description provided for @translateNeedAppId.
+  ///
+  /// In zh, this message translates to:
+  /// **'先填写应用 ID'**
+  String get translateNeedAppId;
 
   /// No description provided for @translateNeedModel.
   ///
