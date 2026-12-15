@@ -472,22 +472,29 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     final wide = provider.usesModels;
     if (wide) {
       final view = MediaQuery.sizeOf(context);
-      final width = (view.width - 80).clamp(520.0, 960.0).toDouble();
-      final height = (view.height - 72).clamp(420.0, 760.0).toDouble();
+      final phone = Theme.of(context).platform == TargetPlatform.android && view.shortestSide < 600;
+      final safe = MediaQuery.paddingOf(context);
+      final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+      final width = phone ? view.width - 32 : (view.width - 80).clamp(520.0, 960.0).toDouble();
+      final height = phone
+          ? view.height - safe.vertical - keyboard - 32
+          : (view.height - 72).clamp(420.0, 760.0).toDouble();
       return Dialog(
         backgroundColor: palette.bgElevated,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+        insetPadding: phone
+            ? EdgeInsets.fromLTRB(16, 16 + safe.top, 16, 16 + safe.bottom)
+            : const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
         child: SizedBox(
           width: width,
           height: height,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 20, 24, 12),
+            padding: EdgeInsets.fromLTRB(phone ? 16 : 24, 20, phone ? 16 : 24, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(provider.label(widget.chinese), style: TextStyle(color: palette.fg, fontSize: 18)),
                 const SizedBox(height: AppTokens.s16),
-                Expanded(child: _openAiColumns(l10n, palette)),
+                Expanded(child: _openAiColumns(l10n, palette, phone: phone)),
                 const SizedBox(height: AppTokens.s8),
                 Row(mainAxisAlignment: MainAxisAlignment.end, children: _actions(context, l10n, provider)),
               ],
@@ -645,23 +652,33 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     ];
   }
 
-  Widget _openAiColumns(AppLocalizations l10n, AppPalette palette) {
+  Widget _openAiColumns(AppLocalizations l10n, AppPalette palette, {required bool phone}) {
+    if (phone) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(flex: 3, child: _selectedColumn(l10n, palette, phone: true)),
+          const SizedBox(height: AppTokens.s12),
+          Expanded(flex: 2, child: _catalogPane(l10n, palette, phone: true)),
+        ],
+      );
+    }
     return LayoutBuilder(
       builder: (context, constraints) {
         final left = (constraints.maxWidth * 0.4).clamp(240.0, 360.0);
         return Row(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(width: left, child: _selectedColumn(l10n, palette)),
+            SizedBox(width: left, child: _selectedColumn(l10n, palette, phone: false)),
             const SizedBox(width: AppTokens.s16),
-            Expanded(child: _catalogPane(l10n, palette)),
+            Expanded(child: _catalogPane(l10n, palette, phone: false)),
           ],
         );
       },
     );
   }
 
-  Widget _selectedColumn(AppLocalizations l10n, AppPalette palette) {
+  Widget _selectedColumn(AppLocalizations l10n, AppPalette palette, {required bool phone}) {
     return ReorderableListView.builder(
       primary: false,
       padding: const EdgeInsets.only(right: 20),
@@ -671,16 +688,30 @@ class _ProviderEditorState extends State<_ProviderEditor> {
         children: [
           ..._credentialFields(l10n, palette, widget.initial),
           const SizedBox(height: AppTokens.s8),
-          Wrap(
-            spacing: AppTokens.s8,
-            runSpacing: AppTokens.s8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              OutlinedButton(onPressed: _busy ? null : () => _fetchModels(l10n), child: Text(l10n.translateFetchModels)),
-              OutlinedButton(onPressed: _busy ? null : () => _testConnection(l10n), child: Text(l10n.translateTestConnection)),
-              if (_busy) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-            ],
-          ),
+          if (phone)
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                OutlinedButton(onPressed: _busy ? null : () => _fetchModels(l10n), child: Text(l10n.translateFetchModels)),
+                const SizedBox(height: AppTokens.s8),
+                OutlinedButton(onPressed: _busy ? null : () => _testConnection(l10n), child: Text(l10n.translateTestConnection)),
+                if (_busy) ...[
+                  const SizedBox(height: AppTokens.s8),
+                  const Center(child: SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))),
+                ],
+              ],
+            )
+          else
+            Wrap(
+              spacing: AppTokens.s8,
+              runSpacing: AppTokens.s8,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                OutlinedButton(onPressed: _busy ? null : () => _fetchModels(l10n), child: Text(l10n.translateFetchModels)),
+                OutlinedButton(onPressed: _busy ? null : () => _testConnection(l10n), child: Text(l10n.translateTestConnection)),
+                if (_busy) const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2)),
+              ],
+            ),
           if (_status.isNotEmpty) ...[
             const SizedBox(height: AppTokens.s8),
             Text(_status, style: TextStyle(color: _statusOk ? palette.fg : palette.danger, fontSize: AppTokens.caption, height: 1.4)),
@@ -719,27 +750,42 @@ class _ProviderEditorState extends State<_ProviderEditor> {
     );
   }
 
-  Widget _catalogPane(AppLocalizations l10n, AppPalette palette) {
+  Widget _catalogPane(AppLocalizations l10n, AppPalette palette, {required bool phone}) {
     final matches = matchingModelIds(_catalog, _query.text);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(l10n.translateCatalog, style: TextStyle(color: palette.fgMuted, fontSize: AppTokens.caption)),
         const SizedBox(height: AppTokens.s8),
-        Row(
-          children: [
-            Expanded(
-              child: TextField(
+        if (phone)
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              TextField(
                 controller: _query,
                 style: TextStyle(color: palette.inputFg),
                 decoration: InputDecoration(hintText: l10n.translateModelSearch),
                 onSubmitted: _addModel,
               ),
-            ),
-            const SizedBox(width: AppTokens.s8),
-            TextButton(onPressed: () => _addModel(_query.text), child: Text(l10n.translateAddModel)),
-          ],
-        ),
+              const SizedBox(height: AppTokens.s8),
+              OutlinedButton(onPressed: () => _addModel(_query.text), child: Text(l10n.translateAddModel)),
+            ],
+          )
+        else
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _query,
+                  style: TextStyle(color: palette.inputFg),
+                  decoration: InputDecoration(hintText: l10n.translateModelSearch),
+                  onSubmitted: _addModel,
+                ),
+              ),
+              const SizedBox(width: AppTokens.s8),
+              TextButton(onPressed: () => _addModel(_query.text), child: Text(l10n.translateAddModel)),
+            ],
+          ),
         const SizedBox(height: AppTokens.s8),
         Expanded(
           child: DecoratedBox(
