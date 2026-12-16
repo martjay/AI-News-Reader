@@ -216,7 +216,10 @@ jobs:
 
   macos:
     if: github.event_name == 'push' || github.event.inputs.target != 'android'
-    runs-on: macos-latest
+    # macos-latest is an arm64 image. That pool has been cancelling jobs
+    # before a runner is assigned. The Intel image is a separate pool, and
+    # the Release configuration still builds arm64 and x86_64 together.
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
 
