@@ -889,9 +889,26 @@ List<String> splitReaderParagraphs(String text) {
       .split(RegExp(r'\n+'))
       .expand(_breakReadOriginal)
       .expand(_splitImageLines)
+      .expand(_splitVideoLines)
       .map((e) => e.trim())
       .where((e) => e.isNotEmpty)
       .toList();
+}
+
+Iterable<String> _splitVideoLines(String line) {
+  final re = RegExp(r'\[video\]\((https?:[^)\s]+)\)');
+  if (!re.hasMatch(line)) return [line];
+  final out = <String>[];
+  var start = 0;
+  for (final match in re.allMatches(line)) {
+    final before = line.substring(start, match.start).trim();
+    if (before.isNotEmpty) out.add(before);
+    out.add(match.group(0)!);
+    start = match.end;
+  }
+  final after = line.substring(start).trim();
+  if (after.isNotEmpty) out.add(after);
+  return out;
 }
 
 Iterable<String> _splitImageLines(String line) {

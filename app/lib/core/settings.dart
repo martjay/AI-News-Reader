@@ -30,6 +30,7 @@ class AppSettings {
     this.proxyUrl = '',
     this.ttsVoice = 'zh-CN-XiaoxiaoNeural',
     this.ttsVolume = 1.0,
+    this.videoVolume = 1.0,
     this.closeToTray = true,
     this.seenSourceIds = const [],
     this.selectedId = '',
@@ -55,6 +56,9 @@ class AppSettings {
 
   /// Playback loudness from 0 to 1. Kept across launches.
   final double ttsVolume;
+
+  /// Video player loudness from 0 to 1. Kept across launches.
+  final double videoVolume;
   final bool closeToTray;
   final List<String> seenSourceIds;
   final String selectedId;
@@ -81,6 +85,7 @@ class AppSettings {
     String? proxyUrl,
     String? ttsVoice,
     double? ttsVolume,
+    double? videoVolume,
     bool? closeToTray,
     List<String>? seenSourceIds,
     String? selectedId,
@@ -104,6 +109,7 @@ class AppSettings {
       proxyUrl: proxyUrl ?? this.proxyUrl,
       ttsVoice: ttsVoice ?? this.ttsVoice,
       ttsVolume: ttsVolume ?? this.ttsVolume,
+      videoVolume: videoVolume ?? this.videoVolume,
       closeToTray: closeToTray ?? this.closeToTray,
       seenSourceIds: seenSourceIds ?? this.seenSourceIds,
       selectedId: selectedId ?? this.selectedId,
@@ -129,6 +135,7 @@ class AppSettings {
         'proxyUrl': proxyUrl,
         'ttsVoice': ttsVoice,
         'ttsVolume': ttsVolume,
+        'videoVolume': videoVolume,
         'closeToTray': closeToTray,
         'seenSourceIds': seenSourceIds,
         'selectedId': selectedId,
@@ -154,6 +161,7 @@ class AppSettings {
       proxyUrl: json['proxyUrl'] as String? ?? '',
       ttsVoice: json['ttsVoice'] as String? ?? json['ttsVoiceZh'] as String? ?? 'zh-CN-XiaoxiaoNeural',
       ttsVolume: _storedVolume(json['ttsVolume']),
+      videoVolume: _storedVolume(json['videoVolume']),
       closeToTray: json['closeToTray'] as bool? ?? true,
       seenSourceIds: (json['seenSourceIds'] as List?)?.cast<String>() ?? const [],
       selectedId: json['selectedId'] as String? ?? '',

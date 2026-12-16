@@ -989,6 +989,16 @@ IT之家 12 月 14 日消息，数据中心项目已经租下土地，正文从�
     expect(readerBlocks('-\n\nThe result holds.\n\n—').map((block) => block.plain), ['The result holds.']);
   });
 
+  test('a video glued to its poster still plays', () {
+    const line =
+        '![image](https://aihot.news/api/img-proxy?u=https%3A%2F%2Fpbs.twimg.com%2Fthumb.jpg&mode=thumb&sig=abc)[video](https://aihot.news/api/img-proxy?u=https%3A%2F%2Fvideo.twimg.com%2Fclip.mp4&mode=x-video&sig=def)[在 X 查看原视频](https://x.com/i/status/2133221269218926723)';
+    final blocks = readerBlocks(line);
+    final video = blocks.where((block) => block.kind == ReaderBlockKind.video).single;
+    expect(video.imageUrl, contains('thumb.jpg'));
+    expect(video.videoUrl, contains('clip.mp4'));
+    expect(blocks.last.plain, contains('在 X 查看原视频'));
+  });
+
   test('an X status video replaces the lone poster and prefers a mid-size mp4', () {
     final clips = xStatusClips({
       'tweet': {
