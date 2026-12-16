@@ -88,13 +88,60 @@ void main() {
     expect(jsdelivrUrlForRepo('owner/repo'), contains('owner/repo'));
   });
 
-  test('retention keeps saved and recent, drops old unsaved', () {
+  test('older pages step through sspai, jiqizhixin, and a long feed', () {
+    final sspai = sspaiPageUrl(
+      'https://sspai.com/api/v1/article/tag/page/get?limit=30&offset=0&tag=%E7%83%AD%E9%97%A8%E6%96%87%E7%AB%A0',
+      1,
+    );
+    expect(Uri.parse(sspai).queryParameters['offset'], '30');
+    expect(jiqizhixinLibraryUrl(0), contains('page=1'));
+    expect(jiqizhixinLibraryUrl(1), contains('page=2'));
+    expect(olderFeedSlice([1, 2, 3, 4, 5], page: 1, pageSize: 2), [3, 4]);
+    expect(olderFeedSlice([1, 2], page: 1, pageSize: 2), isEmpty);
+    expect(nextOlderPageIndex(20, 20), 1);
+    expect(nextOlderPageIndex(40, 40), 1);
+    expect(nextOlderPageIndex(15, 40), 1);
+    expect(nextOlderPageIndex(0, 40), -1);
+    expect(rssOlderPageUrl('https://www.qbitai.com/feed', 1), contains('paged=2'));
+    expect(hfDailyPapersUrl(1, now: DateTime.utc(2026, 12, 16)), 'https://huggingface.co/api/daily_papers?date=2026-12-15');
+    expect(sourceServesOlderPages(SourceType.sspai), isTrue);
+    expect(sourceServesOlderPages(SourceType.rss), isTrue);
+    expect(sourceServesOlderPages(SourceType.hfPapers), isTrue);
+    expect(sourceServesOlderPages(SourceType.hot), isFalse);
+    expect(sourceServesOlderPages(SourceType.hot, 'cls-telegraph'), isTrue);
+    expect(
+      olderPageSizeFor(
+        type: SourceType.sspai,
+        id: 'sspai',
+        url: 'https://sspai.com/api/v1/article/tag/page/get?limit=30&offset=0',
+      ),
+      30,
+    );
+  });
+
+  test('jiqizhixin library items keep the article link and time', () {
+    final items = jiqizhixinItemsFromJson('jiqizhixin', {
+      'articles': [
+        {
+          'title': '谷歌 Gemini 4',
+          'slug': '2026-12-16-7',
+          'content': '科学进步长期以来一直依赖于工具。',
+          'publishedAt': '2026/12/16 16:51',
+        },
+      ],
+    });
+    expect(items, hasLength(1));
+    expect(items.single.url, 'https://www.jiqizhixin.com/articles/2026-12-16-7');
+    expect(items.single.pubDate, DateTime(2026, 12, 16, 16, 51));
+  });
+
+  test('retention keeps saved and recently seen, drops stale unsaved', () {
     const now = 1_000_000_000_000;
     const window = 21 * 24 * 60 * 60 * 1000;
-    expect(shouldKeepArticle(saved: true, pubMs: 1, nowMs: now, retentionMs: window), isTrue);
-    expect(shouldKeepArticle(saved: false, pubMs: now - 1000, nowMs: now, retentionMs: window), isTrue);
-    expect(shouldKeepArticle(saved: false, pubMs: now - window - 1, nowMs: now, retentionMs: window), isFalse);
-    expect(shouldKeepArticle(saved: false, pubMs: null, nowMs: now, retentionMs: window), isFalse);
+    expect(shouldKeepArticle(saved: true, seenMs: 1, nowMs: now, retentionMs: window), isTrue);
+    expect(shouldKeepArticle(saved: false, seenMs: now - 1000, nowMs: now, retentionMs: window), isTrue);
+    expect(shouldKeepArticle(saved: false, seenMs: now - window - 1, nowMs: now, retentionMs: window), isFalse);
+    expect(shouldKeepArticle(saved: false, seenMs: null, nowMs: now, retentionMs: window), isFalse);
   });
 
   test('merge duplicate urls and similar titles', () {
@@ -848,5 +895,73 @@ IT之家 12 月 14 日消息，数据中心项目已经租下土地，正文从�
     );
     expect(result.status, 'fail');
     expect(result.text, isEmpty);
+  });
+
+  test('a 36Kr flash time is a real publish time', () {
+    final now = DateTime(2026, 12, 16, 16, 30);
+    expect(kr36RelativeTime('刚刚', now), now);
+    expect(kr36RelativeTime('14分钟前', now), now.subtract(const Duration(minutes: 14)));
+    expect(kr36RelativeTime('6小时前', now), now.subtract(const Duration(hours: 6)));
+    expect(kr36RelativeTime('账号设置', now), isNull);
+  });
+
+  test('a 36Kr flash keeps the item and drops the site chrome', () {
+    const html = '''
+      <html><head>
+        <meta property="og:image" content="https://img.36krcdn.com/20191024/v2_1571894049839_img_jpg">
+      </head><body>
+        <div class="kr-header"><a href="https://www.36kr.com/usercenter/account-password">账号设置</a>退出登录</div>
+        <div class="kr-channel-nav"><a href="https://36kr.com/auto">36氪Auto</a>搜索</div>
+        <div class="kr-newsflash-detaile-content">
+          <div class="item-other"><div class="share-code"><img class="qrcode" src="https://img.36krcdn.com/qr.png"></div>意见反馈</div>
+          <div class="item-desc"><pre class="pre-item-des">36氪获悉，火山引擎总裁回应视频模型竞争，表示不存在价格战，视频模型版权保护成为核心。<a href="https://example.com/source">原文链接</a></pre></div>
+        </div>
+        <div class="kr-newsflash-detaile-rightlist">
+          <a href="https://www.36kr.com/newsflashes/1">GPT-6.3 Astra面世，20小时前</a>
+        </div>
+        <main><p>账号设置我的关注我的收藏申请的项目退出登录。搜索。36氪Auto 数字时氪 未来消费。</p></main>
+      </body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://www.36kr.com/newsflashes/4114640133211911');
+    expect(text, contains('火山引擎总裁'));
+    expect(text, contains('[原文链接](https://example.com/source)'));
+    expect(text.contains('账号设置'), isFalse);
+    expect(text.contains('36氪Auto'), isFalse);
+    expect(text.contains('Astra'), isFalse);
+    expect(text.contains('意见反馈'), isFalse);
+    expect(text.contains('qr.png'), isFalse);
+    expect(text.contains('1571894049839'), isFalse);
+    expect(text.contains('```'), isFalse);
+  });
+
+  test('a 36Kr challenge cookie solves the published proof', () {
+    const json = '{"v":{"a":"zDvJAf2bm8Ey1A5tJscbOMPD+YTpk9R7kkW0wgzXFoU=","b":1797395847,"c":"Mr7F+CONLCKMYv4LnWbzzmj1awz6PKvMGR7Bgg5AyE8=","e":"Rv7nCQ4C1-dtN4xAc63LmA"},"s":"9vAn0lkSCuFzX8Gu01tOPgKon7Kwix5BW4rJB5p+XNU="}';
+    final html = "atob('${base64Encode(utf8.encode(json))}')";
+    final cookie = kr36WafCookie(html);
+    expect(cookie, isNotNull);
+    final solved = jsonDecode(utf8.decode(base64Decode(cookie!)));
+    expect(solved['d'], 'OA==');
+  });
+
+  test('an HF paper keeps the abstract and figure, not the avatar', () {
+    final text = hfPaperMarkdown({
+      'summary': 'A model grows a world as the camera moves through it.',
+      'authors': [
+        {'name': 'Ada', 'hidden': false},
+        {'name': 'hidden one', 'hidden': true},
+      ],
+      'mediaUrls': [
+        'https://cdn-uploads.huggingface.co/figure.png',
+        'https://cdn-uploads.huggingface.co/clip.mp4',
+      ],
+    });
+    final blocks = readerBlocks(text);
+    expect(blocks.map((block) => block.plain).join('\n'), contains('Ada'));
+    expect(blocks.map((block) => block.plain).join('\n'), isNot(contains('hidden one')));
+    expect(text, contains('A model grows'));
+    expect(blocks.where((block) => block.imageUrl != null).map((block) => block.imageUrl), [
+      'https://cdn-uploads.huggingface.co/figure.png',
+    ]);
+    expect(readerBlocks('-\n\nThe result holds.\n\n—').map((block) => block.plain), ['The result holds.']);
   });
 }

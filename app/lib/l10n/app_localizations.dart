@@ -710,6 +710,24 @@ abstract class AppLocalizations {
   /// **'复制双语'**
   String get copyBilingual;
 
+  /// No description provided for @copyArticleShot.
+  ///
+  /// In zh, this message translates to:
+  /// **'复制全文截图'**
+  String get copyArticleShot;
+
+  /// No description provided for @articleShotCopied.
+  ///
+  /// In zh, this message translates to:
+  /// **'全文截图已复制'**
+  String get articleShotCopied;
+
+  /// No description provided for @articleShotFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'全文截图没有复制成功'**
+  String get articleShotFailed;
+
   /// No description provided for @exportArticle.
   ///
   /// In zh, this message translates to:
@@ -1369,6 +1387,24 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'下载到的文件不是安装程序。'**
   String get updateBadPackage;
+
+  /// No description provided for @loadEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'更早的文章'**
+  String get loadEarlier;
+
+  /// No description provided for @loadingEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在加载更早的文章…'**
+  String get loadingEarlier;
+
+  /// No description provided for @noEarlier.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有更早的了'**
+  String get noEarlier;
 }
 
 class _AppLocalizationsDelegate

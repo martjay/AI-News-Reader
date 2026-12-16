@@ -10,31 +10,41 @@ class SourceFetcher {
 
   final FetchClient client;
 
-  Future<SourceFetchResult> fetch(SourceDef source) async {
+  Future<SourceFetchResult> fetch(SourceDef source, {int page = 0}) async {
+    if (page > 0) return _fetchOnce(source, page: page);
     final first = await _fetchOnce(source);
     if (first.items.isNotEmpty) return first;
     return _fetchOnce(source);
   }
 
-  Future<SourceFetchResult> _fetchOnce(SourceDef source) async {
+  Future<SourceFetchResult> _fetchOnce(SourceDef source, {int page = 0}) async {
     final started = DateTime.now();
     try {
+      if (page > 0 && !sourceServesOlderPages(source.type, source.id)) {
+        return SourceFetchResult(
+          sourceId: source.id,
+          status: 'ok',
+          updatedAt: started,
+          items: const [],
+        );
+      }
       List<NewsItem> items;
       switch (source.type) {
         case SourceType.rss:
-          items = await _rss(source);
+          items = await _rss(source, page: page);
         case SourceType.sspai:
-          items = await _sspai(source);
+          items = await _sspai(source, page: page);
         case SourceType.juejin:
           items = await _juejin(source);
         case SourceType.hfPapers:
-          items = await _hfPapers(source);
+          items = await _hfPapers(source, page: page);
         case SourceType.kr36:
           items = await _kr36(source);
         case SourceType.hot:
-          items = await fetchNewsnow(client, source);
+          items = await fetchNewsnow(client, source, page: page);
       }
-      final capped = items.take(40).toList();
+      final limit = source.type == SourceType.hfPapers ? 80 : rssOlderPageSize;
+      final capped = items.take(limit).toList();
       return SourceFetchResult(
         sourceId: source.id,
         status: capped.isEmpty ? 'empty' : 'ok',
@@ -52,20 +62,51 @@ class SourceFetcher {
     }
   }
 
-  Future<List<NewsItem>> _rss(SourceDef source) async {
+  Future<List<NewsItem>> _rss(SourceDef source, {int page = 0}) async {
+    if (source.id == 'jiqizhixin') {
+      try {
+        return await _jiqizhixin(source, page: page);
+      } catch (_) {
+        if (page > 0) rethrow;
+      }
+    }
     final urls = [
       source.url,
       if (source.fallbackUrl.trim().isNotEmpty) source.fallbackUrl.trim(),
     ];
     Object? last;
+    List<NewsItem>? all;
     for (final url in urls) {
       try {
-        return await _rssFromUrl(source, url);
+        all = await _rssFromUrl(source, url);
+        break;
       } catch (e) {
         last = e;
       }
     }
-    throw last ?? Exception('RSS failed for ${source.id}');
+    if (all == null) {
+      if (page > 0) return const [];
+      throw last ?? Exception('RSS failed for ${source.id}');
+    }
+    final slice = olderFeedSlice(all, page: page);
+    if (slice.isNotEmpty || page == 0) return slice;
+    // The first document is one screen. WordPress feeds keep older posts on paged=2.
+    if (all.length > rssOlderPageSize) return const [];
+    try {
+      return await _rssFromUrl(source, rssOlderPageUrl(source.url, page));
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<List<NewsItem>> _jiqizhixin(SourceDef source, {int page = 0}) async {
+    final json = await client.getJson(jiqizhixinLibraryUrl(page));
+    final items = jiqizhixinItemsFromJson(source.id, json);
+    if (items.isEmpty) {
+      if (page > 0) return const [];
+      throw Exception('Empty article library for ${source.id}');
+    }
+    return items;
   }
 
   Future<List<NewsItem>> _rssFromUrl(SourceDef source, String feedUrl) async {
@@ -77,10 +118,11 @@ class SourceFetcher {
     return rssItemsFromXml(source.id, xmlText);
   }
 
-  Future<List<NewsItem>> _sspai(SourceDef source) async {
-    final url = source.url.contains('created_at=')
-        ? source.url
-        : '${source.url}${source.url.contains('?') ? '&' : '?'}created_at=${DateTime.now().millisecondsSinceEpoch}';
+  Future<List<NewsItem>> _sspai(SourceDef source, {int page = 0}) async {
+    final paged = sspaiPageUrl(source.url, page);
+    final url = paged.contains('created_at=')
+        ? paged
+        : '${paged}${paged.contains('?') ? '&' : '?'}created_at=${DateTime.now().millisecondsSinceEpoch}';
     final json = await client.getJson(url);
     final data = (json as Map)['data'] as List? ?? const [];
     return [
@@ -135,8 +177,8 @@ class SourceFetcher {
     return items;
   }
 
-  Future<List<NewsItem>> _hfPapers(SourceDef source) async {
-    final json = await client.getJson(source.url);
+  Future<List<NewsItem>> _hfPapers(SourceDef source, {int page = 0}) async {
+    final json = await client.getJson(page <= 0 ? source.url : hfDailyPapersUrl(page));
     final list = json as List? ?? const [];
     final items = <NewsItem>[];
     for (final raw in list) {
@@ -155,6 +197,110 @@ class SourceFetcher {
     }
     return items;
   }
+}
+
+const rssOlderPageSize = 40;
+const jiqizhixinOlderPageSize = 20;
+
+const olderHotSourceIds = {
+  'wallstreetcn-quick',
+  'cls-telegraph',
+  'bilibili-hot-video',
+  'producthunt',
+  'kaopu',
+};
+
+/// RSS documents and a few list APIs can return the next screen. A hot rank cannot.
+bool sourceServesOlderPages(SourceType type, [String id = '']) =>
+    type == SourceType.rss || type == SourceType.sspai || type == SourceType.hfPapers || olderHotSourceIds.contains(id);
+
+int olderPageSizeFor({required SourceType type, required String id, required String url}) {
+  if (type == SourceType.hfPapers) return 80;
+  if (id == 'jiqizhixin') return jiqizhixinOlderPageSize;
+  if (type == SourceType.sspai) {
+    final limit = int.tryParse(Uri.parse(url).queryParameters['limit'] ?? '') ?? 30;
+    if (limit < 1 || limit > rssOlderPageSize) return 30;
+    return limit;
+  }
+  return rssOlderPageSize;
+}
+
+/// The next 0-based page, or -1 when the stored rows are not a full page.
+int nextOlderPageIndex(int storedCount, int pageSize) {
+  if (pageSize < 1 || storedCount <= 0) return -1;
+  final page = storedCount ~/ pageSize;
+  // A short first screen can still have another page on the site.
+  return page < 1 ? 1 : page;
+}
+
+String rssOlderPageUrl(String url, int page) {
+  final uri = Uri.parse(url);
+  final index = page < 1 ? 2 : page + 1;
+  return uri.replace(queryParameters: {...uri.queryParameters, 'paged': '$index'}).toString();
+}
+
+String hfDailyPapersUrl(int page, {DateTime? now}) {
+  if (page <= 0) return 'https://huggingface.co/api/daily_papers';
+  final day = (now ?? DateTime.now()).toUtc().subtract(Duration(days: page));
+  final month = day.month.toString().padLeft(2, '0');
+  final date = day.day.toString().padLeft(2, '0');
+  return 'https://huggingface.co/api/daily_papers?date=${day.year}-$month-$date';
+}
+
+String jiqizhixinLibraryUrl(int page) {
+  final index = page < 0 ? 1 : page + 1;
+  return 'https://www.jiqizhixin.com/api/article_library/articles.json?sort=time&page=$index';
+}
+
+String sspaiPageUrl(String url, int page) {
+  final uri = Uri.parse(url);
+  final limit = int.tryParse(uri.queryParameters['limit'] ?? '') ?? 30;
+  final size = limit < 1 ? 30 : limit;
+  final index = page < 0 ? 0 : page;
+  return uri.replace(queryParameters: {
+    ...uri.queryParameters,
+    'offset': '${size * index}',
+  }).toString();
+}
+
+List<T> olderFeedSlice<T>(List<T> items, {required int page, int pageSize = rssOlderPageSize}) {
+  final size = pageSize < 1 ? rssOlderPageSize : pageSize;
+  final start = (page < 0 ? 0 : page) * size;
+  if (start >= items.length) return <T>[];
+  final end = start + size;
+  return items.sublist(start, end > items.length ? items.length : end);
+}
+
+List<NewsItem> jiqizhixinItemsFromJson(String sourceId, Object? json) {
+  final list = json is Map ? json['articles'] as List? ?? const [] : const [];
+  final items = <NewsItem>[];
+  for (final raw in list) {
+    if (raw is! Map) continue;
+    final title = '${raw['title'] ?? ''}'.trim();
+    final slug = '${raw['slug'] ?? ''}'.trim();
+    if (title.isEmpty || slug.isEmpty) continue;
+    final summary = '${raw['content'] ?? raw['description'] ?? ''}'.trim();
+    items.add(makeItem(
+      sourceId: sourceId,
+      title: title,
+      url: 'https://www.jiqizhixin.com/articles/$slug',
+      summary: summary,
+      pubDate: jiqizhixinTime('${raw['publishedAt'] ?? ''}'),
+    ));
+  }
+  return items;
+}
+
+DateTime? jiqizhixinTime(String raw) {
+  final match = RegExp(r'(\d{4})/(\d{1,2})/(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?').firstMatch(raw.trim());
+  if (match == null) return DateTime.tryParse(raw);
+  return DateTime(
+    int.parse(match.group(1)!),
+    int.parse(match.group(2)!),
+    int.parse(match.group(3)!),
+    int.parse(match.group(4) ?? '0'),
+    int.parse(match.group(5) ?? '0'),
+  );
 }
 
 List<NewsItem> rssItemsFromXml(String sourceId, String xmlText) {

@@ -34,6 +34,8 @@ class NewsState {
     this.checkingSources = false,
     this.sourceCheckDone = 0,
     this.sourceCheckTotal = 0,
+    this.loadingOlder = false,
+    this.olderEndKey,
   });
 
   final bool ready;
@@ -52,6 +54,10 @@ class NewsState {
   final bool checkingSources;
   final int sourceCheckDone;
   final int sourceCheckTotal;
+  final bool loadingOlder;
+
+  /// `*` is the combined list. A source id means that filter has no earlier page.
+  final String? olderEndKey;
 
   ArticleRecord? get selected {
     if (selectedId == null) return null;
@@ -82,6 +88,9 @@ class NewsState {
     bool? checkingSources,
     int? sourceCheckDone,
     int? sourceCheckTotal,
+    bool? loadingOlder,
+    String? olderEndKey,
+    bool clearOlderEnd = false,
   }) {
     return NewsState(
       ready: ready ?? this.ready,
@@ -100,6 +109,8 @@ class NewsState {
       checkingSources: checkingSources ?? this.checkingSources,
       sourceCheckDone: sourceCheckDone ?? this.sourceCheckDone,
       sourceCheckTotal: sourceCheckTotal ?? this.sourceCheckTotal,
+      loadingOlder: loadingOlder ?? this.loadingOlder,
+      olderEndKey: clearOlderEnd ? null : (olderEndKey ?? this.olderEndKey),
     );
   }
 }
@@ -118,6 +129,10 @@ class NewsController extends Notifier<NewsState> {
   var _translateQuiet = false;
   var _refreshPaint = 0;
   Timer? _refreshPaintTimer;
+  var _allDepth = 40;
+  var _olderBusy = false;
+  final _noOlder = <String>{};
+  final _nextOlderPage = <String, int>{};
 
   @override
   NewsState build() {
@@ -225,6 +240,123 @@ class NewsController extends Notifier<NewsState> {
       for (final r in state.records)
         if (enabled.contains(r.item.sourceId) && (filter == 'all' || r.item.sourceId == filter)) r,
     ];
+  }
+
+  /// Loads the next older screen for the current list, then translates titles
+  /// for a single selected source in the existing batches of eight.
+  Future<void> loadOlder() async {
+    final db = _db;
+    if (db == null || _olderBusy || state.refreshing) return;
+    final sourceId = _selectedSourceId();
+    final key = sourceId ?? '*';
+    if (_noOlder.contains(key) || state.olderEndKey == key) return;
+    _olderBusy = true;
+    state = state.copyWith(loadingOlder: true);
+    try {
+      if (sourceId == null) {
+        await _loadOlderAll(db, key);
+      } else {
+        await _loadOlderSource(db, sourceId, key);
+      }
+    } catch (e, st) {
+      debugPrint('load older failed: ${e.runtimeType}\n$st');
+      if (state.loadingOlder) state = state.copyWith(loadingOlder: false);
+    } finally {
+      _olderBusy = false;
+    }
+  }
+
+  Future<void> _loadOlderAll(NewsDatabase db, String key) async {
+    const cap = 80;
+    if (_allDepth >= cap) {
+      _finishOlder(key, grew: false);
+      return;
+    }
+    final target = _allDepth + 40;
+    final loaded = await db.loadArticles(perSource: target);
+    if (loaded.length <= state.records.length) {
+      _finishOlder(key, grew: false);
+      return;
+    }
+    _allDepth = target;
+    _replaceRecords(loaded, sourceId: null);
+    _finishOlder(key, grew: true);
+  }
+
+  Future<void> _loadOlderSource(NewsDatabase db, String sourceId, String key) async {
+    final source = state.catalog?.byId(sourceId);
+    final before = state.records.where((r) => r.item.sourceId == sourceId).length;
+    final pageSize = source == null
+        ? rssOlderPageSize
+        : olderPageSizeFor(type: source.type, id: source.id, url: source.url);
+    if (before >= NewsDatabase.keptPerSource) {
+      _finishOlder(key, grew: false);
+      return;
+    }
+    final target = before + pageSize > NewsDatabase.keptPerSource ? NewsDatabase.keptPerSource : before + pageSize;
+    final stored = await db.loadArticles(perSource: target, sourceId: sourceId);
+    if (stored.length > before) {
+      _replaceRecords(stored, sourceId: sourceId);
+      _finishOlder(key, grew: true);
+      unawaited(translatePending());
+      return;
+    }
+    if (source == null || !sourceServesOlderPages(source.type, source.id)) {
+      _finishOlder(key, grew: false);
+      return;
+    }
+    final page = _nextOlderPage[sourceId] ?? nextOlderPageIndex(before, pageSize);
+    if (page < 1) {
+      _finishOlder(key, grew: false);
+      return;
+    }
+    final fetcher = SourceFetcher();
+    try {
+      final result = await fetcher.fetch(source, page: page);
+      if (result.status == 'error') {
+        if (state.loadingOlder) state = state.copyWith(loadingOlder: false);
+        return;
+      }
+      final known = {for (final rec in state.records) rec.item.id};
+      final fresh = [for (final item in result.items) if (!known.contains(item.id)) item];
+      if (fresh.isEmpty) {
+        _noOlder.add(key);
+        _finishOlder(key, grew: false);
+        return;
+      }
+      await db.upsertItems(fresh);
+      _nextOlderPage[sourceId] = page + 1;
+      final loaded = await db.loadArticles(perSource: target, sourceId: sourceId);
+      _replaceRecords(loaded, sourceId: sourceId);
+      _finishOlder(key, grew: loaded.length > before);
+      if (loaded.length <= before) _noOlder.add(key);
+      unawaited(translatePending());
+    } finally {
+      fetcher.client.close();
+    }
+  }
+
+  void _replaceRecords(List<ArticleRecord> loaded, {required String? sourceId}) {
+    final live = {for (final record in state.records) record.item.id: record};
+    final next = [for (final row in loaded) preserveFetchedBody(row, live[row.item.id])];
+    if (sourceId == null) {
+      state = state.copyWith(records: next);
+      return;
+    }
+    state = state.copyWith(records: [
+      for (final record in state.records)
+        if (record.item.sourceId != sourceId) record,
+      ...next,
+    ]);
+  }
+
+  void _finishOlder(String key, {required bool grew}) {
+    if (grew) {
+      state = state.copyWith(loadingOlder: false, clearOlderEnd: state.olderEndKey == key);
+      return;
+    }
+    _noOlder.add(key);
+    state = state.copyWith(loadingOlder: false, olderEndKey: key);
   }
 
   Future<void> setSourceEnabled(String id, bool on) async {
@@ -350,6 +482,12 @@ class NewsController extends Notifier<NewsState> {
     if (!_checkLock.requestRefresh()) return;
     _translateQuiet = false;
     _translateTried.clear();
+    _noOlder.clear();
+    _nextOlderPage.clear();
+    _allDepth = 40;
+    if (state.loadingOlder || state.olderEndKey != null) {
+      state = state.copyWith(loadingOlder: false, clearOlderEnd: true);
+    }
     if (!_refreshGate.request()) return;
     await _drainRefresh();
   }

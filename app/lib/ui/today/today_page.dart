@@ -89,13 +89,23 @@ class _TodayPageState extends ConsumerState<TodayPage> {
   @override
   void initState() {
     super.initState();
+    _scroll.addListener(_onNearEnd);
     WidgetsBinding.instance.addPostFrameCallback((_) => _scrollToSelected());
   }
 
   @override
   void dispose() {
+    _scroll.removeListener(_onNearEnd);
     _scroll.dispose();
     super.dispose();
+  }
+
+  void _onNearEnd() {
+    if (!mounted || !_scroll.hasClients) return;
+    final position = _scroll.position;
+    if (!position.hasContentDimensions || position.maxScrollExtent <= 48) return;
+    if (position.extentAfter > 280) return;
+    ref.read(newsProvider.notifier).loadOlder();
   }
 
   GlobalKey _keyForRow(_FeedRow row) {
@@ -146,6 +156,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
     final catalog = ref.watch(newsProvider.select((s) => s.catalog));
     final records = ref.watch(newsProvider.select((s) => s.records));
     final statuses = ref.watch(newsProvider.select((s) => s.statuses));
+    final loadingOlder = ref.watch(newsProvider.select((s) => s.loadingOlder));
+    final olderEndKey = ref.watch(newsProvider.select((s) => s.olderEndKey));
     if (!ready) {
       return FeedSkeleton(palette: palette);
     }
@@ -180,6 +192,8 @@ class _TodayPageState extends ConsumerState<TodayPage> {
         if (catalog.byId(id) != null && enabled.contains(id)) catalog.byId(id)!,
     ];
     final filter = resolveFeedSource(settings.feedFilter, sources.map((s) => s.id));
+    final olderKey = filter == 'all' ? '*' : filter;
+    final olderEnded = olderEndKey == olderKey;
     final map = {for (final s in catalog.sources) s.id: s};
     final newSinceMs = settings.newSinceMs == 0
         ? DateTime.now().millisecondsSinceEpoch - const Duration(hours: 24).inMilliseconds
@@ -342,8 +356,16 @@ class _TodayPageState extends ConsumerState<TodayPage> {
                     controller: _scroll,
                     physics: const AlwaysScrollableScrollPhysics(),
                     padding: const EdgeInsets.only(bottom: AppTokens.s32),
-                    itemCount: _rows.length,
+                    itemCount: _rows.length + 1,
                     itemBuilder: (context, i) {
+                      if (i == _rows.length) {
+                        return _OlderTail(
+                          palette: palette,
+                          loading: loadingOlder,
+                          ended: olderEnded,
+                          onLoad: () => ref.read(newsProvider.notifier).loadOlder(),
+                        );
+                      }
                       final row = _rows[i];
                       final child = _TodayRow(
                         row: row,
@@ -431,5 +453,32 @@ class _TodayRow extends ConsumerWidget {
           );
     if (index < 14) return StaggerIn(index: index, child: widget);
     return widget;
+  }
+}
+
+class _OlderTail extends StatelessWidget {
+  const _OlderTail({
+    required this.palette,
+    required this.loading,
+    required this.ended,
+    required this.onLoad,
+  });
+
+  final AppPalette palette;
+  final bool loading;
+  final bool ended;
+  final VoidCallback onLoad;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final label = loading ? l10n.loadingEarlier : (ended ? l10n.noEarlier : l10n.loadEarlier);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(AppTokens.s16, AppTokens.s8, AppTokens.s16, AppTokens.s16),
+      child: TextButton(
+        onPressed: loading || ended ? null : onLoad,
+        child: Text(label, style: TextStyle(color: ended ? palette.fgMuted : palette.primary)),
+      ),
+    );
   }
 }

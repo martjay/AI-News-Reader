@@ -326,6 +326,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get copyBilingual => '复制双语';
 
   @override
+  String get copyArticleShot => '复制全文截图';
+
+  @override
+  String get articleShotCopied => '全文截图已复制';
+
+  @override
+  String get articleShotFailed => '全文截图没有复制成功';
+
+  @override
   String get exportArticle => '导出';
 
   @override
@@ -682,4 +691,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get updateBadPackage => '下载到的文件不是安装程序。';
+
+  @override
+  String get loadEarlier => '更早的文章';
+
+  @override
+  String get loadingEarlier => '正在加载更早的文章…';
+
+  @override
+  String get noEarlier => '没有更早的了';
 }

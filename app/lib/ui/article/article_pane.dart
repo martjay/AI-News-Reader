@@ -1,9 +1,12 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:news_core/news_core.dart';
@@ -18,6 +21,7 @@ import '../../core/tts_voices.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/image_clipboard.dart';
 import '../../services/open_link.dart';
+import 'article_shot.dart';
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/empty_state.dart';
@@ -152,7 +156,14 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
   final _paraKeys = <GlobalKey>[];
   bool _preferSummary = false;
   bool _followSpeech = true;
+  bool _shotBusy = false;
   Timer? _followHold;
+  String _shotTitle = '';
+  String _shotOriginalTitle = '';
+  String _shotUrl = '';
+  List<ReaderBlock> _shotParagraphs = const [];
+  List<ReaderBlock> _shotOriginal = const [];
+  var _shotBilingual = false;
 
   @override
   void dispose() {
@@ -283,6 +294,12 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
             tts.speaks(item.title) ||
             (rec.titleZh.trim().isNotEmpty && tts.speaks(rec.titleZh)));
     _ensureParaKeys(paragraphs.length);
+    _shotTitle = rec.displayTitle(settings.isZh);
+    _shotOriginalTitle = settings.isZh && rec.titleZh.isNotEmpty && rec.titleZh != item.title ? item.title : '';
+    _shotUrl = item.url;
+    _shotParagraphs = paragraphs;
+    _shotOriginal = originalParas;
+    _shotBilingual = showBilingual;
     ref.listen(ttsProvider.select(SpeechHighlight.of), (prev, next) {
       if (next.articleId != rec.item.id) return;
       if (prev?.partFrom == next.partFrom && prev?.partTo == next.partTo && prev?.articleId == next.articleId) {
@@ -426,6 +443,8 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                             ),
                             _CopyArticleButton(
                               palette: palette,
+                              shotBusy: _shotBusy,
+                              onCopyShot: _copyArticleShot,
                               hasTranslation: rec.titleZh.trim().isNotEmpty || translatedBody.isNotEmpty,
                               titleZh: rec.titleZh.trim().isNotEmpty ? rec.titleZh.trim() : rec.displayTitle(settings.isZh),
                               titleOriginal: item.title.trim(),
@@ -537,9 +556,160 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
     );
   }
 
-  Widget _paragraph(ReaderBlock block, TextStyle style, AppPalette palette, String articleUrl) {
+  Future<void> _copyArticleShot() async {
+    if (_shotBusy || !mounted) return;
+    final l10n = AppLocalizations.of(context);
+    if (_shotTitle.trim().isEmpty && _shotParagraphs.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.articleShotFailed)));
+      return;
+    }
+    setState(() => _shotBusy = true);
+    final boundaryKey = GlobalKey();
+    final images = _shotImageCount();
+    final pending = images;
+    var settled = 0;
+    final ready = Completer<void>();
+    void imageSettled() {
+      settled++;
+      if (settled >= pending && !ready.isCompleted) ready.complete();
+    }
+
+    if (pending == 0 && !ready.isCompleted) ready.complete();
+    final entry = OverlayEntry(
+      builder: (context) {
+        return Positioned(
+          left: -2400,
+          top: 0,
+          width: 680,
+          child: UnconstrainedBox(
+            alignment: Alignment.topLeft,
+            constrainedAxis: Axis.horizontal,
+            child: RepaintBoundary(
+              key: boundaryKey,
+              child: SizedBox(
+                width: 680,
+                child: ColoredBox(
+                  color: widget.palette.bgElevated,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(36, 40, 36, 48),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(_shotTitle, style: AppType.display(widget.palette.fg)),
+                        if (_shotOriginalTitle.isNotEmpty) ...[
+                          const SizedBox(height: AppTokens.s8),
+                          Text(_shotOriginalTitle, style: AppType.dek(widget.palette.fgMuted)),
+                        ],
+                        const SizedBox(height: AppTokens.s20),
+                        Container(width: 32, height: 1, color: widget.palette.border),
+                        const SizedBox(height: AppTokens.s20),
+                        ..._shotBlocks(imageSettled),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+    Overlay.of(context, rootOverlay: true).insert(entry);
+    var copied = false;
+    try {
+      await WidgetsBinding.instance.endOfFrame;
+      await ready.future.timeout(const Duration(seconds: 12), onTimeout: () {});
+      await WidgetsBinding.instance.endOfFrame;
+      final boundary = boundaryKey.currentContext?.findRenderObject();
+      if (boundary is! RenderRepaintBoundary) return;
+      final png = await captureBoundaryPng(boundary);
+      if (png == null) return;
+      final fitted = limitShotPng(png);
+      if (Platform.isWindows) {
+        copied = copyImageToClipboard(fitted);
+      } else if (mounted) {
+        final box = context.findRenderObject() as RenderBox?;
+        final origin = box == null ? Rect.zero : box.localToGlobal(Offset.zero) & box.size;
+        await SharePlus.instance.share(
+          ShareParams(
+            files: [XFile.fromData(fitted, mimeType: 'image/png', name: 'article.png')],
+            sharePositionOrigin: origin,
+          ),
+        );
+        copied = true;
+      }
+    } catch (_) {
+      copied = false;
+    } finally {
+      entry.remove();
+      if (mounted) setState(() => _shotBusy = false);
+    }
+    if (!mounted || (!Platform.isWindows && copied)) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(copied ? l10n.articleShotCopied : l10n.articleShotFailed)),
+    );
+  }
+
+  int _shotImageCount() {
+    final count = _shotBilingual ? math.max(_shotParagraphs.length, _shotOriginal.length) : _shotParagraphs.length;
+    var images = 0;
+    for (var i = 0; i < count; i++) {
+      if (i < _shotParagraphs.length && _blockImage(_shotParagraphs[i]) != null) images++;
+      final showOriginal = _shotBilingual &&
+          i < _shotOriginal.length &&
+          (i >= _shotParagraphs.length || _shotOriginal[i].plain != _shotParagraphs[i].plain);
+      if (showOriginal && _blockImage(_shotOriginal[i]) != null) images++;
+    }
+    return images;
+  }
+
+  String? _blockImage(ReaderBlock block) {
+    return block.imageUrl ?? (block.kind == ReaderBlockKind.image ? readerImageUrl(block.plain) : null);
+  }
+
+  List<Widget> _shotBlocks(VoidCallback onImageSettled) {
+    final palette = widget.palette;
+    final count = _shotBilingual
+        ? math.max(_shotParagraphs.length, _shotOriginal.length)
+        : _shotParagraphs.length;
+    final out = <Widget>[];
+    for (var i = 0; i < count; i++) {
+      if (i < _shotParagraphs.length) {
+        out.add(_paragraph(
+          _shotParagraphs[i],
+          AppType.readerBody(palette.fg),
+          palette,
+          _shotUrl,
+          onImageSettled: onImageSettled,
+        ));
+      }
+      if (_shotBilingual &&
+          i < _shotOriginal.length &&
+          (i >= _shotParagraphs.length || _shotOriginal[i].plain != _shotParagraphs[i].plain)) {
+        if (i < _shotParagraphs.length) out.add(const SizedBox(height: AppTokens.s8));
+        out.add(_paragraph(
+          _shotOriginal[i],
+          i < _shotParagraphs.length ? AppType.dek(palette.fgMuted) : AppType.readerBody(palette.fg),
+          palette,
+          _shotUrl,
+          onImageSettled: onImageSettled,
+        ));
+      }
+      out.add(const SizedBox(height: AppTokens.s20));
+    }
+    return out;
+  }
+
+  Widget _paragraph(
+    ReaderBlock block,
+    TextStyle style,
+    AppPalette palette,
+    String articleUrl, {
+    VoidCallback? onImageSettled,
+  }) {
     final url = block.imageUrl ?? (block.kind == ReaderBlockKind.image ? readerImageUrl(block.plain) : null);
-    if (url != null) return _readerImage(url, palette, articleUrl);
+    if (url != null) return _readerImage(url, palette, articleUrl, onSettled: onImageSettled);
     if (block.kind == ReaderBlockKind.table && block.rows != null) {
       return ReaderTable(rows: block.rows!, style: style, palette: palette);
     }
@@ -585,8 +755,8 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
     return rich;
   }
 
-  Widget _readerImage(String url, AppPalette palette, String articleUrl) {
-    return _FetchedImage(url: url, palette: palette, articleUrl: articleUrl);
+  Widget _readerImage(String url, AppPalette palette, String articleUrl, {VoidCallback? onSettled}) {
+    return _FetchedImage(url: url, palette: palette, articleUrl: articleUrl, onSettled: onSettled);
   }
 
   List<Widget> _spokenBody({
@@ -709,18 +879,24 @@ double _columnWeight(List<List<String>> rows, int column) {
 }
 
 class _FetchedImage extends StatefulWidget {
-  const _FetchedImage({required this.url, required this.palette, required this.articleUrl});
+  const _FetchedImage({
+    required this.url,
+    required this.palette,
+    required this.articleUrl,
+    this.onSettled,
+  });
 
   final String url;
   final AppPalette palette;
   final String articleUrl;
+  final VoidCallback? onSettled;
 
   @override
   State<_FetchedImage> createState() => _FetchedImageState();
 }
 
 class _FetchedImageState extends State<_FetchedImage> {
-  late final Future<Uint8List?> _bytes = _load();
+  late final Future<Uint8List?> _bytes = _load().whenComplete(() => widget.onSettled?.call());
 
   Future<Uint8List?> _load() async {
     final client = FetchClient(timeout: const Duration(seconds: 20));
@@ -844,6 +1020,8 @@ class _SpokenPassage extends StatelessWidget {
 class _CopyArticleButton extends StatelessWidget {
   const _CopyArticleButton({
     required this.palette,
+    required this.shotBusy,
+    required this.onCopyShot,
     required this.hasTranslation,
     required this.titleZh,
     required this.titleOriginal,
@@ -853,6 +1031,8 @@ class _CopyArticleButton extends StatelessWidget {
   });
 
   final AppPalette palette;
+  final bool shotBusy;
+  final Future<void> Function() onCopyShot;
   final bool hasTranslation;
   final String titleZh;
   final String titleOriginal;
@@ -922,6 +1102,11 @@ class _CopyArticleButton extends StatelessWidget {
                   )
               : null,
           child: Text(l10n.copyBilingual, style: TextStyle(color: hasTranslation ? palette.menuFg : palette.fgMuted)),
+        ),
+        MenuItemButton(
+          style: _menuItemStyle(palette),
+          onPressed: shotBusy ? null : () => onCopyShot(),
+          child: Text(l10n.copyArticleShot, style: TextStyle(color: shotBusy ? palette.fgMuted : palette.menuFg)),
         ),
       ],
     );

@@ -25,6 +25,10 @@ class FetchClient {
     'api.interpreter.caiyunai.com',
     'tmt.tencentcloudapi.com',
     'mt.cn-hangzhou.aliyuncs.com',
+    '36kr.com',
+    'www.36kr.com',
+    'gateway.36kr.com',
+    'img.36krcdn.com',
   };
 
   static bool isLoopbackHost(String host) {

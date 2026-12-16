@@ -78,7 +78,7 @@ class TranslateService {
         for (final row in rows) {
           for (var c = 0; c < row.length; c++) {
             final cell = row[c];
-            if (!_shouldTranslate(cell, cell: true)) {
+            if (!_shouldTranslate(cell)) {
               cells.add(_Cell.fixed(cell));
               continue;
             }
@@ -91,11 +91,11 @@ class TranslateService {
         fills.add(_Fill(pieces.length - 1, rows, cells));
         continue;
       }
-      if (!_shouldTranslate(block.plain, cell: false)) {
+      if (!_shouldTranslate(block.plain)) {
         pieces.add(_marked(block, links: true));
         continue;
       }
-      final parts = _chunks(block.plain, _charLimit(settings));
+      final parts = _chunks(readerInlineMarkdown(block), _charLimit(settings));
       pieces.add(_marked(block, links: true));
       fills.add(_Fill.text(pieces.length - 1, block, segments.length, parts.length));
       segments.addAll(parts);
@@ -134,7 +134,7 @@ class TranslateService {
     if (group.isEmpty) return const [];
     if (group.length == 1) {
       try {
-        return [(await _translateChunk(group.first, settings)).trim()];
+        return [_cleanPart(await _translateChunk(group.first, settings), group.first)];
       } on TranslateException catch (error) {
         if (error.backend != 'length' || group.first.length < 80) rethrow;
         final mid = group.first.length ~/ 2;
@@ -149,7 +149,13 @@ class TranslateService {
     try {
       final raw = await _translateChunk(_packMarked(group), settings);
       final parts = _unpackMarked(raw, group.length);
-      if (parts != null) return parts;
+      if (parts != null) {
+        return [for (var i = 0; i < parts.length; i++) _cleanPart(parts[i], group[i])];
+      }
+    } on TranslateException catch (error) {
+      final text = '${error.cause}';
+      if (text.contains('429') || text.contains('额度') || text.contains('quota')) rethrow;
+      debugPrint('batched translate failed, splitting ${group.length}: $error');
     } catch (e, st) {
       debugPrint('batched translate failed, splitting ${group.length}: ${e.runtimeType}\n$st');
     }
@@ -253,7 +259,11 @@ class TranslateService {
     }
     final buf = StringBuffer();
     for (final row in json.first as List) {
-      if (row is List && row.isNotEmpty) buf.write(row.first);
+      if (row is! List || row.isEmpty || row.first == null) continue;
+      final piece = '${row.first}';
+      buf.write(piece);
+      final source = row.length > 1 ? '${row[1]}' : '';
+      if (source.endsWith('\n') && !piece.endsWith('\n')) buf.writeln();
     }
     final out = buf.toString().trim();
     if (out.isEmpty) throw Exception('Google empty');
@@ -535,10 +545,9 @@ class TranslateService {
               'temperature': 0.2,
               'messages': [
                 {
-                  'role': 'system',
-                  'content': '你是中文新闻译者。把用户给出的文本译成流畅简体中文。只输出译文，不要引号、不要解释。保留产品名、模型名、序号标记原文。',
+                  'role': 'user',
+                  'content': '把下面的文本翻译成简体中文，不要额外解释。保留行首的 [数字] 标记，保留 Markdown 链接中的网址，只翻译链接里的可见文字。不要合并段落，也不要漏掉任何一段。\n\n$text',
                 },
-                {'role': 'user', 'content': text},
               ],
             },
             headers: {'Authorization': 'Bearer $key'},
@@ -608,13 +617,13 @@ String _fit(String text, int limit) {
   return chunks.isEmpty ? text : chunks.first;
 }
 
-bool _shouldTranslate(String text, {required bool cell}) {
+bool _shouldTranslate(String text) {
   final value = text.trim();
   if (value.isEmpty || isPrimarilyChinese(value)) return false;
+  if (RegExp(r'^https?://\S+$').hasMatch(value)) return false;
   final latin = RegExp(r'[A-Za-z]').allMatches(value).length;
   if (latin == 0) return false;
-  if (cell) return true;
-  return latin >= 8;
+  return true;
 }
 
 String _marked(ReaderBlock block, {bool links = false}) {
@@ -637,6 +646,8 @@ List<String> _chunks(String text, int limit) {
     var end = limit;
     final unit = rest.codeUnitAt(end - 1);
     if (unit >= 0xD800 && unit <= 0xDBFF) end -= 1;
+    final link = _linkCrossing(rest, end);
+    if (link != null) end = link;
     if (end <= 0) break;
     final window = rest.substring(0, end);
     final breaks = RegExp(r'[.!?。！？](?=\s|$)').allMatches(window).toList();
@@ -686,9 +697,50 @@ List<String>? _unpackMarked(String translated, int count) {
     if (matches[i].group(1) != '${i + 1}') return null;
     final start = matches[i].end;
     final end = i + 1 < matches.length ? matches[i + 1].start : translated.length;
-    parts.add(translated.substring(start, end).trim());
+    final part = translated.substring(start, end).trim();
+    if (part.isEmpty) return null;
+    parts.add(part);
   }
   return parts;
+}
+
+final _mdLink = RegExp(r'\[([^\[\]]+?)\]\s*\((https?://[^)\s]+)\)');
+
+int? _linkCrossing(String text, int end) {
+  if (end <= 0 || end >= text.length) return null;
+  for (final match in _mdLink.allMatches(text)) {
+    if (match.start < end && match.end > end) {
+      if (match.start >= 40) return match.start;
+      if (match.end < text.length) return match.end;
+    }
+  }
+  return null;
+}
+
+String _cleanPart(String translated, String source) {
+  var out = translated.trim().replaceFirst(RegExp(r'^[\[【［]\s*\d+\s*[\]】］]\s*'), '');
+  out = out.replaceAll(RegExp(r'[ \t]*\r?\n[ \t]*'), ' ').trim();
+  out = _repairLinks(out, source);
+  if (out.isEmpty) return source.trim();
+  return out;
+}
+
+String _repairLinks(String translated, String source) {
+  final wanted = [for (final match in _mdLink.allMatches(source)) match.group(2)!];
+  if (wanted.isEmpty) return translated;
+  var out = translated.replaceAllMapped(
+    RegExp(r'\[([^\[\]]+?)\]\s*[（(]\s*(https?://[^）)\s]+)\s*[）)]'),
+    (match) => '[${match.group(1)!.trim()}](${match.group(2)})',
+  );
+  final found = _mdLink.allMatches(out).length;
+  if (found == wanted.length) {
+    var index = 0;
+    return out.replaceAllMapped(_mdLink, (match) {
+      final url = wanted[index++];
+      return '[${match.group(1)!.trim()}]($url)';
+    });
+  }
+  return restoreReaderLinks(out, source);
 }
 
 class _Cell {

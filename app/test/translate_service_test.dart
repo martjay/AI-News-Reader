@@ -173,6 +173,96 @@ void main() {
     expect(translated, isNot(contains('Paragraph 6 explains')));
   });
 
+  test('keeps every paragraph beside its source and repairs the link', () async {
+    final service = TranslateService(
+      client: FetchClient(
+        client: MockClient((request) async {
+          final raw = utf8.decode(request.bodyBytes, allowMalformed: true);
+          final marks = RegExp(r'\[(\d+)\]').allMatches(raw).map((match) => match.group(1)!).toList();
+          const replies = {
+            '1': 'OpenAI 发布了一个模型',
+            '2': '更新。',
+            '3': '请阅读[公告]（https://openai.com/blog/example）了解完整变更。',
+            '4': '谷歌本周发表了软件代理研究。',
+          };
+          final reply = [for (final mark in marks) '[$mark] ${replies[mark]}'].join('\n');
+          return http.Response.bytes(utf8.encode(jsonEncode({
+            'choices': [
+              {'message': {'content': reply}},
+            ],
+          })), 200);
+        }),
+      ),
+    );
+    addTearDown(service.close);
+
+    const article = '# OpenAI ships a model\n\n'
+        'Update.\n\n'
+        'Read the [announcement](https://openai.com/blog/example) for the full changelog.\n\n'
+        'Google published research about software agents this week.';
+    final translated = await service.translateToZh(
+      article,
+      const AppSettings(providers: [
+        TranslateProvider(
+          id: 'openai',
+          kind: 'openai',
+          baseUrl: 'https://api.example.com/v1',
+          keys: ['key'],
+          models: ['demo'],
+        ),
+      ]),
+    );
+    final source = readerBlocks(article);
+    final blocks = readerBlocks(translated);
+    expect(blocks, hasLength(source.length));
+    expect(blocks[0].kind, ReaderBlockKind.heading);
+    expect(blocks[0].plain, 'OpenAI 发布了一个模型');
+    expect(blocks[1].plain, '更新。');
+    expect(blocks[2].plain, contains('公告'));
+    expect(blocks[2].spans.where((span) => span.href == 'https://openai.com/blog/example'), isNotEmpty);
+    expect(blocks[3].plain, '谷歌本周发表了软件代理研究。');
+    expect(translated, isNot(contains('Update.')));
+  });
+
+  test('an empty batch slot is translated on its own instead of shifting the rest', () async {
+    var calls = 0;
+    final service = TranslateService(
+      client: FetchClient(
+        client: MockClient((request) async {
+          calls += 1;
+          final raw = utf8.decode(request.bodyBytes, allowMalformed: true);
+          final marks = RegExp(r'\[(\d+)\]').allMatches(raw).map((match) => match.group(1)!).toList();
+          final reply = marks.length >= 2 ? '[1] first\n[2]\n' : 'solo$calls';
+          return http.Response.bytes(utf8.encode(jsonEncode({
+            'choices': [
+              {'message': {'content': reply}},
+            ],
+          })), 200);
+        }),
+      ),
+    );
+    addTearDown(service.close);
+
+    const settings = AppSettings(providers: [
+      TranslateProvider(
+        id: 'openai',
+        kind: 'openai',
+        baseUrl: 'https://api.example.com/v1',
+        keys: ['key'],
+        models: ['demo'],
+      ),
+    ]);
+    final lines = await service.translateLines(
+      const ['Alpha title stays first', 'Beta title stays second'],
+      settings,
+    );
+    expect(lines, hasLength(2));
+    expect(lines[0], isNot(contains('Beta')));
+    expect(lines[1], isNot(contains('Alpha')));
+    expect(lines[0], isNotEmpty);
+    expect(lines[1], isNotEmpty);
+  });
+
   test('headlines share one request', () async {
     final queries = <String>[];
     final service = TranslateService(

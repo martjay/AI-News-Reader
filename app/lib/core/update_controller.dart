@@ -3,7 +3,6 @@ import 'dart:io';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:news_core/news_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_update.dart';
@@ -101,7 +100,7 @@ class UpdateController extends Notifier<UpdateView> {
       transport: IoUpdateTransport(systemProxy: proxy == null ? null : 'PROXY $proxy'),
       useProxy: proxy != null,
     );
-    final dest = File(p.join(Directory.systemTemp.path, 'News-Setup-${offer.version}.exe'));
+    final dest = File('${Directory.systemTemp.path}${Platform.pathSeparator}News-Setup-${offer.version}.exe');
     state = state.copyWith(phase: UpdatePhase.downloading, progress: 0, message: '');
     try {
       await updater.downloadInstaller(

@@ -6,9 +6,11 @@ import 'package:html/parser.dart' as html_parser;
 
 import 'article_id.dart';
 import 'fetch_client.dart';
+import 'kr36.dart';
 import 'models.dart';
 
-Future<List<NewsItem>> fetchNewsnow(FetchClient client, SourceDef source) async {
+Future<List<NewsItem>> fetchNewsnow(FetchClient client, SourceDef source, {int page = 0}) async {
+  if (page > 0) return _olderHot(client, source, page);
   switch (source.id) {
     case 'v2ex':
     case 'v2ex-share':
@@ -123,6 +125,32 @@ Future<List<NewsItem>> fetchNewsnow(FetchClient client, SourceDef source) async 
     default:
       throw Exception('Unknown hot source ${source.id}');
   }
+}
+
+Future<List<NewsItem>> _olderHot(FetchClient client, SourceDef source, int page) async {
+  switch (source.id) {
+    case 'wallstreetcn-quick':
+      return _wallLive(client, source, page: page);
+    case 'cls-telegraph':
+      return _clsTelegraph(client, source, page: page);
+    case 'bilibili-hot-video':
+      return _biliVideo(client, source, 'https://api.bilibili.com/x/web-interface/popular?pn=${page + 1}');
+    case 'producthunt':
+      return _rssDocumentPage(client, source, 'https://www.producthunt.com/feed', page);
+    case 'kaopu':
+      return _rssDocumentPage(client, source, 'https://kaopunews.com/feed.xml', page);
+    default:
+      return const [];
+  }
+}
+
+Future<List<NewsItem>> _rssDocumentPage(FetchClient client, SourceDef source, String url, int page) async {
+  final all = parseRssItems(source, await client.getText(url));
+  const size = 40;
+  final start = page < 0 ? 0 : page * size;
+  if (start >= all.length) return const [];
+  final end = start + size;
+  return all.sublist(start, end > all.length ? all.length : end);
 }
 
 NewsItem _item(SourceDef source, String id, String title, String url, {String summary = '', DateTime? pub}) {
@@ -327,8 +355,19 @@ Future<List<NewsItem>> _mktnews(FetchClient client, SourceDef source) async {
   ].where((e) => e.title.isNotEmpty).toList();
 }
 
-Future<List<NewsItem>> _wallLive(FetchClient client, SourceDef source) async {
-  final json = await client.getJson('https://api-one.wallstcn.com/apiv1/content/lives?channel=global-channel&limit=30');
+Future<List<NewsItem>> _wallLive(FetchClient client, SourceDef source, {int page = 0}) async {
+  var cursor = '';
+  Map? json;
+  for (var i = 0; i <= page; i++) {
+    final url = cursor.isEmpty
+        ? 'https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=30'
+        : 'https://api-one-wscn.awtmt.com/apiv1/content/lives?channel=global-channel&limit=30&cursor=${Uri.encodeQueryComponent(cursor)}';
+    json = await client.getJson(url) as Map;
+    if (i == page) break;
+    cursor = '${((json['data'] as Map?)?['next_cursor']) ?? ''}';
+    if (cursor.isEmpty) return const [];
+  }
+  if (json == null) return const [];
   return [
     for (final raw in ((json as Map)['data'] as Map?)?['items'] as List? ?? const [])
       _item(
@@ -344,7 +383,7 @@ Future<List<NewsItem>> _wallLive(FetchClient client, SourceDef source) async {
 
 Future<List<NewsItem>> _wallNews(FetchClient client, SourceDef source) async {
   final json = await client.getJson(
-    'https://api-one.wallstcn.com/apiv1/content/information-flow?channel=global-channel&accept=article&limit=30',
+    'https://api-one-wscn.awtmt.com/apiv1/content/information-flow?channel=global-channel&accept=article&limit=30',
   );
   final items = <NewsItem>[];
   for (final raw in ((json as Map)['data'] as Map?)?['items'] as List? ?? const []) {
@@ -365,23 +404,37 @@ Future<List<NewsItem>> _wallNews(FetchClient client, SourceDef source) async {
 }
 
 Future<List<NewsItem>> _wallHot(FetchClient client, SourceDef source) async {
-  final json = await client.getJson('https://api-one.wallstcn.com/apiv1/content/articles/hot?period=all');
+  final json = await client.getJson('https://api-one-wscn.awtmt.com/apiv1/content/articles/hot?period=all');
   return [
     for (final raw in ((json as Map)['data'] as Map?)?['day_items'] as List? ?? const [])
-      _item(source, '${(raw as Map)['id']}', '${raw['title'] ?? ''}', '${raw['uri'] ?? ''}'),
+      _item(
+        source,
+        '${(raw as Map)['id']}',
+        '${raw['title'] ?? ''}',
+        '${raw['uri'] ?? ''}',
+        pub: _ms(raw['display_time']),
+      ),
   ].where((e) => e.title.isNotEmpty).toList();
 }
 
 Future<List<NewsItem>> _kr36Quick(FetchClient client, SourceDef source) async {
-  final html = await client.getText('https://www.36kr.com/newsflashes');
+  final html = await fetch36KrPage(client, 'https://www.36kr.com/newsflashes');
   final doc = html_parser.parse(html);
   final items = <NewsItem>[];
+  final now = DateTime.now();
   for (final el in doc.querySelectorAll('.newsflash-item')) {
     final a = el.querySelector('a.item-title');
     final href = a?.attributes['href'] ?? '';
     final title = a?.text.trim() ?? '';
     if (href.isEmpty || title.isEmpty) continue;
-    items.add(_item(source, href, title, href.startsWith('http') ? href : 'https://www.36kr.com$href'));
+    final when = kr36RelativeTime(el.querySelector('.time')?.text ?? '', now);
+    items.add(_item(
+      source,
+      href,
+      title,
+      href.startsWith('http') ? href : 'https://www.36kr.com$href',
+      pub: when,
+    ));
   }
   return items;
 }
@@ -524,17 +577,31 @@ Future<Map<String, String>> _clsQuery([Map<String, String>? extra]) async {
 
 String _qs(Map<String, String> q) => q.entries.map((e) => '${e.key}=${Uri.encodeQueryComponent(e.value)}').join('&');
 
-Future<List<NewsItem>> _clsTelegraph(FetchClient client, SourceDef source) async {
-  final q = await _clsQuery({
-    'last_time': '${DateTime.now().millisecondsSinceEpoch ~/ 1000}',
-    'refresh_type': '1',
-    'rn': '30',
-  });
-  final json = await client.getJson('https://www.cls.cn/v1/roll/get_roll_list?${_qs(q)}', headers: {
-    'Referer': 'https://www.cls.cn/telegraph',
-  });
+Future<List<NewsItem>> _clsTelegraph(FetchClient client, SourceDef source, {int page = 0}) async {
+  var last = DateTime.now().millisecondsSinceEpoch ~/ 1000;
+  Map? json;
+  for (var i = 0; i <= page; i++) {
+    final q = await _clsQuery({
+      'last_time': '$last',
+      'refresh_type': '1',
+      'rn': '30',
+    });
+    json = await client.getJson('https://www.cls.cn/v1/roll/get_roll_list?${_qs(q)}', headers: {
+      'Referer': 'https://www.cls.cn/telegraph',
+    }) as Map;
+    if (i == page) break;
+    final rows = ((json['data'] as Map?)?['roll_data'] as List?) ?? const [];
+    if (rows.isEmpty) return const [];
+    final oldest = rows.map((raw) => (raw as Map)['ctime']).whereType<num>().fold<int?>(null, (a, b) {
+      final n = b.toInt();
+      return a == null || n < a ? n : a;
+    });
+    if (oldest == null) return const [];
+    last = oldest - 1;
+  }
+  if (json == null) return const [];
   return [
-    for (final raw in ((json as Map)['data'] as Map?)?['roll_data'] as List? ?? const [])
+    for (final raw in ((json['data'] as Map?)?['roll_data'] as List?) ?? const [])
       if ((raw as Map)['is_ad'] != 1)
         _item(source, '${raw['id']}', '${raw['title'] ?? raw['brief'] ?? ''}', 'https://www.cls.cn/detail/${raw['id']}', pub: _ms(raw['ctime'])),
   ].where((e) => e.title.isNotEmpty).toList();

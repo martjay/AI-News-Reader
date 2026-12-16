@@ -7,6 +7,7 @@ class ReadableSite {
     this.remove = const [],
     this.noise = const [],
     this.jinaFirst = false,
+    this.lock = false,
   });
 
   final String id;
@@ -15,6 +16,9 @@ class ReadableSite {
   final List<String> remove;
   final List<RegExp> noise;
   final bool jinaFirst;
+
+  /// A matched selector is the article. Do not replace it with a larger page region.
+  final bool lock;
 }
 
 final kReadableSites = <ReadableSite>[
@@ -79,9 +83,29 @@ final kReadableSites = <ReadableSite>[
   ReadableSite(
     id: 'kr36',
     hosts: ['36kr.com'],
-    selectors: ['.articleDetailContent', '.kr-rich-text-wrapper', '.common-width.content', '.article-content'],
-    remove: ['.article-footer', '.recommend-list', '.author-info'],
-    noise: [RegExp(r'36氪'), RegExp(r'经授权转载'), RegExp(r'创业者服务')],
+    selectors: [
+      '.articleDetailContent',
+      '.kr-rich-text-wrapper',
+      '.kr-newsflash-detaile-content .pre-item-des',
+      '.kr-newsflash-detaile-content .item-desc',
+    ],
+    remove: [
+      '.article-footer',
+      '.recommend-list',
+      '.author-info',
+      '.kr-header',
+      '.kr-channel-nav',
+      '.business-nav',
+      '.sub-nav-wrapper',
+      '.kr-newsflash-detaile-rightlist',
+      '.newsflash-detail-next',
+      '.item-other',
+      '.item-share',
+      '.share-code',
+      '.qrcode',
+    ],
+    noise: [RegExp(r'经授权转载'), RegExp(r'创业者服务'), RegExp(r'意见反馈'), RegExp(r'退出登录')],
+    lock: true,
   ),
   ReadableSite(
     id: 'openai',

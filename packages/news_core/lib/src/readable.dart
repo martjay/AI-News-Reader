@@ -4,6 +4,8 @@ import 'package:html/dom.dart';
 import 'package:html/parser.dart' as html_parser;
 
 import 'fetch_client.dart';
+import 'hf_paper.dart';
+import 'kr36.dart';
 import 'readable_sites.dart';
 
 class ReadableArticle {
@@ -149,7 +151,8 @@ String extractReadableHtml(String html, {String url = ''}) {
       }
     }
   }
-  if (!usedSiteSelector || best.length < 160) {
+  final locked = site?.lock == true && best.trim().length >= 40;
+  if (!locked && (!usedSiteSelector || best.length < 160)) {
     for (final selector in targets) {
       for (final node in document.querySelectorAll(selector)) {
         final text = _blocksFromElement(node, extraNoise: extraNoise, url: url);
@@ -158,20 +161,20 @@ String extractReadableHtml(String html, {String url = ''}) {
     }
   }
 
-  if (best.length < 160) {
+  if (!locked && best.length < 160) {
     for (final node in document.querySelectorAll('main')) {
       final text = _blocksFromElement(node, extraNoise: extraNoise, url: url);
       if (_readableScore(text, extraNoise: extraNoise) > _readableScore(best, extraNoise: extraNoise)) best = text;
     }
   }
-  if (best.length < 120) {
+  if (!locked && best.length < 120) {
     final fromP = _blocksFromElement(document.body, extraNoise: extraNoise, url: url);
     if (_readableScore(fromP, extraNoise: extraNoise) > _readableScore(best, extraNoise: extraNoise)) {
       best = fromP;
     }
   }
 
-  final social = _socialImage(document, url);
+  final social = url.contains('/newsflashes') ? null : _socialImage(document, url);
   if (social != null && !best.contains(social)) {
     best = '![image]($social)\n\n$best';
   }
@@ -261,6 +264,14 @@ void _promoteNoscriptImages(Document document, String pageUrl) {
   }
 }
 
+bool _decorativeImage(String src) {
+  final lower = src.toLowerCase();
+  if (lower.endsWith('.svg') || lower.contains('.svg?')) return true;
+  if (lower.contains('cdn-avatars.huggingface.co')) return true;
+  if (lower.contains('huggingface_logo')) return true;
+  return false;
+}
+
 String _imageSrc(Element img, String pageUrl) {
   final w = int.tryParse(img.attributes['width'] ?? '');
   final h = int.tryParse(img.attributes['height'] ?? '');
@@ -268,7 +279,7 @@ String _imageSrc(Element img, String pageUrl) {
   final found = <_ImageCandidate>[];
   void consider(String? raw, {int width = 0}) {
     final src = _resolveImageUrl(raw, pageUrl);
-    if (src.isEmpty || _isPlaceholderImage(src)) return;
+    if (src.isEmpty || _isPlaceholderImage(src) || _decorativeImage(src)) return;
     if (found.any((candidate) => candidate.url == src)) return;
     found.add(_ImageCandidate(src, width));
   }
@@ -382,6 +393,14 @@ String _blocksFromElement(Element? node, {List<RegExp> extraNoise = const [], St
       nl();
       buf.write('![image]($src)');
       lastNl = false;
+      nl();
+      return;
+    }
+    if (tag == 'pre' && current.classes.contains('pre-item-des')) {
+      nl();
+      for (final child in current.nodes) {
+        walk(child);
+      }
       nl();
       return;
     }
@@ -557,7 +576,8 @@ Iterable<String> _breakReadOriginal(String line) {
     caseSensitive: false,
   ).hasMatch(t);
   String? href;
-  if (hasSource) {
+  final alreadyLinked = RegExp(r'\]\(https?://').hasMatch(t);
+  if (hasSource && !alreadyLinked) {
     final url = RegExp(r'(https?://\S+)\s*$', caseSensitive: false).firstMatch(t);
     if (url != null) {
       href = url.group(1);
@@ -994,7 +1014,7 @@ ReaderBlock readerBlock(String line) {
     );
   }
   var raw = _repairReaderLine(line);
-  if (raw == '---' || raw == '***' || raw == '___') {
+  if (raw == '---' || raw == '***' || raw == '___' || RegExp(r'^[-–—•·]+$').hasMatch(raw)) {
     return const ReaderBlock(plain: '', spans: []);
   }
   var kind = ReaderBlockKind.paragraph;
@@ -1271,7 +1291,8 @@ Future<ReadableArticle> fetchReadable(
   bool missingPictures() => '!['.allMatches(remote).isEmpty && remote.length < 1800;
 
   Future<void> readPage(String pageUrl) async {
-    final html = await client.getText(pageUrl);
+    final host = Uri.tryParse(pageUrl)?.host.toLowerCase() ?? '';
+    final html = host.endsWith('36kr.com') ? await fetch36KrPage(client, pageUrl) : await client.getText(pageUrl);
     keep(extractReadableHtml(html, url: pageUrl));
     if (site?.id != 'aihot' || _hasBodySection(remote)) return;
     final next = _originalArticleUrl(html, pageUrl);
@@ -1279,21 +1300,32 @@ Future<ReadableArticle> fetchReadable(
     keep(extractReadableHtml(await client.getText(next), url: next));
   }
 
-  if (site?.jinaFirst == true) {
+  final paperId = hfPaperId(url);
+  if (paperId != null) {
+    try {
+      keep(hfPaperMarkdown(await client.getJson('https://huggingface.co/api/papers/$paperId')));
+    } catch (_) {
+      transportFailed = true;
+    }
+  }
+  final paperReady = paperId != null && remote.length >= 80 && !looksUnreadable(remote);
+
+  if (!paperReady && site?.jinaFirst == true) {
     try {
       keep(await fromJina());
     } catch (_) {
       transportFailed = true;
     }
   }
-  if (thin() || missingPictures() || (site?.id == 'aihot' && !_hasBodySection(remote))) {
+  if (!paperReady && (thin() || missingPictures() || (site?.id == 'aihot' && !_hasBodySection(remote)))) {
     try {
       await readPage(url);
     } catch (_) {
       transportFailed = true;
     }
   }
-  if (thin() || missingPictures()) {
+  final newsflash = (Uri.tryParse(url)?.path ?? '').contains('/newsflashes/');
+  if (!paperReady && !newsflash && (thin() || missingPictures())) {
     try {
       keep(await fromJina());
     } catch (_) {

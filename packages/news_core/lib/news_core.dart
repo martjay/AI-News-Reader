@@ -6,6 +6,8 @@ export 'src/catalog.dart';
 export 'src/cluster.dart';
 export 'src/dedupe.dart';
 export 'src/fetch_client.dart';
+export 'src/hf_paper.dart';
+export 'src/kr36.dart';
 export 'src/proxy.dart';
 export 'src/language.dart';
 export 'src/models.dart';

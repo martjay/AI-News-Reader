@@ -335,6 +335,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copyBilingual => 'Copy bilingual';
 
   @override
+  String get copyArticleShot => 'Copy article image';
+
+  @override
+  String get articleShotCopied => 'Article image copied';
+
+  @override
+  String get articleShotFailed => 'Couldn\'t copy the article image';
+
+  @override
   String get exportArticle => 'Export';
 
   @override
@@ -705,4 +714,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get updateBadPackage => 'The downloaded file is not an installer.';
+
+  @override
+  String get loadEarlier => 'Earlier stories';
+
+  @override
+  String get loadingEarlier => 'Loading earlier stories…';
+
+  @override
+  String get noEarlier => 'No earlier stories';
 }

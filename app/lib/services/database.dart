@@ -14,18 +14,22 @@ class NewsDatabase {
   final Database _db;
 
   static const retentionDays = 21;
-  static const maxArticles = 2500;
+
+  /// Newest rows kept per source. Scrolling the list loads earlier pages into
+  /// this window; a single global cap used to delete a whole hot list.
+  static const keptPerSource = 200;
 
   static Future<NewsDatabase> open() async {
     if (Platform.isWindows || Platform.isLinux) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
-    final dir = await getApplicationSupportDirectory();
-    return openAt(p.join(dir.path, 'inkbrief.db'));
+    final folder = (await getApplicationSupportDirectory()).path;
+    await Directory(folder).create(recursive: true);
+    return _openAt(p.join(folder, 'inkbrief.db'));
   }
 
-  static Future<NewsDatabase> openAt(String path) async {
+  static Future<NewsDatabase> _openAt(String path) async {
     if (Platform.isWindows || Platform.isLinux) {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
@@ -166,8 +170,23 @@ class NewsDatabase {
     );
   }
 
-  Future<List<ArticleRecord>> loadArticles({int limit = maxArticles}) async {
-    final rows = await _db.query('articles', orderBy: 'pub_ms DESC', limit: limit);
+  Future<List<ArticleRecord>> loadArticles({int perSource = 40, String? sourceId}) async {
+    final rows = await _db.rawQuery(
+      '''
+      SELECT * FROM (
+        SELECT articles.*,
+               ROW_NUMBER() OVER (
+                 PARTITION BY source_id
+                 ORDER BY COALESCE(pub_ms, updated_ms) DESC, updated_ms DESC
+               ) AS source_rank
+        FROM articles
+        ${sourceId == null ? '' : 'WHERE source_id = ?'}
+      )
+      WHERE source_rank <= ?
+      ORDER BY COALESCE(pub_ms, updated_ms) DESC, updated_ms DESC
+      ''',
+      [?sourceId, perSource],
+    );
     return rows.map(_rowToRecord).toList();
   }
 
@@ -175,7 +194,7 @@ class NewsDatabase {
     final rows = await _db.query(
       'articles',
       columns: ['id', 'source_id', 'title', 'url', 'summary', 'pub_ms', 'extra_json'],
-      orderBy: 'pub_ms DESC',
+      orderBy: 'COALESCE(pub_ms, updated_ms) DESC',
       limit: limit,
     );
     return [
@@ -195,28 +214,29 @@ class NewsDatabase {
   Future<int> prune({int? nowMs, String? keepId}) async {
     final now = nowMs ?? DateTime.now().millisecondsSinceEpoch;
     final cutoff = now - const Duration(days: retentionDays).inMilliseconds;
+    final keep = keepId ?? '';
     final dropped = await _db.delete(
       'articles',
-      where: 'saved = 0 AND id != ? AND (pub_ms IS NULL OR pub_ms < ?)',
-      whereArgs: [keepId ?? '', cutoff],
+      where: 'saved = 0 AND id != ? AND updated_ms < ?',
+      whereArgs: [keep, cutoff],
     );
-    final countRow = await _db.rawQuery('SELECT COUNT(*) AS n FROM articles');
-    final count = (countRow.first['n'] as int?) ?? 0;
-    var extra = 0;
-    if (count > maxArticles) {
-      final overflow = count - maxArticles;
-      extra = await _db.rawDelete(
-        '''
-        DELETE FROM articles WHERE id IN (
-          SELECT id FROM articles
+    final extra = await _db.rawDelete(
+      '''
+      DELETE FROM articles WHERE id IN (
+        SELECT id FROM (
+          SELECT id,
+                 ROW_NUMBER() OVER (
+                   PARTITION BY source_id
+                   ORDER BY updated_ms DESC, COALESCE(pub_ms, updated_ms) DESC
+                 ) AS n
+          FROM articles
           WHERE saved = 0 AND id != ?
-          ORDER BY pub_ms ASC
-          LIMIT ?
         )
-        ''',
-        [keepId ?? '', overflow],
-      );
-    }
+        WHERE n > ?
+      )
+      ''',
+      [keep, keptPerSource],
+    );
     return dropped + extra;
   }
 

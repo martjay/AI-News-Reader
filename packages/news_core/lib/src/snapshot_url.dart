@@ -28,13 +28,16 @@ String? jsdelivrUrlForRepo(String repo) {
   return 'https://cdn.jsdelivr.net/gh/$trimmed@main/data/snapshot.json';
 }
 
+/// Keeps an article that was still returned by a fetch inside the retention
+/// window. Publish time is the wrong clock: hot lists often have none, and a
+/// source's current page can be older than the window.
 bool shouldKeepArticle({
   required bool saved,
-  required int? pubMs,
+  required int? seenMs,
   required int nowMs,
   required int retentionMs,
 }) {
   if (saved) return true;
-  if (pubMs == null) return false;
-  return nowMs - pubMs <= retentionMs;
+  if (seenMs == null) return false;
+  return nowMs - seenMs <= retentionMs;
 }
