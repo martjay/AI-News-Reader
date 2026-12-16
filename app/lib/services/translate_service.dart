@@ -64,6 +64,10 @@ class TranslateService {
     final segments = <String>[];
     final fills = <_Fill>[];
     for (final block in blocks) {
+      if (block.kind == ReaderBlockKind.video && block.videoUrl != null) {
+        pieces.add(readerVideoLine(ReaderVideoRef(videoUrl: block.videoUrl!, posterUrl: block.imageUrl)));
+        continue;
+      }
       if (block.kind == ReaderBlockKind.image && block.imageUrl != null) {
         pieces.add('![image](${block.imageUrl})');
         continue;

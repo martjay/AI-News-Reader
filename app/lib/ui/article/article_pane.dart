@@ -22,6 +22,7 @@ import '../../l10n/app_localizations.dart';
 import '../../services/image_clipboard.dart';
 import '../../services/open_link.dart';
 import 'article_shot.dart';
+import 'article_video.dart';
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
 import '../widgets/empty_state.dart';
@@ -580,32 +581,39 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
         return Positioned(
           left: -2400,
           top: 0,
-          width: 680,
+          width: articleShotWidth,
           child: UnconstrainedBox(
             alignment: Alignment.topLeft,
             constrainedAxis: Axis.horizontal,
             child: RepaintBoundary(
               key: boundaryKey,
               child: SizedBox(
-                width: 680,
-                child: ColoredBox(
+                width: articleShotWidth,
+                child: Material(
                   color: widget.palette.bgElevated,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(36, 40, 36, 48),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(_shotTitle, style: AppType.display(widget.palette.fg)),
-                        if (_shotOriginalTitle.isNotEmpty) ...[
-                          const SizedBox(height: AppTokens.s8),
-                          Text(_shotOriginalTitle, style: AppType.dek(widget.palette.fgMuted)),
+                  child: DefaultTextStyle(
+                    style: TextStyle(
+                      color: widget.palette.fg,
+                      decoration: TextDecoration.none,
+                      fontFamilyFallback: AppType.fallback,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(36, 40, 36, 48),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_shotTitle, style: AppType.display(widget.palette.fg)),
+                          if (_shotOriginalTitle.isNotEmpty) ...[
+                            const SizedBox(height: AppTokens.s8),
+                            Text(_shotOriginalTitle, style: AppType.dek(widget.palette.fgMuted)),
+                          ],
+                          const SizedBox(height: AppTokens.s20),
+                          Container(width: 32, height: 1, color: widget.palette.border),
+                          const SizedBox(height: AppTokens.s20),
+                          ..._shotBlocks(imageSettled),
                         ],
-                        const SizedBox(height: AppTokens.s20),
-                        Container(width: 32, height: 1, color: widget.palette.border),
-                        const SizedBox(height: AppTokens.s20),
-                        ..._shotBlocks(imageSettled),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -665,6 +673,7 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
   }
 
   String? _blockImage(ReaderBlock block) {
+    if (block.kind == ReaderBlockKind.video) return block.imageUrl;
     return block.imageUrl ?? (block.kind == ReaderBlockKind.image ? readerImageUrl(block.plain) : null);
   }
 
@@ -708,6 +717,22 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
     String articleUrl, {
     VoidCallback? onImageSettled,
   }) {
+    if (block.kind == ReaderBlockKind.video && (block.videoUrl ?? '').isNotEmpty) {
+      final poster = block.imageUrl;
+      if (onImageSettled != null) {
+        if (poster == null || poster.isEmpty) {
+          onImageSettled();
+          return const SizedBox.shrink();
+        }
+        return _readerImage(poster, palette, articleUrl, onSettled: onImageSettled);
+      }
+      return ReaderVideo(
+        videoUrl: block.videoUrl!,
+        posterUrl: poster,
+        palette: palette,
+        articleUrl: articleUrl,
+      );
+    }
     final url = block.imageUrl ?? (block.kind == ReaderBlockKind.image ? readerImageUrl(block.plain) : null);
     if (url != null) return _readerImage(url, palette, articleUrl, onSettled: onImageSettled);
     if (block.kind == ReaderBlockKind.table && block.rows != null) {
@@ -896,7 +921,20 @@ class _FetchedImage extends StatefulWidget {
 }
 
 class _FetchedImageState extends State<_FetchedImage> {
-  late final Future<Uint8List?> _bytes = _load().whenComplete(() => widget.onSettled?.call());
+  late final Future<Uint8List?> _bytes = _load();
+  var _reported = false;
+
+  void _reportSettled() {
+    if (_reported) return;
+    _reported = true;
+    widget.onSettled?.call();
+  }
+
+  void _reportAfterFrame() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _reportSettled();
+    });
+  }
 
   Future<Uint8List?> _load() async {
     final client = FetchClient(timeout: const Duration(seconds: 20));
@@ -935,6 +973,7 @@ class _FetchedImageState extends State<_FetchedImage> {
             }
             final bytes = snapshot.data;
             if (bytes == null || bytes.isEmpty) {
+              _reportAfterFrame();
               return Material(
                 color: palette.bgMuted,
                 child: InkWell(
@@ -950,22 +989,29 @@ class _FetchedImageState extends State<_FetchedImage> {
               child: GestureDetector(
                 onSecondaryTapDown: (details) => _copyImageMenu(context, details.globalPosition, bytes),
                 child: Image.memory(
-              bytes,
-              fit: BoxFit.contain,
-              filterQuality: FilterQuality.medium,
-              errorBuilder: (context, error, stack) => Material(
-                color: palette.bgMuted,
-                child: InkWell(
-                  onTap: () => openOriginal(widget.articleUrl),
-                  child: SizedBox(
-                    height: 96,
-                    child: Center(child: Text(l10n.imageLoadFailed, style: AppType.meta(palette.fgMuted))),
-                  ),
+                  bytes,
+                  fit: BoxFit.contain,
+                  filterQuality: FilterQuality.medium,
+                  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+                    if (frame != null || wasSynchronouslyLoaded) _reportAfterFrame();
+                    return child;
+                  },
+                  errorBuilder: (context, error, stack) {
+                    _reportAfterFrame();
+                    return Material(
+                      color: palette.bgMuted,
+                      child: InkWell(
+                        onTap: () => openOriginal(widget.articleUrl),
+                        child: SizedBox(
+                          height: 96,
+                          child: Center(child: Text(l10n.imageLoadFailed, style: AppType.meta(palette.fgMuted))),
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
-            ),
-                ),
-              );
+            );
           },
         ),
       ),

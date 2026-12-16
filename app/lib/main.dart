@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sqlite3_flutter_libs/sqlite3_flutter_libs.dart';
+import 'package:video_player_win/video_player_win.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'app/app.dart';
@@ -34,6 +35,9 @@ Future<void> main() async {
       ),
     );
   };
+  if (Platform.isWindows) {
+    WindowsVideoPlayer.registerWith();
+  }
   if (Platform.isAndroid) {
     await applyWorkaroundToOpenSqlite3OnOldAndroidVersions();
   }

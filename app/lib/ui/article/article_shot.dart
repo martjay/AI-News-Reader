@@ -5,15 +5,14 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:image/image.dart' as img;
 
-/// Rasterizes at 4x so a figure stays readable when the picture is enlarged.
-/// The long-side cap scales with that density; a tall page is still reduced
-/// before the bitmap gets too large to paste.
-double shotPixelRatio(Size logical, {double preferred = 4, double maxSide = 16384}) {
-  final longSide = math.max(logical.width, logical.height);
-  if (longSide <= 0) return 1;
-  final fitted = maxSide / longSide;
-  if (fitted <= 0) return 1;
-  return math.min(preferred, fitted);
+/// Width of a copied article, in pixels. It does not follow the window.
+const articleShotWidth = 720.0;
+
+/// One pixel in the picture is one pixel of [articleShotWidth].
+/// A taller page gets taller; the width stays put.
+double shotPixelRatio(Size logical, {double preferred = 1}) {
+  if (logical.width <= 0 || logical.height <= 0) return 1;
+  return preferred;
 }
 
 Future<Uint8List?> captureBoundaryPng(RenderRepaintBoundary boundary) async {

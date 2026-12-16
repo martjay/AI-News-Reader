@@ -231,6 +231,30 @@ void main() {
     expect(readerImageUrl('![image](https://example.com/photos/hero.jpg)'), 'https://example.com/photos/hero.jpg');
   });
 
+  test('a video figure keeps its poster and a paywall preview keeps the paragraph', () {
+    const html = '''
+      <html><body>
+        <article class="entry-content">
+          <uni-video-player poster-image-url="https://cdn.example.com/poster.webp" video-url="https://cdn.example.com/clip.mp4"></uni-video-player>
+          <iframe src="https://www.youtube.com/embed/WLRDC_aGCr8"></iframe>
+          <div class="paywall-preview">
+            <p>Google releases the music model in the app and through the API, with longer tracks and editable vocals.</p>
+          </div>
+          <div class="paywall-gate"><p>Subscribe</p></div>
+        </article>
+      </body></html>
+    ''';
+    final text = extractReadableHtml(html, url: 'https://the-decoder.com/story');
+    expect(text.contains('![image](https://cdn.example.com/poster.webp)'), isTrue);
+    expect(text.contains('[video](https://cdn.example.com/clip.mp4)'), isTrue);
+    final video = readerBlocks(text).where((block) => block.kind == ReaderBlockKind.video).single;
+    expect(video.imageUrl, 'https://cdn.example.com/poster.webp');
+    expect(video.videoUrl, 'https://cdn.example.com/clip.mp4');
+    expect(text.contains('https://i.ytimg.com/vi/WLRDC_aGCr8/hqdefault.jpg'), isTrue);
+    expect(text.contains('editable vocals'), isTrue);
+    expect(text.contains('Subscribe'), isFalse);
+  });
+
   test('keeps an html table as one table', () {
     const html = '''
       <html><body><article>
@@ -963,5 +987,41 @@ IT之家 12 月 14 日消息，数据中心项目已经租下土地，正文从�
       'https://cdn-uploads.huggingface.co/figure.png',
     ]);
     expect(readerBlocks('-\n\nThe result holds.\n\n—').map((block) => block.plain), ['The result holds.']);
+  });
+
+  test('an X status video replaces the lone poster and prefers a mid-size mp4', () {
+    final clips = xStatusClips({
+      'tweet': {
+        'media': {
+          'videos': [
+            {
+              'thumbnail_url': 'https://pbs.twimg.com/media/poster.jpg',
+              'variants': [
+                {'url': 'https://video.twimg.com/clip.m3u8', 'content_type': 'application/x-mpegURL', 'bitrate': 0},
+                {'url': 'https://video.twimg.com/small.mp4', 'content_type': 'video/mp4', 'bitrate': 256000},
+                {'url': 'https://video.twimg.com/mid.mp4', 'content_type': 'video/mp4', 'bitrate': 2176000},
+                {'url': 'https://video.twimg.com/huge.mp4', 'content_type': 'video/mp4', 'bitrate': 10368000},
+              ],
+            },
+          ],
+        },
+      },
+    });
+    expect(clips.single.videoUrl, 'https://video.twimg.com/mid.mp4');
+    const article = '''
+Kling 4.5 Preview is now available.
+
+![image](https://aihot.news/api/img-proxy?u=poster)
+
+来源：Kling AI
+
+🔗 阅读原文 https://x.com/Kling_ai/status/2133128956073120079
+''';
+    final text = withXStatusVideos(article, clips);
+    final video = readerBlocks(text).where((block) => block.kind == ReaderBlockKind.video).single;
+    expect(video.imageUrl, 'https://aihot.news/api/img-proxy?u=poster');
+    expect(video.videoUrl, 'https://video.twimg.com/mid.mp4');
+    expect(text.contains('![image]('), isFalse);
+    expect(xStatusIds(article), ['2133128956073120079']);
   });
 }

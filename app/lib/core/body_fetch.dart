@@ -12,7 +12,7 @@ class StoredBody {
   final String status;
 }
 
-const currentBodyStatus = 'ok.3';
+const currentBodyStatus = 'ok.4';
 
 bool shouldAutoFetchBody(String body, String bodyStatus) {
   if (body.trim().isEmpty && bodyStatus.isEmpty) return true;

@@ -942,20 +942,23 @@ class NewsController extends Notifier<NewsState> {
           preferRemote: true,
         );
         if (!mine()) return;
-        final legacy = rec.bodyStatus == 'ok' && rec.body.trim().isNotEmpty;
-        final stored = !extracted.ok && legacy
-            ? applyFailedBody(
-                previousBody: rec.body,
-                previousBodyZh: rec.bodyZh,
-                summaryFallback: plaintextFromHtml(rec.item.summary, url: rec.item.url),
-              )
-            : applyFetchedBody(
-                previousBody: rec.body,
-                previousBodyZh: rec.bodyZh,
-                fetchedText: dropRepeatedTitle(extracted.text, [rec.item.title, rec.titleZh]),
-                fetchedStatus: extracted.ok ? 'ok' : (extracted.text.trim().isEmpty ? 'empty' : extracted.status),
-                summaryFallback: plaintextFromHtml(rec.item.summary, url: rec.item.url),
-              );
+        var fetchedText = dropRepeatedTitle(extracted.text, [rec.item.title, rec.titleZh]);
+        var fetchedStatus = extracted.ok ? 'ok' : (extracted.text.trim().isEmpty ? 'empty' : extracted.status);
+        if (!extracted.ok && rec.body.trim().length >= 120 && rec.body.trim().length > fetchedText.trim().length) {
+          try {
+            fetchedText = await attachXStatusVideos(client, rec.body);
+          } catch (_) {
+            fetchedText = rec.body;
+          }
+          fetchedStatus = 'ok';
+        }
+        final stored = applyFetchedBody(
+          previousBody: rec.body,
+          previousBodyZh: rec.bodyZh,
+          fetchedText: fetchedText,
+          fetchedStatus: fetchedStatus,
+          summaryFallback: plaintextFromHtml(rec.item.summary, url: rec.item.url),
+        );
         await db.setBody(id, body: stored.body, bodyZh: stored.bodyZh, status: stored.status);
         publish(stored);
       } finally {

@@ -105,6 +105,11 @@ ExportPiece? _pieceFromBlock(ReaderBlock block, {bool quote = false}) {
   if (block.kind == ReaderBlockKind.table && block.rows != null) {
     return ExportPiece.table(block.rows!);
   }
+  if (block.kind == ReaderBlockKind.video) {
+    final poster = block.imageUrl;
+    if (poster == null || poster.isEmpty) return null;
+    return ExportPiece.image(poster);
+  }
   if (block.kind == ReaderBlockKind.image) {
     final url = block.imageUrl;
     if (url == null || url.isEmpty) return null;

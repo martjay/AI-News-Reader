@@ -7,6 +7,7 @@ import 'fetch_client.dart';
 import 'hf_paper.dart';
 import 'kr36.dart';
 import 'readable_sites.dart';
+import 'x_status.dart';
 
 class ReadableArticle {
   const ReadableArticle({
@@ -104,6 +105,7 @@ String extractReadableHtml(String html, {String url = ''}) {
   final extraNoise = site?.noise ?? const <RegExp>[];
   final document = html_parser.parse(source);
   _promoteNoscriptImages(document, url);
+  _materializeEmbeds(document, url);
   for (final tag in ['script', 'style', 'noscript', 'iframe', 'svg', 'form', 'button', 'nav', 'footer', 'aside', 'header']) {
     document.querySelectorAll(tag).forEach((node) => node.remove());
   }
@@ -115,6 +117,7 @@ String extractReadableHtml(String html, {String url = ''}) {
     if (site != null) ...site.remove,
   ].join(', ');
   for (final node in document.querySelectorAll(removeSel)) {
+    if (_keepsArticlePreview(node)) continue;
     node.remove();
   }
 
@@ -245,6 +248,66 @@ class _ImageCandidate {
 
   final String url;
   final int width;
+}
+
+void _materializeEmbeds(Document document, String pageUrl) {
+  final youtube = RegExp(r'(?:youtube\.com/embed/|youtube\.com/watch\?v=|youtu\.be/)([A-Za-z0-9_-]{6,})');
+  for (final iframe in document.querySelectorAll('iframe').toList()) {
+    final src = iframe.attributes['src'] ?? iframe.attributes['data-src'] ?? '';
+    final id = youtube.firstMatch(src)?.group(1);
+    if (id == null) continue;
+    final image = Element.tag('img')..attributes['src'] = 'https://i.ytimg.com/vi/$id/hqdefault.jpg';
+    final link = Element.tag('a')
+      ..attributes['href'] = 'https://www.youtube.com/watch?v=$id'
+      ..append(Text('YouTube'));
+    iframe.replaceWith(Element.tag('p')
+      ..append(image)
+      ..append(Element.tag('br'))
+      ..append(link));
+  }
+}
+
+bool _keepsArticlePreview(Element node) {
+  final cls = node.className.toLowerCase();
+  if (!cls.contains('paywall') && !cls.contains('preview')) return false;
+  for (final paragraph in node.querySelectorAll('p')) {
+    if (paragraph.text.trim().length >= 80) return true;
+  }
+  return false;
+}
+
+bool _writeVideoPoster(Element node, String pageUrl, StringBuffer buf, void Function() nl) {
+  final tag = node.localName ?? '';
+  final poster = node.attributes['poster-image-url'] ?? node.attributes['poster'] ?? node.attributes['data-poster'];
+  final videoSrc = node.attributes['video-url'] ?? (tag == 'video' ? node.attributes['src'] : null);
+  final isVideo = tag == 'video' || poster != null || node.attributes.containsKey('video-url');
+  if (!isVideo) return false;
+  var wrote = false;
+  final src = _resolveImageUrl(poster, pageUrl);
+  if (src.isNotEmpty && !_decorativeImage(src) && !_isPlaceholderImage(src)) {
+    nl();
+    buf.write('![image]($src)');
+    nl();
+    wrote = true;
+  }
+  final href = _httpUrl(videoSrc ?? '', pageUrl: pageUrl);
+  if (href != null && !_looksLikeImageFile(href)) {
+    nl();
+    buf.write('[video]($href)');
+    nl();
+    wrote = true;
+  }
+  return wrote;
+}
+
+bool _looksLikeImageFile(String url) {
+  final path = (Uri.tryParse(url)?.path ?? url).toLowerCase();
+  return path.endsWith('.jpg') ||
+      path.endsWith('.jpeg') ||
+      path.endsWith('.png') ||
+      path.endsWith('.webp') ||
+      path.endsWith('.gif') ||
+      path.endsWith('.avif');
 }
 
 void _promoteNoscriptImages(Document document, String pageUrl) {
@@ -386,6 +449,9 @@ String _blocksFromElement(Element? node, {List<RegExp> extraNoise = const [], St
     final tag = current.localName ?? '';
     if (const {'script', 'style', 'noscript', 'iframe', 'svg', 'form', 'button', 'nav', 'footer', 'aside', 'header'}.contains(tag)) {
       return;
+    }
+    if (_writeVideoPoster(current, url, buf, nl)) {
+      lastNl = true;
     }
     if (tag == 'img') {
       final src = _imageSrc(current, url);
@@ -864,7 +930,7 @@ bool looksUnreadable(String text) {
   return false;
 }
 
-enum ReaderBlockKind { paragraph, heading, bullet, quote, code, image, table }
+enum ReaderBlockKind { paragraph, heading, bullet, quote, code, image, video, table }
 
 class ReaderSpan {
   const ReaderSpan(this.text, {this.bold = false, this.italic = false, this.code = false, this.href});
@@ -883,6 +949,7 @@ class ReaderBlock {
     this.kind = ReaderBlockKind.paragraph,
     this.headingLevel = 0,
     this.imageUrl,
+    this.videoUrl,
     this.rows,
   });
 
@@ -891,6 +958,7 @@ class ReaderBlock {
   final ReaderBlockKind kind;
   final int headingLevel;
   final String? imageUrl;
+  final String? videoUrl;
   final List<List<String>>? rows;
 }
 
@@ -982,7 +1050,26 @@ List<ReaderBlock> readerBlocks(String text) {
       }
     }
     final block = readerBlock(line);
-    if (block.kind == ReaderBlockKind.image || block.plain.trim().isNotEmpty) out.add(block);
+    if (block.kind == ReaderBlockKind.video &&
+        block.imageUrl == null &&
+        out.isNotEmpty &&
+        out.last.kind == ReaderBlockKind.image &&
+        (out.last.imageUrl ?? '').isNotEmpty) {
+      final poster = out.removeLast();
+      out.add(ReaderBlock(
+        plain: '',
+        spans: const [],
+        kind: ReaderBlockKind.video,
+        imageUrl: poster.imageUrl,
+        videoUrl: block.videoUrl,
+      ));
+      continue;
+    }
+    if (block.kind == ReaderBlockKind.image ||
+        block.kind == ReaderBlockKind.video ||
+        block.plain.trim().isNotEmpty) {
+      out.add(block);
+    }
   }
   if (inFence && code.toString().trim().isNotEmpty) {
     final body = code.toString().trim();
@@ -1004,6 +1091,16 @@ ReaderBlock? _tableBlock(List<String> lines) {
 }
 
 ReaderBlock readerBlock(String line) {
+  final video = readerVideoRef(line);
+  if (video != null) {
+    return ReaderBlock(
+      plain: '',
+      spans: const [],
+      kind: ReaderBlockKind.video,
+      imageUrl: video.posterUrl,
+      videoUrl: video.videoUrl,
+    );
+  }
   final image = readerImageUrl(line);
   if (image != null) {
     return ReaderBlock(
@@ -1241,7 +1338,7 @@ String? _stripRepeatedTitlePrefix(String line, List<String> titles) {
 
 String speechPlaintext(String text) {
   return readerBlocks(text).where((block) {
-    if (block.kind == ReaderBlockKind.image) return false;
+    if (block.kind == ReaderBlockKind.image || block.kind == ReaderBlockKind.video) return false;
     final t = block.plain.trim();
     if (t.isEmpty) return false;
     if (t.startsWith('🔗')) return false;
@@ -1353,5 +1450,12 @@ Future<ReadableArticle> fetchReadable(
   } else {
     result = ReadableArticle.empty;
   }
-  return result;
+  if (result.text.trim().isEmpty) return result;
+  try {
+    final withVideo = await attachXStatusVideos(client, result.text);
+    if (withVideo == result.text) return result;
+    return ReadableArticle(text: withVideo, status: result.status);
+  } catch (_) {
+    return result;
+  }
 }
