@@ -26,11 +26,13 @@ Future<void> openOriginal(String url) async {
 
 Future<void> shareStory(BuildContext context, {required String title, required String url}) async {
   final text = '${title.trim()}\n${url.trim()}';
-  try {
-    await SharePlus.instance.share(ShareParams(text: text, subject: title.trim()));
-    return;
-  } catch (e, st) {
-    debugPrint('shareStory failed, copying instead: $e\n$st');
+  if (Platform.isAndroid || Platform.isIOS) {
+    try {
+      await SharePlus.instance.share(ShareParams(text: text, subject: title.trim()));
+      return;
+    } catch (e, st) {
+      debugPrint('shareStory failed, copying instead: $e\n$st');
+    }
   }
   await Clipboard.setData(ClipboardData(text: text));
   if (!context.mounted) return;
