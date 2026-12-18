@@ -488,6 +488,7 @@ class _PlayheadState extends State<_Playhead> {
             color: widget.palette.fg,
             fontSize: 11,
             fontFeatures: const [FontFeature.tabularFigures()],
+            fontFamily: AppType.uiFont,
             fontFamilyFallback: AppType.fallback,
           ),
         ),

@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 class AppTokens {
@@ -30,7 +32,34 @@ class AppTokens {
 }
 
 class AppType {
-  static const fallback = [
+  /// Windows otherwise starts from Segoe UI and picks a different CJK font for
+  /// each character. That mix is what pulls the glyphs apart.
+  static final String? uiFont = _windowsCjkFont();
+
+  static String? _windowsCjkFont() {
+    if (!Platform.isWindows) return null;
+    final locale = Platform.localeName.toLowerCase().replaceAll('-', '_');
+    const traditional = ['zh_tw', 'zh_hk', 'zh_mo', 'zh_hant'];
+    for (final tag in traditional) {
+      if (locale.contains(tag)) return 'Microsoft JhengHei UI';
+    }
+    return 'Microsoft YaHei UI';
+  }
+
+  static const _windowsFallback = [
+    'Microsoft YaHei UI',
+    'Microsoft YaHei',
+    'Microsoft JhengHei UI',
+    'Microsoft JhengHei',
+    'PingFang SC',
+    'PingFang TC',
+    'PingFang HK',
+    'Noto Sans SC',
+    'Noto Sans TC',
+    'Noto Sans CJK SC',
+  ];
+
+  static const _otherFallback = [
     'PingFang SC',
     'Noto Sans SC',
     'Microsoft YaHei UI',
@@ -38,12 +67,15 @@ class AppType {
     'Roboto',
   ];
 
+  static List<String> get fallback => Platform.isWindows ? _windowsFallback : _otherFallback;
+
   static TextStyle kicker(Color color) => TextStyle(
         color: color,
         fontSize: 11,
         fontWeight: FontWeight.w500,
         letterSpacing: 0.4,
         height: 1.2,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -53,6 +85,7 @@ class AppType {
         fontWeight: FontWeight.w600,
         height: 1.28,
         letterSpacing: -0.3,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -62,6 +95,7 @@ class AppType {
         fontWeight: FontWeight.w600,
         height: 1.2,
         letterSpacing: 0.2,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -71,6 +105,7 @@ class AppType {
         fontWeight: FontWeight.w600,
         letterSpacing: 0.3,
         height: 1.2,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -80,6 +115,7 @@ class AppType {
         fontWeight: read ? FontWeight.w400 : FontWeight.w600,
         height: 1.4,
         letterSpacing: -0.05,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -87,6 +123,7 @@ class AppType {
         color: color,
         fontSize: 13.5,
         height: 1.55,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -95,6 +132,7 @@ class AppType {
         fontSize: AppTokens.readerBody,
         height: 1.85,
         letterSpacing: 0,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 
@@ -103,6 +141,7 @@ class AppType {
         fontSize: 11.5,
         height: 1.35,
         letterSpacing: 0.1,
+        fontFamily: uiFont,
         fontFamilyFallback: fallback,
       );
 }

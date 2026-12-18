@@ -595,6 +595,7 @@ class _ReaderBodyState extends ConsumerState<_ReaderBody> {
                     style: TextStyle(
                       color: widget.palette.fg,
                       decoration: TextDecoration.none,
+                      fontFamily: AppType.uiFont,
                       fontFamilyFallback: AppType.fallback,
                     ),
                     child: Padding(

@@ -36,12 +36,21 @@ ThemeData buildAppTheme(AppPalette p, {required bool dark}) {
       bodyColor: p.fg,
       displayColor: p.fg,
       fontSizeFactor: 1,
+      fontFamily: AppType.uiFont,
+      fontFamilyFallback: AppType.uiFont == null ? null : AppType.fallback,
     ).copyWith(
-      bodyMedium: TextStyle(color: p.fg, fontSize: AppTokens.body, height: 1.55, fontFamilyFallback: AppType.fallback),
+      bodyMedium: TextStyle(
+        color: p.fg,
+        fontSize: AppTokens.body,
+        height: 1.55,
+        fontFamily: AppType.uiFont,
+        fontFamilyFallback: AppType.fallback,
+      ),
       titleMedium: TextStyle(
         color: p.fg,
         fontSize: 15,
         fontWeight: FontWeight.w600,
+        fontFamily: AppType.uiFont,
         fontFamilyFallback: AppType.fallback,
       ),
     ),
