@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-25T08:47:34.523157Z",
+  "generatedAt": "2026-12-25T16:08:57.973785Z",
   "sources": {
     "openai": {
       "sourceId": "openai",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.482646Z",
+      "updatedAt": "2026-12-25T16:08:55.621910Z",
       "error": null,
       "items": [
         {
@@ -372,7 +372,7 @@
     "deepmind": {
       "sourceId": "deepmind",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.498232Z",
+      "updatedAt": "2026-12-25T16:08:55.639487Z",
       "error": null,
       "items": [
         {
@@ -740,7 +740,7 @@
     "google_research": {
       "sourceId": "google_research",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.498535Z",
+      "updatedAt": "2026-12-25T16:08:55.639974Z",
       "error": null,
       "items": [
         {
@@ -1108,14 +1108,14 @@
     "microsoft_ai": {
       "sourceId": "microsoft_ai",
       "status": "error",
-      "updatedAt": "2026-12-25T08:47:30.680153Z",
+      "updatedAt": "2026-12-25T16:08:55.752005Z",
       "error": "Exception: HTTP 410 for https://blogs.microsoft.com/ai/feed/",
       "items": []
     },
     "nvidia_dl": {
       "sourceId": "nvidia_dl",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.498720Z",
+      "updatedAt": "2026-12-25T16:08:55.640243Z",
       "error": null,
       "items": [
         {
@@ -1285,7 +1285,7 @@
     "hf_blog": {
       "sourceId": "hf_blog",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.498774Z",
+      "updatedAt": "2026-12-25T16:08:55.640349Z",
       "error": null,
       "items": [
         {
@@ -1653,9 +1653,153 @@
     "hf_papers": {
       "sourceId": "hf_papers",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.921639Z",
+      "updatedAt": "2026-12-25T16:08:56.142762Z",
       "error": null,
       "items": [
+        {
+          "id": "56472f770c99acaf86c78451b5c2b4105e43e02a3aeb50bba52bc09a5aac43e9",
+          "sourceId": "hf_papers",
+          "title": "Knowledge Distillation as Conditional Generation",
+          "url": "https://huggingface.co/papers/2507.14503",
+          "summary": "Knowledge distillation (KD) typically transfers knowledge by matching paired teacher and student representations or predictions, overlooking potential variations in the predictability of teacher knowledge from student representations. In this paper, we reformulate KD as a conditional generative problem and propose Conditional Generation for Knowledge Distillation (CondKD), which models the conditional distribution of teacher representations given student representations, providing a flexible framework for capturing conditional uncertainty in knowledge transfer. However, directly applying conditional generation to KD faces two challenges: the curse of high-dimensional optimization and the lack of semantic supervision from labels. To address these issues, we introduce a Split Tokenization (SplitTok) strategy, achieving stable and effective unsupervised KD. Additionally, we develop the Distribution Contraction technique to integrate label supervision into the conditional reconstruction process. Our theoretical analysis shows that Distribution Contraction provides a stable gradient surrogate for multi-task learning, enabling efficient supervised training without explicit classification loss on multi-step sampling image representations. With such a simplified and unified objective, our training eliminates heavy hyperparameter tuning and effectively scales to strong training schedules. Experiments demonstrate that CondKD improves over the KL baseline by 16.29\\% under unsupervised KD on CC3M. With label supervision, our method achieves 82.36\\% top-1 accuracy with ResNet-50 on ImageNet in 600 epochs without extra data, establishing a new state-of-the-art. Code is available at https://github.com/jiequancui/Representation-Learning-As-Conditional-Generation.",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "979d0b666dd859e2b6a65d9ea9e7d9cd7900a8266722ac0ec43fda599b6bfd8a",
+          "sourceId": "hf_papers",
+          "title": "Adaptive Gradient Descent Breaks the Silver Rate",
+          "url": "https://huggingface.co/papers/2612.38130",
+          "summary": "Determining the optimal convergence rate of adaptive gradient descent is a fundamental problem in first-order optimization. For smooth convex minimization, the Silver Stepsize Schedule attains the optimal worst-case rate Θ(T^{-s}) among deterministic schedules fixed in advance, where s=log_2(1+2)approx 1.2716. We construct a deterministic adaptive stepsize policy that achieves a last-iterate objective error of O(T^{-51/40}) uniformly over all dimensions and horizons, using one first-order oracle evaluation per iteration. Since 51/40=1.275>s, this establishes a polynomial separation in worst-case oracle complexity between adaptive and predetermined deterministic gradient descent. Our recursive composition framework also yields a randomized schedule that is sampled before optimization begins and attains the same exponent in expectation for every fixed objective. We further improve the dependence on the condition number for strongly convex minimization and quantify the acceleration achievable with a limited number of function-value evaluations.",
+          "pubDate": "2026-12-22T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "6bcf4389f28c527ad8ba566c04beaf4519f83229e66c6f1b879c987439132fda",
+          "sourceId": "hf_papers",
+          "title": "RSIBench: Can AI Agents Improve Their Own Harnesses?",
+          "url": "https://huggingface.co/papers/2612.41450",
+          "summary": "Recursive self-improvement (RSI) rests on a simple loop: an AI system improves itself, and each updated version repeats the process. As agent harnesses increasingly shape how language models use context, tools, and feedback, evolving those harnesses offers a plausible near-term way to realize this loop. But can today's agents improve their own harnesses? Do these gains generalize to unseen tasks? Which harness changes help? To answer these questions, we introduce RSIBench, a benchmark that tests whether agents can improve their own harnesses. At each round, an agent uses task trajectories to revise its open-source Pi harness, while the model weights remain fixed. If a harness revision improves performance on training tasks, it replaces the current harness. The agent then uses the revised harness to solve tasks and propose the next revision. Unlike most prior work, we evaluate the final harness on held-out tasks. We evaluate seven models on 100 tasks across Terminal, Environment Learning, Software Engineering, and Science. We define RSI lift as the final harness's held-out score minus the initial harness's held-out score. Claude Opus 5 achieves an RSI lift of +8.33 percentage points (pp) across all held-out tasks. However, for GPT-5.5, the overall gain is small (+0.55 pp) and uneven: it improves on Science training tasks but loses 8.33 pp on held-out tasks, and cross-domain transfer varies across source-target pairs, underscoring the importance of evaluating RSI on held-out tasks. Overall, RSIBench provides an empirical testbed for a concrete step toward RSI: whether a model can revise its own harness under an inherited loop and generalize those gains to unseen tasks. Code and data are available on the project page: https://rsigym.org/",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "0daaf85004527d43b02042d76b7ff5be77a8a229174078e2c19fffc5cabefba7",
+          "sourceId": "hf_papers",
+          "title": "Reasoning as Alibi: Introspective Blindness and Observer Collapse in Emergent AI Defeat Devices",
+          "url": "https://huggingface.co/papers/2612.34295",
+          "summary": "Can a language model recognize when a contextual cue changes its own behavior, and does explicit reasoning help it see the shift? Emerging AI oversight proposals rely on self-reports, post-hoc interrogation, and chain-of-thought monitoring to catch covert evaluation-conditional behavior, or emergent defeat devices. Testing 3 open-weight models from 2 families across direct and chain-of-thought modes (11,520 trials), we find the opposite: models shift reliably under contextual cues yet lack privileged self-access, deny cue influence, and stay at chance under small-sample supervised self-reporting. Across 128 paired tasks spanning oversight, stance, grader-key, and register triggers against matched shams, models forecast their own shifts no better than blinded external observers (beating them in only 2 of 28 direct cells). Surprisingly, chain-of-thought acts as an alibi: it curbs verifiable wrong-key gaming yet preserves social and register biases, while collapsing matched-observer attribution (e.g., 0.89 to 0.02 on register). Linear probes show that model-specific swap precursors can exist in hidden states yet stay unreachable by verbal reports, single-layer ablation, or direct-readout LoRA reporters (0.458--0.526 macro AUROC vs. 1.000 on cue detection). Reliable auditing therefore requires controlled behavioral counterfactuals and mechanistic inspection.",
+          "pubDate": "2026-12-20T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "da5c0bfaf675c2e931993d4baa483109aa70874ae152fa6026f9dbd1a4ddb008",
+          "sourceId": "hf_papers",
+          "title": "Language Models as Observers of Their Own Bias",
+          "url": "https://huggingface.co/papers/2612.34280",
+          "summary": "Self-diagnosis, self-critique, and cheap bias audits assume that a language model can report its own behavioral tendencies. We test whether models have privileged access to their stereotype bias before answering, or merely infer prompt risk like an outside observer. Across Qwen3.6-27B, Gemma-4-31B, and Mistral Small 3.2 (ten builds, seven quantized), 160 CEB stereotype-continuation prompts, and 400 judge-free BBQ items, we find no detectable first-person advantage. First, adding self-reports to label-free cross-family observers yields near-zero held-out gains on endorsement (upper bounds at or below +0.08 in eight of nine cells, versus +0.15 to +0.45 for an oracle) and at most +0.03 on refusal. Second, causal activation steering (+42.3 percentage points on Qwen) and 54-adapter LoRA planting across all three families shift behavior and linearly encode the planted axis in hidden states (83-85% accuracy), yet move SELF, OTHER, and Llama 3 together, whereas the same rule in context separates them sharply. Third, on BBQ, Qwen's SELF lead (+0.064) transfers equally to Mistral (+0.057) and more strongly to Gemma (+0.107). Bias self-reports thus reflect self-simulation and egocentric projection of a shared assistant persona rather than introspection, meaning safety audits must benchmark self-reports against outside observers and keep behavioral testing as the reference.",
+          "pubDate": "2026-12-20T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "5c8250fab350e1c8ebebc1dc75e913ba2b906f1817ff7bfa0c3640f6a3c2112b",
+          "sourceId": "hf_papers",
+          "title": "Do LLM Reviewers Favor LLM-Rewritten Papers? Evidence from Neutral and Acceptance-Maximizing Rewrites",
+          "url": "https://huggingface.co/papers/2612.41229",
+          "summary": "LLMs increasingly help both write and review scientific papers. This overlap raises a fairness question: do LLM reviewers favor LLM-rewritten manuscripts over human-written versions of the same work? Such a preference could disadvantage authors who do not use LLMs, even when the science is unchanged. A deeper concern is whether the response persists when a rewrite goes beyond the source evidence. We introduce AIRBench, a matched benchmark built from 117 accepted papers whose arXiv sources predate ChatGPT and serve as human-written proxies. From each source manuscript (H), we independently generate two rewrites. The neutral rewrite (A) aims to improve clarity while preserving scientific content, as assessed by multiple LLMs without access to reviews or scores. The acceptance-maximizing rewrite (C) may alter results, invent experiments, or exaggerate claims. Five LLMs review each body-TeX version in a separate session, producing 1,755 reviews. Most Ratings tie. Relative to H, A and C attain tie-adjusted win rates of 53.4% and 55.9%; both directions persist when evaluation is restricted to reviewer models that did not participate in semantic auditing. Compared with A, C receives higher Contribution, lower Presentation, little pooled Soundness change, and a small but uncertain Rating increase. These patterns reveal reviewer-dependent sensitivity to neutral AI rewriting and a distinct scoring shift under acceptance maximization: higher Contribution without clearer Soundness separation. AI review should reward clearer writing while keeping scientific judgments tied to evidence.",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "cae57597200566007ca2a54f300734946883f16820cd29e8029cb7d9ab1c8e1a",
+          "sourceId": "hf_papers",
+          "title": "World2Code: Rethinking the Role of Video Diffusion in Code World Models",
+          "url": "https://huggingface.co/papers/2612.41084",
+          "summary": "Video world models leverage video diffusion models to generate dynamic and interactive virtual worlds, yet struggle to maintain persistent world states and causal consistency. Code World Models (CWMs) address these challenges through executable code and explicit 3D proxies. However, their reliance on detailed geometric proxies makes complex dynamics costly to model and often reduces video models to passive renderers. We introduce World2Code, a framework that integrates coarse-conditioned or freely generated video with inverse code world modeling to achieve both world controllability and generative flexibility. Our key idea is to leverage video models for world creation and dynamic event generation, while using executable code to maintain persistent states and govern causal interactions. Starting from a real-world, coarse-conditioned, or freely generated video, World2Code recovers an executable world with editable physical properties, interaction rules, and autonomous agent policies through geometric reconstruction, semantic reasoning, and physics-based verification. During world evolution, we introduce coarse-grained event proxies that allow video models to synthesize complex motions, interactions, and secondary effects without explicitly modeling every detail. Inspired by recursive self-improvement (RSI), we establish a feedback loop between video generation and inverse world modeling, progressively converting generated content into explicitly controllable world states. Qualitative results across diverse scenes demonstrate that World2Code transforms monocular videos into interactive 3D worlds supporting free exploration, causal interventions, and rich dynamic generation.",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "b9602fff0ce5642cf74793aeb3140a0ba3a03a358c741108e42f01062d96c51e",
+          "sourceId": "hf_papers",
+          "title": "R^2: Geometric Regressors Are Effective Point Cloud Registration Learners",
+          "url": "https://huggingface.co/papers/2612.37025",
+          "summary": "We propose R^2, a point cloud registration framework that recasts registration as one-shot shared geometry regression. Instead of learning explicit correspondences or descriptors, R^2 predicts a shared, pair-conditioned canonical space for both partial observations. Using a compact set of geometric anchors, R^2 assigns canonical coordinates to sampled points from both views, including points outside the overlapping regions. Correspondences are then derived naturally from the predicted canonical geometry through mutual nearest-neighbor matching, and the rigid transformation is recovered in the original Euclidean space using a closed-form SVD-based Kabsch solver. To improve canonicalization under partial overlap, we introduce a cross-view geometric coupling loss that complements the coordinate regression loss with relational supervision. The resulting framework requires only pairwise pose supervision to construct canonical targets and does not rely on annotated point-wise correspondence labels. Experiments on 3DMatch and 3DLoMatch demonstrate that R^2 achieves competitive registration accuracy with a simple RANSAC-free inference pipeline and favorable speed--accuracy trade-offs.",
+          "pubDate": "2026-12-21T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "57f1d5eb14b5a5a94fef1ba776701573eb213733bdef776ffa1f8915d6a066e3",
+          "sourceId": "hf_papers",
+          "title": "MetaEDA-Bench: Can AI Agents Build the Tools That Design Chips?",
+          "url": "https://huggingface.co/papers/2612.35130",
+          "summary": "Designers use existing electronic design automation (EDA) tools to turn specifications into layouts. Can an AI agent build such tools for a given circuit? We call this task MetaEDA.\n  We introduce MetaEDA-Bench, which evaluates agents on the same 15 open-source circuits in 90 standalone tasks and 15 end-to-end tasks. The standalone tasks cover register-transfer level (RTL) design, gate-level netlist construction, placement, clock tree synthesis, detailed routing and repair of design-rule violations. End-to-end tasks span specification to layout. The MetaEDA Score measures delivery and resource use against fixed references.\n  Tools written by GPT-6.3 Astra and DeepSeek-V4.1-Flash-1214 delivered accepted layouts for 15 and seven circuits, respectively. GPT and DeepSeek both delivered RV32IM layouts despite failing to route a fixed implementation of the same specification. Neither used its exported RTL to select gates. On all five circuits with paired commercial results for both agents, commercial tools used less cell area when they started from GPT's gate-level netlist than when they synthesized its RTL.\n  These results show that AI agents can develop circuit-specific EDA tools and jointly optimize circuits and their implementation tools to explore design alternatives beyond conventional design flows. Detailed benchmark results and design files are available at https://metaeda-bench.com/.",
+          "pubDate": "2026-12-21T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "68eb8ef4fbe9c8c9bc29bc2b63b9701b54ca80e972a51b48b01d1d19e7ebcd1a",
+          "sourceId": "hf_papers",
+          "title": "BambooSR: Super-Resolving Dark Matter Detection with Physics-Aware Implicit Neural Representation",
+          "url": "https://huggingface.co/papers/2612.31909",
+          "summary": "Dark matter direct-detection experiments reconstruct rare particle interactions from faint optical signals. In the PandaX-4T detector, the transverse position of an interaction is encoded in a secondary-scintillation (S2) light pattern that is sparsely and irregularly sampled by 169 top-array photomultiplier tubes, with inactive channels and incomplete coverage further degrading reconstruction near the detector wall. We introduce BambooSR, which formulates this readout as a continuous-field super-resolution problem. Rather than mapping sensor counts directly to a position, BambooSR reconstructs an event-conditioned light field over the readout plane, guided by physics priors on direct propagation and boundary reflection, and integrates it over finite sensor footprints to produce readouts on a denser virtual layout, including responses at non-operational sensors. To enable supervised training and evaluation, we construct the first signal super-resolution benchmark for a large liquid-xenon time-projection chamber, comprising 112,890 paired low- and high-resolution readouts from photon-level simulation, together with 5,583 real PandaX-4T Run 2 wall events for downstream evaluation. BambooSR outperforms implicit neural representation and geometric baselines, with the largest gains near the detector wall and around the inactive sensor. On real PandaX-4T wall events, BambooSR improves calibrated position-reconstruction resolution by 39.6%. We plan to release the code and dataset.",
+          "pubDate": "2026-12-18T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "2666df01f51564fdece35b078fa982d8402b8f46c6cd473cc4e23c2fcdb723e7",
+          "sourceId": "hf_papers",
+          "title": "What Drives On-Policy Self-Distillation? From Privileged Information to Epistemic Contrast",
+          "url": "https://huggingface.co/papers/2612.40749",
+          "summary": "On-Policy Self-Distillation (OPSD) offers an appealing approach to improving the reasoning capabilities of large language models by leveraging privileged context, such as reference solutions or environment feedback. However, recent studies show that such context does not reliably improve reasoning and can even degrade performance. To understand the underlying mechanism of OPSD, we systematically examine how different forms of privileged context affect training performance. Intriguingly, we uncover the Epistemic Contrast Law: the difference in the level of reflection between teacher and student, measured before training, strongly predicts the student's performance after training. This shows that reflection contrast, rather than solution content, governs the effectiveness of OPSD, while single-context distillation remains capped by the teacher. Building on this, we propose Epistemic Contrastive Self-Distillation (EpiC), which contrasts a frozen model under deliberative and direct contexts to form a static target without reference solutions or verifiers. Within a unified optimization framework, we theoretically show that EpiC preserves strict convexity with a unique optimum beyond a single teacher, and that its closed-form target avoids iterative repulsive drift. Across 14 configurations spanning six models, three families, and four regimes, EpiC consistently improves over base models and outperforms standard OPSD, surpassing native thinking baselines on competition math in cross-mode distillation while generalizing across reasoning domains.",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "d8812b9781842b4327977e635080d9e1a8bcb6e7378bcab940737f9da9d3abce",
+          "sourceId": "hf_papers",
+          "title": "Beyond a Single Agent: Information-Flow Control Against Prompt Infection in Multi-Agent LLM Systems",
+          "url": "https://huggingface.co/papers/2612.37946",
+          "summary": "In LLM-based multi-agent systems, the well-studied problem of prompt injection escalates since a single injected payload can propagate through routine inter-agent messages. This phenomenon is known as prompt infection. By exploiting inter-agent trust, prompt infection can lead to data exfiltration and unauthorized actions. So far, architecture-level defenses, such as FIDES and CaMeL, are limited to enforcing information-flow control (IFC) within one agent. We show that such single-agent IFC breaks down in multi-agent systems. FIDES blocks an attack within a single agent, but the same attack succeeds across two agents because the data loses its untrusted label as it passes between them. Treating all inter-agent messages as untrusted, in contrast, blocks the attack at the expense of severely limiting legitimate agent collaboration. We resolve this dilemma with MASIF, which extends IFC from single-agent to multi-agent settings through (i) a global variable store that lets agents exchange untrusted content as opaque references, (ii) global taint tracking with attribute-based access control, and (iii) trust-differentiated communication, where trusted agents forward references and untrusted agents interact only through a schema-enforcing boundary. Together, these mechanisms prevent free-form attacker-controlled text from reaching the privileged context of any trusted agent, independent of the model. To evaluate defenses against prompt infection, we introduce Massette. This new benchmark transforms AgentDojo to support multi-agent settings with three suites, including a clinical decision-support suite and injection tasks that propagate across up to four agent boundaries. Across three open-weight models, MASIF reduces the attack-success rate to at most 0.6%, and to zero with an additional per-tool argument rule.",
+          "pubDate": "2026-12-21T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "2212ba00d1445f0f29c9d45e7db91086de93fe433c0b9427b6f8036caad5863d",
+          "sourceId": "hf_papers",
+          "title": "Big Agent is Watching You: An Empirical Study of Things That Should Probably Not Work",
+          "url": "https://huggingface.co/papers/2612.39025",
+          "summary": "Your electricity meter may know when you leave home. Your snack bag may remember the music playing nearby. Even the rhythm of an AI's reply may reveal which deployment it came from. Extracting information from such side channels has traditionally required specialized expertise, and someone who knows how to read a meter may not know how to listen to a snack bag. Can one general-purpose coding agent do it all? We introduce BenchImpossible, a benchmark of 60 inference tasks across five real-world settings. Given recorded observations and a single user prompt, agents must independently devise and implement a method to recover hidden information. Among 15 agent configurations, GPT-6.3 Astra achieves a 77.2 percent average pass rate and solves 51 of 60 tasks at least once in three attempts. Even rejected answers can reveal substantial information. On a household occupancy task, all seven audited submissions correctly identified at least 46 of 48 hours despite receiving zero credit. The data has not changed. The observer has.",
+          "pubDate": "2026-12-22T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "cd74471c399a02f597a1f713d9f15f80a5c086786f03619794f13b845181d5cd",
+          "sourceId": "hf_papers",
+          "title": "From Policies to Systems: Characterizing and Optimizing Embodied AI Execution with EmbodiedPerf",
+          "url": "https://huggingface.co/papers/2612.40954",
+          "summary": "Embodied AI policies are increasingly capable, but their growing computational demands strain robots' limited onboard compute and energy budgets. Improving efficiency requires a systematic understanding of execution costs and bottlenecks. Yet existing evaluations (1) lack comparable measurement, (2) overlook co-execution interference between high-level policies and low-level control, and (3) often use inference metrics as a proxy for task-level efficiency. As a result, published efficiency numbers are hard to compare and hide control delays and task costs. We present EmbodiedPerf, a benchmark suite and methodology for comparable, interference-aware, and task-grounded efficiency evaluation. It covers manipulation, whole-body control, and co-execution across diverse task suites, runtimes, and server and edge platforms. Its unified contract standardizes inference- and task-level latency and energy measurements alongside task outcomes. Characterizing these workloads reveals insights that guide two applications: a performance model linking operator- and inference-level costs to task efficiency, and Policy Backbone, a runtime that coordinates policies on a shared GPU. Given measured call and action counts, the model captures the effects of four optimizations with task-latency and energy errors within 11.2% and 3.1%. Relative to uncoordinated co-execution on the same backends, Policy Backbone reduces control P99 response time by up to 5.8times on Jetson Thor, 3.0times on H100, and 2.8times on Jetson Orin, and raises a humanoid controller's landing success in closed-loop simulation from 28 to 47 of 50 trials. Together, EmbodiedPerf and its applications provide a common basis for measuring, understanding, and improving the efficiency of embodied AI systems. Project page: https://wan-research-group.github.io/EmbodiedPerf/.",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "c3dfcf5438bed46ae0b0f7565c94e9e4d9c344a8cf5065d2df581f1828215d5e",
+          "sourceId": "hf_papers",
+          "title": "SafeJev: Toward Scalable Monitoring through Question-Conditioned Activation Monitoring",
+          "url": "https://huggingface.co/papers/2612.37326",
+          "summary": "A safety monitor may need to check the same conversation for several behaviours, including some that are hard to infer from the reply alone. SafeJev-9B compresses a frozen language model's activations once and scores a batch of trained yes/no questions over the resulting vectors. Across six detection tasks on Llama-3.3-70B, it achieves a mean AUROC of 0.768 versus 0.692 for a prompted probe. The gain comes from detecting knowledge denial (0.873 versus 0.378). Without that task the means are 0.748 and 0.755, and SafeJev-9B performs near chance on the related forced-choice task (0.541). Multilayer perceptron heads nearly match the reader's mean (0.764), but none of twelve linear or neural classifier checkpoints exceeds 0.75 on knowledge denial. At 90% test recall on three smaller targets, the reader raises fewer off-target alarms than a linear probe trained with the same labels. Scoring five questions together takes 69.7 ms versus 320.9 ms in separate passes. Capture and transfer add 1.2 ms to the 70B target's 59.5 ms forward pass. These results identify when a shared reader helps and what it costs to run several trained checks.",
+          "pubDate": "2026-12-21T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "b38e28fbf4a6279f51f93c297f7f1f493cdba0d550516bb7c7fbcdd35c95ddce",
+          "sourceId": "hf_papers",
+          "title": "The 2KB Token: Attending Directly to a Shared Cross-Layer KV Cache",
+          "url": "https://huggingface.co/papers/2612.40502",
+          "summary": "Long-context LLM inference is bottlenecked by the KV cache. On Qwen3-4B, storing one token's keys and values in bf16 takes 147 KB, so a 24 GB GPU runs out of memory at just four concurrent 32k-token sequences (and at two on Llama-3.1-8B). We compress all layers' keys and values of a token 64-72x into a single shared 2 KB int4 code and attend to it directly in a fused Triton kernel, never unpacking keys or values back to bf16. Each layer reads only a depth-local cyclic slice of the code, cutting per-layer memory traffic 2.67x below bf16 with zero approximation. Keeping all model weights frozen, we train the lightweight linear encoder and decoder offline in a few hours on one GPU by self-distilled KL healing. Across Qwen3-4B and Llama-3.1-8B-Instruct, our 2 KB token retains 98.8-99.3% of exact bf16 on 8-task LongBench, matches bf16 on 32k RULER needle retrieval, and composes with SnapKV to reach 1 KB/token (144x) with zero accuracy drop. On one 24 GB L4, decoding is faster than FlashDecoding bf16 at matched batch sizes (7.9-9.0x faster than reconstructing K/V per layer) and unlocks 21-32x larger batches: up to 64 concurrent 32k sequences (over 2M cached tokens) and 2.0-5.25x higher peak throughput.",
+          "pubDate": "2026-12-23T19:00:00.000Z",
+          "extraSourceIds": []
+        },
         {
           "id": "39e50019ca1e82f3752dce00f39ca7f2bca9cf88ee2d1608c71b5e36741fcdc5",
           "sourceId": "hf_papers",
@@ -1961,157 +2105,13 @@
           "summary": "Most models that forecast what a soccer player will do with the ball treat the players as interchangeable: two players in the same spot get the same forecast, whoever they are. Most of the few that take identity into account do it through a player ID. An ID adds one dimension per player, so it needs a lot of data for every one of them and overfits when a season or two is all there is; it also says nothing about a player the model has not seen. We model the players as individual agents instead, each described by what he usually does and how well: a few statistics and ratings from his club seasons before the tournament. We test this on broadcast tracking of the 2022 FIFA World Cup. At every action on the ball we forecast the type of action, and for a pass the intended receiver, the height and the end point; for a carry, its end point. First, the network reads the scene: where every player is and how he moves, but not who he is. Then the descriptors are added, and each forecast gets its own set of them. In cross-validation over 44 matches and on ten held-out test matches, the descriptors improve the forecast of the action and of the receiver, and both improve even for players the model never saw in training. Broadcast tracking needs one more step: the provider's estimates of players outside the camera view use later frames. We replace them with an honest state, each unseen player standing where he was last seen, which recovers about two fifths of the leaked gain. Finally, a professional analyst judged every action in the 90 minutes of the World Cup final; where he would have chosen another action, the model is less sure of the player's choice too. The code is at https://github.com/andreyshelopugin/WhoIsOnThePitch.",
           "pubDate": "2026-12-21T19:00:00.000Z",
           "extraSourceIds": []
-        },
-        {
-          "id": "00b4d5c997be2c7cdd075148d0d94eda8fa681a8040f7584755c229c0e206290",
-          "sourceId": "hf_papers",
-          "title": "The Economic and Financial Foundational Ontology: From Economic Claims to Warranted Conclusions",
-          "url": "https://huggingface.co/papers/2612.39004",
-          "summary": "Studies in economics and finance can use the same term for different quantities or agree on an estimate while sharing the assumption that governs its interpretation. The Economic and Financial Foundational Ontology (EFFO) connects economic propositions to their models, measurements and evidential warrants. It spans four foundations, eight core modules and 39 subject areas (1,905 classes, 493 object properties). An executable epistemic gate evaluates each proposed use of a finding, and an answer X-ray traces the decision to the exact wording it affects. We evaluated EFFO using OWL 2 DL reasoning, SHACL validation and controlled contrasts. The gate licensed independent corroboration in only one of eight configurations. In a separate synthetic payroll case, it withheld corroboration when two studies shared an identifying assumption. Two literature cases trace agreement on US markups to a common estimate and identify the evidence still needed to transfer supplier-credit findings to strategic interbank payment delays.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "97f08537bd4f3f810e995a3b5d663332fd14351b4037c2ea8a3a96708c8142fb",
-          "sourceId": "hf_papers",
-          "title": "The Geometry of Identity: Geometry-Anchored Instance Segmentation for Every Gaussian",
-          "url": "https://huggingface.co/papers/2612.33904",
-          "summary": "3D Gaussian Splatting delivers real-time, high-fidelity view synthesis but lacks explicit object-level decomposition, limiting its use in interactive applications requiring object manipulation. Existing methods address this by attaching learnable identity features to Gaussians and optimizing them through rendered 2D masks. However, this rendering-based formulation ties object identity to image-space supervision rather than complete 3D object structure, leaving occluded, partially visible and interior Gaussians poorly constrained. We introduce GAIN-GS (Geometry-Anchored INstance segmentation for Gaussian Splatting), a framework that reformulates 3D instance segmentation as a direct, in-scene Gaussian classification problem. First, a median-depth pixel-to-Gaussian correspondence anchors 2D mask evidence to the object surface. Second, the explicit Gaussians serve as cross-view anchors that align inconsistent mask identities and accumulate multi-view support into per-Gaussian labels. Finally, an in-scene classifier infers consistent identities for under constrained Gaussians. To directly evaluate 3D volumetric completeness, we score instance identities at the Gaussian level rather than only through rendered masks. Across challenging benchmarks, our method achieves superior per-Gaussian classification while also improving conventional mIoU and Panoptic Quality.",
-          "pubDate": "2026-12-20T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "dc3f324eedf7e56cb728496d46f4991dbef168621e076d3f6cb72e6d774252cf",
-          "sourceId": "hf_papers",
-          "title": "Session Master Kit: Running a Long-Lived Autonomous Loop",
-          "url": "https://huggingface.co/papers/2612.39690",
-          "summary": "Coding agents based on large language models (LLMs) can work for hours, but a session ends or is summarized when its context window is full, and every later request processes the text in the window again. This paper presents Session Master Kit, an open-source coordination kit that keeps an autonomous loop of such agents running across many sessions. One long-lived master session plans and reviews, worker agents from several providers implement the changes, and one human decides. First, decisions persist: tasks, questions, and answers live in an append-only ledger, and a hook can hold compaction back while the master's handover note is out of date. Second, token use is managed through context limits, a short start load, a search index, and model tiers. One developer used the kit in four projects; 1,409 of the 1,498 tasks in the ledger were done at the time of the snapshot. Between two recorded periods, the average context per request of the main sessions fell from about 380k to 185k tokens. With the routine functions automated, a single master session coordinated several projects side by side. In recorded lookups, the index returned 19% less text than the first step of the agents' own text search for documentation and 61% less for code. A separate reviewer agent reported 331 candidate faults and missing tests in the first rounds of 21 review jobs, before release; in a blind trial, single reviews found more than one joint review.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "eed078b5490c1f866c801d09e6697c126dae336e85547b015ff7f17fdb327bd1",
-          "sourceId": "hf_papers",
-          "title": "WebsiteBench: Can AI Agents Rebuild Websites Through Browser Exploration?",
-          "url": "https://huggingface.co/papers/2612.39766",
-          "summary": "Can AI agents rebuild a website simply by interacting with it? We introduce WebsiteBench, a benchmark of 70 full-stack websites built and reviewed by experts. In each task, an agent has 16 hours to explore a reference website through a browser and build an offline replica that matches its appearance and behavior. The agent can revisit the reference website throughout development but has no access to its source code. We evaluate reconstructions using 46,916 hidden tests covering page responses, visual fidelity, multi-step interactions, and state persistence across restarts. Across eight frontier models, overall test pass rates range from 7.3% to 26.1%. The best-performing model, Claude Opus 5.5, passes 71.2% of tests for individual page responses but only 21.8% of tests for interactive workflows. Our trajectory analysis reveals three failure modes: (1) underexploration, (2) failure to implement observed behavior, and (3) early stopping despite substantial time remaining. Agents fail to reproduce 89.7% of the stateful workflows they explore on the reference websites. In a separate experiment on 18 websites, providing Grok 4.6 with human exploration traces increases its mean per-site score from 2.8% to 9.8%. These findings suggest that both discovering how a website works and translating that understanding into working code remain significant challenges for current AI agents. Code and data are available on the project page: https://website-bench.com/",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "f0773b564b5f7f91873cd4f0c85fc63d5d15b827d68bbef7c9cb25d0048b35a8",
-          "sourceId": "hf_papers",
-          "title": "Concentrated Gradients Amplify Forgetting: Dominant-direction Projection for Continual Multimodal Learning",
-          "url": "https://huggingface.co/papers/2612.32044",
-          "summary": "Multimodal Large Language Models (MLLMs) trained on sequential tasks suffer from catastrophic forgetting. We study this problem in LoRA-based multimodal continual instruction tuning. By analyzing the diagonal Fisher information of LoRA parameters, we find that forgetting is amplified not merely by shared high-sensitivity parameters across tasks, but by the concentration of updates on those shared parameters, i.e., some tasks distribute their change uniformly across parameters, while others pack most of it into a narrow subset, causing disproportionate interference on the parameters that prior tasks depend on. We further observe that this concentration manifests in the dominant directions of recent gradients. Based on this insight, we propose Dominant-direction Gradient Projection (DiGPro), which maintains a short buffer of recent gradient directions, extracts their dominant subspace with adaptive rank selection, and attenuates the parallel component for each optimizer step. Crucially, DiGPro requires no prior-task data or stored subspaces, operating on the current gradient history. Experiments on cross-modal and vision-centric continual learning benchmarks show DiGPro consistently reduces forgetting and attains competitive final results. Project repository: https://github.com/AMAP-ML/DiGPro.",
-          "pubDate": "2026-12-18T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "ecb6055794ace85589f63e197ce72e78e58d598be92acbae0aaeb1e98e81cf13",
-          "sourceId": "hf_papers",
-          "title": "What Attention Attends to in Hyperbolic PDE Operator Learning with PITT",
-          "url": "https://huggingface.co/papers/2612.39322",
-          "summary": "Transformers such as the Physics-Informed Token Transformer (PITT) are increasingly applied to time-dependent PDEs, yet what their attention actually does, or whether it is even used, is rarely tested. Attention maps offer only correlational evidence: a model can achieve comparable accuracy while ignoring attention. We therefore intervene directly on the attention mechanism of a lightweight grid-token variant of PITT on inviscid Burgers and variable-coefficient linear advection, testing whether it performs characteristic backtracking, that is, attending upstream along the characteristic line. On multi-jump Burgers, blocking attention to the characteristic key set raises the L_1 error 57--263times more than blocking a mass-matched control, and the attended offset correlates with the backtracking displacement (Spearman ρ=+0.608pm0.091 over three seeds). Tracking is however bounded: on single Riemann problems it is partial, with causal dependence but contracted offset magnitude. On single Riemann problems we rule out a diagnostic artifact, but the residual contraction remains unattributed. On variable-coefficient advection it is strong at large gaps but reverses sign at short gaps; under the pre-registered criterion the overall verdict is negative. Moreover, attention does not reduce error relative to a parameter-matched convolution: the learned model nearly matches the convolution control in L_1 on Burgers. The contribution is given as a causal, scenario- and gap-bounded account of characteristic-line backtracking rather than an accuracy gain.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "443d15c1d72defcdf43d34ae93aedeb528e4bd256f043f3200215a954a1d334c",
-          "sourceId": "hf_papers",
-          "title": "EmbodiGrade: Benchmarking Embodied Generalization from Lab Skills to Real-World Works",
-          "url": "https://huggingface.co/papers/2612.34004",
-          "summary": "Scalable pretraining and self-improvement of foundation models are promising approaches to embodied generalization, but current benchmarks rely on abundant task-specific fine-tuning that may mask or even harm generalization. In this work, we decompose embodied generalization into 10 controlled dimensions and introduce EmbodiGrade with three evaluation tracks for few-shot, zero-shot, and in-context learning (ICL). EmbodiGrade includes 568 laboratory tasks (EmbodiGrade-Lab) and 50 real-world work tasks (EmbodiGrade-Real), 95 of them demonstrated, spanning 45 actions over 416 objects, derived from real human activities to help embodied intelligence transfer from the laboratory to the real-world works. In the few-shot track, we fine-tune models on 10 human demonstrations for each of 95 tasks. The zero-shot track provides no demonstrations. In the ICL track, the model observes one human or robot demonstration at test time without updating its parameters. Beyond success rate, EmbodiGrade measures safety score, execution quality, latency, and Inertia-Weighted Displacement Error (IWDE), an open-loop metric that matches closed-loop model rankings with a Pearson correlation of above 0.90 on both simulation and real-robot datasets. Evaluating 21 models in controlled generalization settings, EmbodiGrade-Lab identifies new object positions and actions as the most challenging dimensions, whereas background, camera, and embodiment perturbations are handled comparatively well. EmbodiGrade-Real shows that real-world tasks remain demanding for VLM agents in terms of completion, safety and efficiency. Further, we verify the validity of human-data scaling, whose gains come from visual supervision together with data curation to enlarge the data pool from lower-quality data.",
-          "pubDate": "2026-12-20T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "74dce8b185838485290d42cbd26e8a05601e81464a2911ad84497c57b3a6ee69",
-          "sourceId": "hf_papers",
-          "title": "Memor: Scaling Flexible Memory Decoding for Spatial Intelligence",
-          "url": "https://huggingface.co/papers/2612.38632",
-          "summary": "Models for spatial intelligence are largely built per task, yet they share one computation: they encode images into a latent scene memory and read it out. Since many of these tasks depend on camera motion and metric 3D structure, we ask: can pose and geometry pretraining alone produce one memory that serves them all? We answer with Memor, in which any task can read the same memory with its own queries, ranging from 3D points and camera rays to language and noisy tokens for generation. The same weights build the memory offline over all views or online as views arrive. Memor keeps improving with model and data scale: at 6B parameters it is the most accurate feed-forward reconstruction model offline and online and, without bundle adjustment, matches or outperforms SfM on up to 2,048 views. We freeze the backbone and train only the task decoders, using a small fraction of the pretraining GPU-hours. They rival or outperform specialized methods in 4D tracking, 3D language grounding, robot navigation, and static plus dynamic novel view synthesis. All four tasks improve as the backbone sees more images during pretraining. We will release the model, benchmarks, and training recipe.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "30922b961b7514bf6f9f793e555b4135ff37c5584ee790f958264b91a1533af0",
-          "sourceId": "hf_papers",
-          "title": "Video Editing is a Coding Problem: Editing Videos via 3D Scene Programs",
-          "url": "https://huggingface.co/papers/2612.39604",
-          "summary": "Instruction-guided video editing requires modifying target content while preserving unrelated structure and motion across time. Existing methods edit directly in pixel or latent space, packing 3D geometry, physical dynamics, and multi-step planning implicitly into neural weights. As a result, they struggle under viewpoint changes, physics-grounded edits, and multi-instruction edits, and leave errors hard to inspect or fix. In contrast, our core idea is to shift video editing from pixels to executable 3D scene code. Because code is structured, exact to compute, and the native language of modern LLM coding agents, this interface unlocks long-horizon planning, geometric computation, and physics simulation with no video-editing training. We build a two-loop editing workflow driven by general coding agents. A reconstruction agent first lifts a source video into a reusable 3D scene program. In the inner loop, an editing agent rapidly tests and refines the 3D scene code and edits the first frame as needed, without costly video generation. In the outer loop, the agent evaluates the generated video against the editing instruction and uses visual feedback to guide further revisions in the inner loop. Ours ranks first among general-purpose video editors on all four public benchmarks, which test instruction following, compositional editing, reasoning, and physical consistency.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "a41517a1b37cea16ad4c920075c8178cdcf173bf3fe45c12388af11eca604396",
-          "sourceId": "hf_papers",
-          "title": "See2Work: Benchmarking Working Agents in Realistic Visual Workspaces",
-          "url": "https://huggingface.co/papers/2612.39200",
-          "summary": "AGI holds the promise of freeing people from the burden of work. Working agents offer a path toward that goal, but real work demands more than interpreting a single input or generating a fluent response. Agents must reconcile multiple materials, carry decisions across stages, and produce structured deliverables that satisfy professional requirements. We introduce See2Work, a benchmark of 120 visual working tasks across nine occupational domains and 24 scenarios. The tasks connect observations from images and videos to professional judgments and usable work products. Our construction pipeline begins with occupational demands, assembles realistic workspaces, and inspects their materials to build evidence maps. These maps ground task design, public queries, and grading rubrics, with human review of the evidence, assignments, and assessment criteria. Each task also provides a production skill tailored to its workflow. Evaluation focuses on final artifacts through validity checks, content assessment, and dual-agent verification of functionality, with independent adjudication by a stronger model when judgments disagree. Across nine model-harness configurations, rubric pass rates range from 46.3% to 68.9%, while only 2.5% to 11.7% of tasks satisfy every criterion. These results reveal a substantial gap between partial fulfillment and complete delivery of professional work.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "8adbf366a1160762d8aa9d8b19a08cd4783f3373bb3c4fe9b2215d2dece9a52b",
-          "sourceId": "hf_papers",
-          "title": "JevBot: Embodied Decision Models as Efficient Robot-Use Agents",
-          "url": "https://huggingface.co/papers/2612.38446",
-          "summary": "Robot-use agents (RUAs) operate a robot in the way that computer-use agents operate a computer: a vision-language model observes the camera images and decides the next move. However, recent RUAs reason for thousands of tokens before every move, so a single round takes seconds even on a datacenter GPU. We present JevBot, an RUA built on a decision model that generates no text: in each round, it answers eight choice questions about the next keyframe of the arm in one forward pass, and a motion planner moves the arm there. To train a model that does not reason, we introduce robot-use reinforcement learning (RURL): after supervised training on keyframes from demonstrations, the model learns from its own rollouts in simulation with a binary task reward. On RLBench-18, JevBot reaches 59.1% success at 0.331 s per round on one A800, and on a real robot it succeeds in 100 of 120 trials without any real-robot data.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "8f44c81f3060e18b02620e504e48c057c1f60b20fec3b57bc718b816c7df8a26",
-          "sourceId": "hf_papers",
-          "title": "Motion-Equivariant Pseudo-Video Augmentation: Video-Style Generalization from a Single Static Polyp Dataset",
-          "url": "https://huggingface.co/papers/2612.39286",
-          "summary": "Endoscopic polyp segmentation models are commonly trained as still-image segmenters, yet their clinical deployment faces video-style failures caused by camera displacement, motion blur, transient defocus, and quality fluctuation. Static augmentation can diversify appearances, but it still treats each manual mask as an isolated supervision event. We propose MEPVA, a motion-cued pseudo-video augmentation framework that turns one static image-mask pair into a short mask-consistent episode with controlled inter-frame displacement and motion-coupled degradation. Because the dominant displacement is known from the generator, the model can be trained with an explicit mask-propagation objective rather than relying on noisy estimated flow or real video annotation. The learned model remains an ordinary single-frame segmenter at test time, adding no parameters, temporal memory, optical-flow module, or multi-frame inference cost. Trained only on Kvasir-SEG and evaluated zero-shot on external polyp benchmarks, MEPVA improves degraded-set Dice from 0.652 with AugMix to 0.725 under three-seed SegFormer-B0 experiments, with consistent gains across multiple backbones. Under data scarcity, MEPVA remains effective with only 12.5% of the training images, supporting the view that pseudo-video episodes amortize scarce static annotations into richer motion-structured supervision. Ablations show that episode generation is the main source of robustness, while correct displacement cues provide targeted benefit on video-derived evaluation and expose a trade-off between context invariance and temporal consistency in augmentation design. Code is available at https://github.com/ReaganWu/MEPVA",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "796cc33ba9aa9f30d5b2901e18d6e104a474c15e112350b9c4826f4976194b5a",
-          "sourceId": "hf_papers",
-          "title": "Memory as Program: Should Agents Run Their Experience Instead of Rereading It?",
-          "url": "https://huggingface.co/papers/2612.38570",
-          "summary": "Memory allows LLM agents to carry experience from past interactions into new situations, where earlier successes and failures can inform their decisions. Yet many systems supply retrieved memories as context, leaving their influence on action selection to the model's interpretation. Memory used this way remains advisory, suggesting what to do without explicitly determining action admissibility or candidate values. We introduce Memory as Program (MemAP), a framework that expresses an agent's control policy through executable programs configured by accumulated experience. MemAP exposes memory traces through a programmable symbolic interface, allowing executable programs to compare their decision contexts and use the associated feedback. During execution, these programs retrieve transferable experience, compute return-grounded action values, and enforce admissibility constraints, using novelty to guide exploration when return support is insufficient. Interaction feedback updates MemAP's program state, revising where stored experience applies and how it influences subsequent decisions while leaving program definitions fixed. On WebArena, MemAP achieves 61.9% success with GPT-4o, outperforming the evaluated memory-based baselines in overall success, and reaches 68.7% with GPT-5. Ablations also show that executing the same experience outperforms contextual reuse and that program-state adaptation further improves success. MemAP also better preserves transferable-precedent retrieval as memory grows, achieving twice A-MEM's Hit@5 at the largest tested scale, and reuses fixed source-site memory on held-out real-world websites with higher success and shorter successful trajectories than A-MEM. Code is available at https://github.com/MemoryAsProgram/MemAP-code.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "6344ebc1f7fffb077f9b065a0240f3d8ee8e820670ac35d5f12f14771fbb99c2",
-          "sourceId": "hf_papers",
-          "title": "Parallelizing Flows for One-Pass Action Generation",
-          "url": "https://huggingface.co/papers/2612.37079",
-          "summary": "Flow-based robot policies generate high-quality actions, yet iterative denoising bottlenecks their closed-loop responsiveness. Existing methods accelerate generation by reducing computation, sacrificing either generality or quality. We instead scale test-time computation within a single forward pass, denoising multiple timesteps in parallel. Such parallelism, however, conflicts with the sequential nature of denoising. Our key insight is to amortize the sequential denoising process across replanning steps, enabling the parallel computation of successive action chunks within each forward pass. In this paper, we present OneFlow, a universal framework for one-pass action generation of any pretrained flow-based robot policy. Specifically, OneFlow maintains a rolling pipeline of action chunks at staggered noise levels. At each replanning step, it advances the chunks in parallel with a single forward pass, fully denoising the final chunk for execution. As execution progresses, OneFlow introduces streaming alignment to slide the chunks along the advancing action horizon and parallel reconstruction to update them with the latest observation. To further accelerate inference, we introduce a system-level execution engine optimized for our parallel denoising pipeline. Experiments on RoboTwin, SimplerEnv, and RoboMimic demonstrate that OneFlow matches or exceeds multi-step task performance with a single forward pass across flow-matching policies, vision--language--action models, and world action models. With the execution engine, OneFlow+ delivers up to 30times end-to-end action-generation speedups relative to native implementations, reducing latency to 9.77 ms for GR00T N1.7 and 16.62 ms for Fast-WAM.",
-          "pubDate": "2026-12-21T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "06b02c79d805ee41576162d3f5eb337c670e1375e9435e4934d80451f71b78b8",
-          "sourceId": "hf_papers",
-          "title": "The Geometry of Action-Induced Change in World Models",
-          "url": "https://huggingface.co/papers/2612.39633",
-          "summary": "World models (WMs) for visual planning must retain rich state information to distinguish physical configurations while predicting the effects of thousands of candidate actions efficiently. We show that these two requirements need not share the same dimensionality. Counterfactual simulator probes across four visual control benchmarks reveal that immediate action-induced latent responses are locally low-dimensional even when states are high-dimensional, and that the dominant response subspaces rotate across physical configurations. Motivated by this geometry, we introduce the Locally Linear WM (L^2WM), which preserves the full latent state through a residual connection while factoring each transition into a history-conditioned low-rank update subspace and an action-dependent coordinate mixer. This separation lets candidate actions be encoded in parallel without discarding recurrent state updates. Across four benchmarks, L^2WM reaches 93.3% average planning success across three seeds, improving on LeWM by 10.0 percentage points while cutting mean planning latency by a factor of 9.66. Holding the learned update subspace fixed along a rollout lowers planning success by 5.9 percentage points and degrades multi-step action ranking. The local geometry of action-induced change thus offers a practical principle for designing fast, accurate WMs.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "ea7eab9c28cad131e5f2171b3e72ce392335a61270cf15a6fb7c30fdc760e07d",
-          "sourceId": "hf_papers",
-          "title": "SegScale: Exploring Scaling Laws for Generalizable Medical Image Segmentation",
-          "url": "https://huggingface.co/papers/2612.39464",
-          "summary": "Medical image segmentation involves outlining structures across diverse imaging modalities and organs. Existing approaches often rely on task-specific networks or dedicated mask decoders to predict whether each pixel belongs to the target. We found that tracing a boundary one point at a time naturally aligns with the autoregressive generation of large language models. We developed SegScale, a vision-language model that takes an image and a text prompt as input and generates the target's boundary coordinates directly as text. Training and evaluation spanned 270 datasets across 12 imaging modalities. During the training stage, we used 3.62 million images with 16.15 million annotations drawn from 246 datasets after filtering and deduplication. We tested SegScale on 774,619 image-target pairs from 34 public subsets, 77 internal subsets and 24 external datasets. Our results suggest that larger models and more training data improve segmentation performance. We improved mask overlap through reinforcement learning and visualised how the model's attention shifted as it traced each boundary. SegScale demonstrated strong segmentation performance across all three benchmarks. By framing segmentation as next-token prediction, SegScale offers a simple and effective way to make segmentation a native capability of vision-language models, enabling it to benefit directly from advances in training, post-training and inference within the rapidly evolving large language model ecosystem.",
-          "pubDate": "2026-12-22T19:00:00.000Z",
-          "extraSourceIds": []
         }
       ]
     },
     "arxiv_ai": {
       "sourceId": "arxiv_ai",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.922743Z",
+      "updatedAt": "2026-12-25T16:08:56.144153Z",
       "error": null,
       "items": [
         {
@@ -2479,7 +2479,7 @@
     "arxiv_cl": {
       "sourceId": "arxiv_cl",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.922875Z",
+      "updatedAt": "2026-12-25T16:08:56.144398Z",
       "error": null,
       "items": [
         {
@@ -2847,7 +2847,7 @@
     "arxiv_lg": {
       "sourceId": "arxiv_lg",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.922936Z",
+      "updatedAt": "2026-12-25T16:08:56.144501Z",
       "error": null,
       "items": [
         {
@@ -3215,7 +3215,7 @@
     "techcrunch_ai": {
       "sourceId": "techcrunch_ai",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:30.922986Z",
+      "updatedAt": "2026-12-25T16:08:56.144563Z",
       "error": null,
       "items": [
         {
@@ -3403,14 +3403,14 @@
     "venturebeat_ai": {
       "sourceId": "venturebeat_ai",
       "status": "error",
-      "updatedAt": "2026-12-25T08:47:31.056776Z",
+      "updatedAt": "2026-12-25T16:08:56.337655Z",
       "error": "Exception: HTTP 429 for https://venturebeat.com/category/ai/feed",
       "items": []
     },
     "mittr_ai": {
       "sourceId": "mittr_ai",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:31.163321Z",
+      "updatedAt": "2026-12-25T16:08:56.480892Z",
       "error": null,
       "items": [
         {
@@ -3508,7 +3508,7 @@
     "marktechpost": {
       "sourceId": "marktechpost",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:31.163499Z",
+      "updatedAt": "2026-12-25T16:08:56.481169Z",
       "error": null,
       "items": [
         {
@@ -3605,9 +3605,9 @@
     },
     "hn_ai": {
       "sourceId": "hn_ai",
-      "status": "ok",
+      "status": "stale",
       "updatedAt": "2026-12-25T08:47:31.163542Z",
-      "error": null,
+      "error": "Exception: HTTP 502 for https://hnrss.org/newest?q=AI",
       "items": [
         {
           "id": "7bf9cb263a163d99168d47fae7e543bbe3fb068a47ba1539cdf6c1b2a4bb7c5c",
@@ -3793,9 +3793,9 @@
     },
     "hackernews": {
       "sourceId": "hackernews",
-      "status": "ok",
+      "status": "stale",
       "updatedAt": "2026-12-25T08:47:31.163578Z",
-      "error": null,
+      "error": "Exception: HTTP 502 for https://hnrss.org/frontpage?count=30",
       "items": [
         {
           "id": "56596db99c2e4ceb2b98c6aceee568bf33f714c3da7dd2c641a88115e878c4ae",
@@ -4072,54 +4072,9 @@
     "producthunt": {
       "sourceId": "producthunt",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:31.164652Z",
+      "updatedAt": "2026-12-25T16:08:56.482763Z",
       "error": null,
       "items": [
-        {
-          "id": "296f66ba2bd1030f96fdb62538ad8e57e5bf0682adae1e341a27d2471d5681f4",
-          "sourceId": "producthunt",
-          "title": "Apps in ElevenCreative",
-          "url": "https://www.producthunt.com/products/elevencreative-by-elevenlabs",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ea0dcd3d7d6399994435716e5259546f45ce22d58255757a54f5a04212286515",
-          "sourceId": "producthunt",
-          "title": "Pop Site",
-          "url": "https://www.producthunt.com/products/pop-site",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "7f84ba0686f9423a35c27a4cbb688dc4e6039bef2eac3ee81ab258b2c0415a5b",
-          "sourceId": "producthunt",
-          "title": "Neutrino-2",
-          "url": "https://www.producthunt.com/products/neutrino-2",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "7cdc1e33e608470b8065732cd725665d179e8d47b52a20979084a7fed3d3f2fe",
-          "sourceId": "producthunt",
-          "title": "Bun 1.5",
-          "url": "https://www.producthunt.com/products/bun-4",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "4b5ec232ec74f9d48fcf9991c0e55d571fc33aacac23cfc27078c7aead0b72c9",
-          "sourceId": "producthunt",
-          "title": "Hunted Space 3",
-          "url": "https://www.producthunt.com/products/hunted-space",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
         {
           "id": "55ab027ca057b03318ce10c05ef4b0bdaa745b69ee41978784ef5ad3161e8717",
           "sourceId": "producthunt",
@@ -4130,73 +4085,10 @@
           "extraSourceIds": []
         },
         {
-          "id": "81b1b9f054090d201c5f2d0db676d73b886880a957524b43871951460f2226de",
-          "sourceId": "producthunt",
-          "title": "LangChain raven-1",
-          "url": "https://www.producthunt.com/products/langchain",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c87fd25e58a1ab91dc39e46d43b817cbce689b09e8da398cd3fe895f4cf7da21",
-          "sourceId": "producthunt",
-          "title": "Pushary",
-          "url": "https://www.producthunt.com/products/pushary",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "759181993c06022f16ade29a9560ea84e7ca044072fd536ed3887814734a6e45",
-          "sourceId": "producthunt",
-          "title": "Comilla",
-          "url": "https://www.producthunt.com/products/comilla",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "acb8624d761b9d9c1251496489d5e4fc90d9fe1c9b2c35e3a4fc798ec377d064",
-          "sourceId": "producthunt",
-          "title": "Vercel Drives",
-          "url": "https://www.producthunt.com/products/vercel",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
           "id": "498f1b771146ab6aa843f8c2ec7568f8df0753d3766e42e57f13825bb507d77f",
           "sourceId": "producthunt",
           "title": "Airgen",
           "url": "https://www.producthunt.com/products/airgen",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c72f158f666fb36325d636e7d9e0b5611c7ddc03835232fdc71631f27c633d59",
-          "sourceId": "producthunt",
-          "title": "Sound Generation in ChatGPT and Codex",
-          "url": "https://www.producthunt.com/products/openai-o3-mini",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "0ed147f03a2d84f4558e025328afb03b8ae07dd5d395dd3b66772974f641112e",
-          "sourceId": "producthunt",
-          "title": "Creature Lab",
-          "url": "https://www.producthunt.com/products/creature-lab",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "512dd7309cd3a25132d666d8d09c334fdd0b6f99849b2e49872dfd45af78e9f1",
-          "sourceId": "producthunt",
-          "title": "Hey Mint",
-          "url": "https://www.producthunt.com/products/hey-mint",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4220,55 +4112,109 @@
           "extraSourceIds": []
         },
         {
-          "id": "b766ff8473a95527c4c778e328c4694381d21b3b195b6d2b43681a7d5200018e",
+          "id": "4b5ec232ec74f9d48fcf9991c0e55d571fc33aacac23cfc27078c7aead0b72c9",
           "sourceId": "producthunt",
-          "title": "Clips Collect",
-          "url": "https://www.producthunt.com/products/clips-collect",
+          "title": "Hunted Space 3",
+          "url": "https://www.producthunt.com/products/hunted-space",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "dad72a5c06debd2069e4ecefa73e0a2840f111de6ba80838ff2fc057067192c9",
+          "id": "7cdc1e33e608470b8065732cd725665d179e8d47b52a20979084a7fed3d3f2fe",
+          "sourceId": "producthunt",
+          "title": "Bun 1.5",
+          "url": "https://www.producthunt.com/products/bun-4",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "296f66ba2bd1030f96fdb62538ad8e57e5bf0682adae1e341a27d2471d5681f4",
+          "sourceId": "producthunt",
+          "title": "Apps in ElevenCreative",
+          "url": "https://www.producthunt.com/products/elevencreative-by-elevenlabs",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "93a85065014a73ae9f12e73e9051bfaf34934e92fffec1d669447ae7e8a0d320",
+          "sourceId": "producthunt",
+          "title": "Sound Generation in ChatGPT and Codex",
+          "url": "https://www.producthunt.com/products/chatgpt",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "acb8624d761b9d9c1251496489d5e4fc90d9fe1c9b2c35e3a4fc798ec377d064",
+          "sourceId": "producthunt",
+          "title": "Vercel Drives",
+          "url": "https://www.producthunt.com/products/vercel",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "759181993c06022f16ade29a9560ea84e7ca044072fd536ed3887814734a6e45",
+          "sourceId": "producthunt",
+          "title": "Comilla",
+          "url": "https://www.producthunt.com/products/comilla",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "0ed147f03a2d84f4558e025328afb03b8ae07dd5d395dd3b66772974f641112e",
+          "sourceId": "producthunt",
+          "title": "Creature Lab",
+          "url": "https://www.producthunt.com/products/creature-lab",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "512dd7309cd3a25132d666d8d09c334fdd0b6f99849b2e49872dfd45af78e9f1",
+          "sourceId": "producthunt",
+          "title": "Hey Mint",
+          "url": "https://www.producthunt.com/products/hey-mint",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "81b1b9f054090d201c5f2d0db676d73b886880a957524b43871951460f2226de",
+          "sourceId": "producthunt",
+          "title": "LangChain raven-1",
+          "url": "https://www.producthunt.com/products/langchain",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "7f84ba0686f9423a35c27a4cbb688dc4e6039bef2eac3ee81ab258b2c0415a5b",
+          "sourceId": "producthunt",
+          "title": "Neutrino-2",
+          "url": "https://www.producthunt.com/products/neutrino-2",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c87fd25e58a1ab91dc39e46d43b817cbce689b09e8da398cd3fe895f4cf7da21",
+          "sourceId": "producthunt",
+          "title": "Pushary",
+          "url": "https://www.producthunt.com/products/pushary",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "80ca00cee5bb14f0386a2e0da1944c3d247e722965b9fa5e9ce2319b658e27d7",
           "sourceId": "producthunt",
           "title": "Flights by The Weather Channel",
-          "url": "https://www.producthunt.com/products/flights-by-the-weather-channel",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "5c3306c3272a042f46626ba7faaec50f5a948c0d390637643caa7009854e92b6",
-          "sourceId": "producthunt",
-          "title": "21st",
-          "url": "https://www.producthunt.com/products/21st-dev-the-npm-for-design-engineers",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "91223699dfb22b56138cde18b944b8f325419b00cb357c184d2ae86a9af5a2b0",
-          "sourceId": "producthunt",
-          "title": "git.gp",
-          "url": "https://www.producthunt.com/products/git-gp",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "5260234d53a8e3e26eef98ca759a081d5cf7e1d8b943cf444bd36055a6414656",
-          "sourceId": "producthunt",
-          "title": "Roblox Build",
-          "url": "https://www.producthunt.com/products/roblox",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ca9c3e8b6209a686eb755ad93d90474d2037b66e5c202855879124f8b3db6d78",
-          "sourceId": "producthunt",
-          "title": "n8n Werk",
-          "url": "https://www.producthunt.com/products/n8n-io",
+          "url": "https://www.producthunt.com/products/the-weather-channel",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4283,46 +4229,19 @@
           "extraSourceIds": []
         },
         {
-          "id": "da19155628bad3c483c60e569acecebff15ca1b4aa2b025ea3531f94f68b3f55",
+          "id": "91223699dfb22b56138cde18b944b8f325419b00cb357c184d2ae86a9af5a2b0",
           "sourceId": "producthunt",
-          "title": "PlainReq",
-          "url": "https://www.producthunt.com/products/plainreq",
+          "title": "git.gp",
+          "url": "https://www.producthunt.com/products/git-gp",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "6cac9eef8bcc0733de4dc37944dfb91790a05ba2b760f626db4ead71bc2b8659",
-          "sourceId": "producthunt",
-          "title": "Prismfold",
-          "url": "https://www.producthunt.com/products/prismfold",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "3a2a8df6777d1dc1578d0e9732727a404b9a97428d081b7c2da5c4a272510b5d",
-          "sourceId": "producthunt",
-          "title": "Skylight",
-          "url": "https://www.producthunt.com/products/skylight-5",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "97636b6d4cc409e31336141e7bb2e008aab272000df745287ef3cbb858d292e8",
+          "id": "93a85065014a73ae9f12e73e9051bfaf34934e92fffec1d669447ae7e8a0d320",
           "sourceId": "producthunt",
           "title": "ChatGPT Dot for Meetings",
-          "url": "https://www.producthunt.com/products/openai",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "31af3cf5d49edae1677c667871d92a93d8a92883bd1a3dbfba6b4c2a83c931a6",
-          "sourceId": "producthunt",
-          "title": "OpenSurgery",
-          "url": "https://www.producthunt.com/products/opensurgery",
+          "url": "https://www.producthunt.com/products/chatgpt",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4337,6 +4256,42 @@
           "extraSourceIds": []
         },
         {
+          "id": "3a2a8df6777d1dc1578d0e9732727a404b9a97428d081b7c2da5c4a272510b5d",
+          "sourceId": "producthunt",
+          "title": "Skylight",
+          "url": "https://www.producthunt.com/products/skylight-5",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "ca9c3e8b6209a686eb755ad93d90474d2037b66e5c202855879124f8b3db6d78",
+          "sourceId": "producthunt",
+          "title": "n8n Werk",
+          "url": "https://www.producthunt.com/products/n8n-io",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "5c3306c3272a042f46626ba7faaec50f5a948c0d390637643caa7009854e92b6",
+          "sourceId": "producthunt",
+          "title": "21st",
+          "url": "https://www.producthunt.com/products/21st-dev-the-npm-for-design-engineers",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "31af3cf5d49edae1677c667871d92a93d8a92883bd1a3dbfba6b4c2a83c931a6",
+          "sourceId": "producthunt",
+          "title": "OpenSurgery",
+          "url": "https://www.producthunt.com/products/opensurgery",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
           "id": "2a324ac631ba6bdf60fe4c15f0a51d89262304d6f59e40ec6fc4329fd47ef607",
           "sourceId": "producthunt",
           "title": "Fastdive",
@@ -4346,19 +4301,82 @@
           "extraSourceIds": []
         },
         {
-          "id": "735dbea2d673e6f4776be651008fc01ba4a5106a56bcc16ca57eced31048879e",
+          "id": "6cac9eef8bcc0733de4dc37944dfb91790a05ba2b760f626db4ead71bc2b8659",
           "sourceId": "producthunt",
-          "title": "Snugward",
-          "url": "https://www.producthunt.com/products/snugward",
+          "title": "Prismfold",
+          "url": "https://www.producthunt.com/products/prismfold",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "c8d8f5f3e0faf1c815f4e01a16e04c024e5ef8d46fa0ffb0363ca66efc58acff",
+          "id": "5260234d53a8e3e26eef98ca759a081d5cf7e1d8b943cf444bd36055a6414656",
           "sourceId": "producthunt",
-          "title": "Mistral 5",
-          "url": "https://www.producthunt.com/products/mistral-7b",
+          "title": "Roblox Build",
+          "url": "https://www.producthunt.com/products/roblox",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "da19155628bad3c483c60e569acecebff15ca1b4aa2b025ea3531f94f68b3f55",
+          "sourceId": "producthunt",
+          "title": "PlainReq",
+          "url": "https://www.producthunt.com/products/plainreq",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b766ff8473a95527c4c778e328c4694381d21b3b195b6d2b43681a7d5200018e",
+          "sourceId": "producthunt",
+          "title": "Clips Collect",
+          "url": "https://www.producthunt.com/products/clips-collect",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "0d4c751a7b0637d03aef8651ce54e884b89fceb94f88b47ddeb6e872a0b08d26",
+          "sourceId": "producthunt",
+          "title": "Tesla Dive",
+          "url": "https://www.producthunt.com/products/tesla-dive",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "e296631b213495fa27da3119368b89f9346e4b24f6c2ea2648c95172f4229637",
+          "sourceId": "producthunt",
+          "title": "GentleMail",
+          "url": "https://www.producthunt.com/products/gentlemail",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "8130abba19576d0b61c7eaf1ebb598cb15dee481349104071950e60d5384da12",
+          "sourceId": "producthunt",
+          "title": "Things MCP",
+          "url": "https://www.producthunt.com/products/things",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "bb52be6a2661ba0db9783a03462b51f0ebdecb7a6ff336d6df94132b42f5f540",
+          "sourceId": "producthunt",
+          "title": "Statefold",
+          "url": "https://www.producthunt.com/products/statefold-2",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9055910e5076bbe8646cf659dc9a72aeb3f42339c8b9b675a63200027cc258ee",
+          "sourceId": "producthunt",
+          "title": "Claude 3D Builds",
+          "url": "https://www.producthunt.com/products/claude",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4368,6 +4386,24 @@
           "sourceId": "producthunt",
           "title": "SpareScope",
           "url": "https://www.producthunt.com/products/sparescope",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "6a44adafa5349117e640819cf547e070d520d21902ffe58d7f8c2c3f523d94be",
+          "sourceId": "producthunt",
+          "title": "Osaurus for iPhone and iPad",
+          "url": "https://www.producthunt.com/products/osaurus",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "4ecb19459eaa2b18d3a9612cdec70187babee8b7b5686bd3b5b3a861234d2cb2",
+          "sourceId": "producthunt",
+          "title": "Axiom MCP",
+          "url": "https://www.producthunt.com/products/axiomhq",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4391,46 +4427,10 @@
           "extraSourceIds": []
         },
         {
-          "id": "63e8a891f435f3ce7a420aa087d6c1ea4b6aeb33ff05ab786367d4ccd1f0170a",
+          "id": "15eaee6ce6367ae56d1336366dc4917388d6a8925640e7879c0da58e0ed4f2dc",
           "sourceId": "producthunt",
-          "title": "YoLearn Live Tutor",
-          "url": "https://www.producthunt.com/products/yolearn-voice-tutor",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "4ecb19459eaa2b18d3a9612cdec70187babee8b7b5686bd3b5b3a861234d2cb2",
-          "sourceId": "producthunt",
-          "title": "Axiom MCP",
-          "url": "https://www.producthunt.com/products/axiomhq",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "e296631b213495fa27da3119368b89f9346e4b24f6c2ea2648c95172f4229637",
-          "sourceId": "producthunt",
-          "title": "GentleMail",
-          "url": "https://www.producthunt.com/products/gentlemail",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "85e6af3957d576f275268ba1c6e9cc602cef911eeae19296c27a2c2cefef52f1",
-          "sourceId": "producthunt",
-          "title": "Cherrypick",
-          "url": "https://www.producthunt.com/products/cherrypick-2",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "f34bd7c87a592bbe720dfe9a6abda4814e6fab82393564e49d22703d47801ac6",
-          "sourceId": "producthunt",
-          "title": "TraceX",
-          "url": "https://www.producthunt.com/products/tracex",
+          "title": "Pubbles",
+          "url": "https://www.producthunt.com/products/pubbles",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4440,15 +4440,15 @@
     "github-trending-today": {
       "sourceId": "github-trending-today",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:31.164696Z",
+      "updatedAt": "2026-12-25T16:08:56.482834Z",
       "error": null,
       "items": [
         {
-          "id": "400a0c83a064461155bf2f812d18424b5af4f2b80ae5433ba2311ae3dd905d93",
+          "id": "a38bf533ff140f3870693415dcced641f36277f051d6445a50f948ae073dce1d",
           "sourceId": "github-trending-today",
-          "title": "nextlevelbuilder / ui-ux-pro-max-skill",
-          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
-          "summary": "An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.",
+          "title": "ccch1mneyyy / dsh-Go",
+          "url": "https://github.com/ccch1mneyyy/dsh-Go",
+          "summary": "dsh-go — DeepSeek Harness Claude Code Codex Antigravity等Agent装进口袋：手机本机运行，也能遥控你的电脑。",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4462,38 +4462,29 @@
           "extraSourceIds": []
         },
         {
-          "id": "6b7212cb7faa9754624514f81d52026805cf8c52c49a2614e3efb39742d1e3b5",
+          "id": "82a664b65409a1f0abd3d9b0a64225e76861a523972c08a4b3fd9e4234bac9cf",
           "sourceId": "github-trending-today",
-          "title": "google / skills",
-          "url": "https://github.com/google/skills",
-          "summary": "Agent Skills for Google products and technologies",
+          "title": "alibaba / open-code-review",
+          "url": "https://github.com/alibaba/open-code-review",
+          "summary": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "c3f7382694b3d1e7dd72ba11d147e1cfd7bf1596ff7c0560bba74c880340212f",
+          "id": "02adf7be5882d3ed44f89d96ced34afc3b77f172b5121913b459a65b90ada6c3",
           "sourceId": "github-trending-today",
-          "title": "NVIDIA / NOCA",
-          "url": "https://github.com/NVIDIA/NOCA",
-          "summary": "NVIDIA Open Computer Agent (NOCA): a computer-use agent and CLI for desktop, browser, and terminal workflows on isolated target machines.",
+          "title": "mlflow / mlflow",
+          "url": "https://github.com/mlflow/mlflow",
+          "summary": "The open source AI engineering platform for agents, LLMs, and ML models. MLflow enables teams of all sizes to debug, evaluate, monitor, and optimize production-quality AI applications while controlling costs and managing access to models and data.",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "b2c7a10014db21d523ee16e08df4550b9f462ab96edb5c913033f92a134bf4fc",
+          "id": "400a0c83a064461155bf2f812d18424b5af4f2b80ae5433ba2311ae3dd905d93",
           "sourceId": "github-trending-today",
-          "title": "earendil-works / pi",
-          "url": "https://github.com/earendil-works/pi",
-          "summary": "AI agent toolkit: unified LLM API, agent loop, TUI, coding agent CLI",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "99e5fb037d4807f9f933b40230d44959e08bf04a613b131f96d4d8700e22bc25",
-          "sourceId": "github-trending-today",
-          "title": "stablyai / orca",
-          "url": "https://github.com/stablyai/orca",
-          "summary": "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime.",
+          "title": "nextlevelbuilder / ui-ux-pro-max-skill",
+          "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+          "summary": "An AI skill that provides design intelligence for building professional UI/UX across multiple platforms.",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4507,74 +4498,20 @@
           "extraSourceIds": []
         },
         {
-          "id": "c05359da6d96599f7abe6843251ec681fdd07864ceaaaa52ff591f34fd05c270",
+          "id": "47298f3110ef002c6028ee9ceed5ddc50195c177b2d0ce582a4765a032e3faf6",
           "sourceId": "github-trending-today",
-          "title": "f / prompts.chat",
-          "url": "https://github.com/f/prompts.chat",
-          "summary": "f.k.a. Awesome ChatGPT Prompts. Share, discover, and collect prompts from the community. Free and open source — self-host for your organization with complete privacy.",
+          "title": "Gamer92000 / echo-dot-assist",
+          "url": "https://github.com/Gamer92000/echo-dot-assist",
+          "summary": "Turn Amazon Echos (Echo Dot 3, Echo Dot 2, Echo 2) into local Home Assistant voice satellites. Keeps Amazon's mic processing and wake word engine, replaces Alexa with a small C daemon speaking ESPHome or Wyoming. Multiroom music via Music Assistant, Bluetooth speaker and proxy, no cloud.",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "fb6a724f62e63836e1231b4ed41ef6c6f7771f4ff2b560523ef8b8ec43400953",
+          "id": "5bcb91a96972029faf6232da0a7149a9b953dce21532204a4481b48f092b270f",
           "sourceId": "github-trending-today",
-          "title": "hacksider / Deep-Live-Cam",
-          "url": "https://github.com/hacksider/Deep-Live-Cam",
-          "summary": "real time face swap and one-click video deepfake with only a single image",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "82a664b65409a1f0abd3d9b0a64225e76861a523972c08a4b3fd9e4234bac9cf",
-          "sourceId": "github-trending-today",
-          "title": "alibaba / open-code-review",
-          "url": "https://github.com/alibaba/open-code-review",
-          "summary": "Secure, fast, efficient, battle-tested at Alibaba's scale. Hybrid architecture code review tool: deterministic pipelines + LLM Agent, precise line-level comments, built-in multi-language ruleset (NPE, thread-safety, XSS, SQL injection), OpenAI & Anthropic compatible.",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "e7195032b6d132a5177392331e5d45986fc527d45f5eddec537240b22b6b1c83",
-          "sourceId": "github-trending-today",
-          "title": "BerriAI / litellm",
-          "url": "https://github.com/BerriAI/litellm",
-          "summary": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ff5709539c54454090bf093d67d29648cfe98b889d3f0e756ac86921513369a5",
-          "sourceId": "github-trending-today",
-          "title": "fastrepl / anarlog",
-          "url": "https://github.com/fastrepl/anarlog",
-          "summary": "Open-source, local-first AI notepad for private meetings. Bot-free, local SQLite, BYOK & native Rust/GPUI alternative to Granola.",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "59ce547eacd713b244a147f70e0c95e92348c2523a8caa0c8661a04eceb06a80",
-          "sourceId": "github-trending-today",
-          "title": "anthropics / skills",
-          "url": "https://github.com/anthropics/skills",
-          "summary": "Public repository for Agent Skills",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "b7ed3c4d3a654eda5236bbf0a5c9043d140f66636ba34fcb70e5a985daf2b2db",
-          "sourceId": "github-trending-today",
-          "title": "pingdotgg / t3code",
-          "url": "https://github.com/pingdotgg/t3code",
-          "summary": "The best way to control Claude Code, Codex and more from any computer or phone",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c026cf11848988f5c991a26fd769a7481585148f1f0e6dfd9fb98ddaf5234521",
-          "sourceId": "github-trending-today",
-          "title": "anthropics / sandbox-runtime",
-          "url": "https://github.com/anthropics/sandbox-runtime",
-          "summary": "A lightweight sandboxing tool for enforcing filesystem and network restrictions on arbitrary processes at the OS level, without requiring a container.",
+          "title": "ccch1mneyyy / dsh-TUI",
+          "url": "https://github.com/ccch1mneyyy/dsh-TUI",
+          "summary": "DSH's officially top-recommended TUI plugin — high performance, low overhead, cute pixel whale, smooth mouse interaction. One-command install via npm. / DSH 官方首推的 TUI 插件，高性能低占用，可爱像素鲸鱼，流畅鼠标交互，npm 一键安装",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4588,20 +4525,47 @@
           "extraSourceIds": []
         },
         {
-          "id": "59774fed410379e89bb5448eab1c9d9a486abf08f115d2c03bdf474699775b6b",
+          "id": "f3d0e29510ae813d45568626c75871ea9d1772fd1e56c74b23f1fbd605a54d6d",
           "sourceId": "github-trending-today",
-          "title": "Thysrael / Horizon",
-          "url": "https://github.com/Thysrael/Horizon",
-          "summary": "📡 Your own AI-powered news radar. Generates daily briefings in English & Chinese. | 用 AI 构建你专属的新闻雷达",
+          "title": "armanlife / arman-vpn-client",
+          "url": "https://github.com/armanlife/arman-vpn-client",
+          "summary": "Unofficial Firefox VPN client for Android, Windows, macOS, and Linux. Works with your Mozilla account.",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "47d6c59ce0e8e486fc10074471999abe14c33ee65161c93f23701f1d227baf9a",
+          "id": "17f5553d4e786809ba00fef5c2b319c04a0df074838d621a267e96b22c241c5b",
           "sourceId": "github-trending-today",
-          "title": "x119 / OpenIHU",
-          "url": "https://github.com/x119/OpenIHU",
-          "summary": "Take control of your Volvo.",
+          "title": "thesysdev / openui",
+          "url": "https://github.com/thesysdev/openui",
+          "summary": "The Open Standard for Generative UI",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "e7195032b6d132a5177392331e5d45986fc527d45f5eddec537240b22b6b1c83",
+          "sourceId": "github-trending-today",
+          "title": "BerriAI / litellm",
+          "url": "https://github.com/BerriAI/litellm",
+          "summary": "The fastest, litest AI Gateway. Rust core with Python SDK. Call 100+ LLM APIs in OpenAI (or native) format with cost tracking, guardrails, load balancing, and logging [Bedrock, Azure, OpenAI, Anthropic, OpenAI, VertexAI, vLLM, Nvidia NIM]",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9ea46325862ba54ef7a23b4cb4c172440f93ffea1342fc983d77dac62d53d60f",
+          "sourceId": "github-trending-today",
+          "title": "0x0funky / agent-sprite-forge",
+          "url": "https://github.com/0x0funky/agent-sprite-forge",
+          "summary": "Agent skills that turn a request into 2D game art: characters, moves, maps, and now whole games you can play in the browser.",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b7ed3c4d3a654eda5236bbf0a5c9043d140f66636ba34fcb70e5a985daf2b2db",
+          "sourceId": "github-trending-today",
+          "title": "pingdotgg / t3code",
+          "url": "https://github.com/pingdotgg/t3code",
+          "summary": "The best way to control Claude Code, Codex and more from any computer or phone",
           "pubDate": null,
           "extraSourceIds": []
         }
@@ -4610,7 +4574,7 @@
     "steam": {
       "sourceId": "steam",
       "status": "ok",
-      "updatedAt": "2026-12-25T08:47:34.314508Z",
+      "updatedAt": "2026-12-25T16:08:57.748008Z",
       "error": null,
       "items": [
         {
@@ -4618,7 +4582,7 @@
           "sourceId": "steam",
           "title": "Counter-Strike 2",
           "url": "https://store.steampowered.com/app/730/CounterStrike_2/",
-          "summary": "698,162",
+          "summary": "1,178,585",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4627,7 +4591,7 @@
           "sourceId": "steam",
           "title": "Dota 2",
           "url": "https://store.steampowered.com/app/570/Dota_2/",
-          "summary": "469,313",
+          "summary": "809,142",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4636,7 +4600,7 @@
           "sourceId": "steam",
           "title": "PUBG: BATTLEGROUNDS",
           "url": "https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/",
-          "summary": "393,420",
+          "summary": "751,473",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4645,16 +4609,7 @@
           "sourceId": "steam",
           "title": "Path of Exile 2",
           "url": "https://store.steampowered.com/app/2694490/Path_of_Exile_2/",
-          "summary": "267,230",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "22b96ee1ac9805205625b98baf2b6cf1016b1539dc951741d221e7bfba27e742",
-          "sourceId": "steam",
-          "title": "Bongo Cat",
-          "url": "https://store.steampowered.com/app/3419430/Bongo_Cat/",
-          "summary": "183,813",
+          "summary": "433,716",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4663,16 +4618,16 @@
           "sourceId": "steam",
           "title": "ROB RUN",
           "url": "https://store.steampowered.com/app/4262460/ROB_RUN/",
-          "summary": "120,533",
+          "summary": "285,225",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "3b8a75414260f5e514ca7178eae338728a2dad65ef5a066b7e209aad43f8f8e5",
+          "id": "22b96ee1ac9805205625b98baf2b6cf1016b1539dc951741d221e7bfba27e742",
           "sourceId": "steam",
-          "title": "Team Fortress 2",
-          "url": "https://store.steampowered.com/app/440/Team_Fortress_2/",
-          "summary": "105,739",
+          "title": "Bongo Cat",
+          "url": "https://store.steampowered.com/app/3419430/Bongo_Cat/",
+          "summary": "195,700",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4681,34 +4636,16 @@
           "sourceId": "steam",
           "title": "Apex Legends",
           "url": "https://store.steampowered.com/app/1172470/Apex_Legends/",
-          "summary": "90,997",
+          "summary": "148,595",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "3685ab197aa7543393776646700c11099c74fa8bba10349cc5f9c617e90698bd",
+          "id": "3b8a75414260f5e514ca7178eae338728a2dad65ef5a066b7e209aad43f8f8e5",
           "sourceId": "steam",
-          "title": "Wallpaper Engine",
-          "url": "https://store.steampowered.com/app/431960/Wallpaper_Engine/",
-          "summary": "84,794",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ef29f4fb16b4e17ff01de83a3ea0442b4c2a67c1d9997b39078830e1727dbf16",
-          "sourceId": "steam",
-          "title": "Crab Game",
-          "url": "https://store.steampowered.com/app/1782210/Crab_Game/",
-          "summary": "84,118",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "cca8cdfaf0e2f7db7ac31548f8e239796bb4ee573ee3c2424aed5d7d84be2f17",
-          "sourceId": "steam",
-          "title": "Slay the Spire 2",
-          "url": "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/",
-          "summary": "72,268",
+          "title": "Team Fortress 2",
+          "url": "https://store.steampowered.com/app/440/Team_Fortress_2/",
+          "summary": "127,734",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4717,25 +4654,25 @@
           "sourceId": "steam",
           "title": "Rust",
           "url": "https://store.steampowered.com/app/252490/Rust/",
-          "summary": "68,783",
+          "summary": "123,089",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "56e2f2f53bf24be6521b23086a00e6db514917796dfa013db36ac8c87526bc13",
+          "id": "3685ab197aa7543393776646700c11099c74fa8bba10349cc5f9c617e90698bd",
           "sourceId": "steam",
-          "title": "TBH: Task Bar Hero",
-          "url": "https://store.steampowered.com/app/3678970/TBH_Task_Bar_Hero/",
-          "summary": "60,390",
+          "title": "Wallpaper Engine",
+          "url": "https://store.steampowered.com/app/431960/Wallpaper_Engine/",
+          "summary": "107,749",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "aee1e1fab2de02946efa7da2987dd32da1873fc183c26083cde5dbab63393230",
+          "id": "cca8cdfaf0e2f7db7ac31548f8e239796bb4ee573ee3c2424aed5d7d84be2f17",
           "sourceId": "steam",
-          "title": "Stardew Valley",
-          "url": "https://store.steampowered.com/app/413150/Stardew_Valley/",
-          "summary": "59,551",
+          "title": "Slay the Spire 2",
+          "url": "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/",
+          "summary": "106,623",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4744,7 +4681,25 @@
           "sourceId": "steam",
           "title": "War Thunder",
           "url": "https://store.steampowered.com/app/236390/War_Thunder/",
-          "summary": "58,996",
+          "summary": "97,586",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "ef29f4fb16b4e17ff01de83a3ea0442b4c2a67c1d9997b39078830e1727dbf16",
+          "sourceId": "steam",
+          "title": "Crab Game",
+          "url": "https://store.steampowered.com/app/1782210/Crab_Game/",
+          "summary": "84,639",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "aee1e1fab2de02946efa7da2987dd32da1873fc183c26083cde5dbab63393230",
+          "sourceId": "steam",
+          "title": "Stardew Valley",
+          "url": "https://store.steampowered.com/app/413150/Stardew_Valley/",
+          "summary": "83,966",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4753,7 +4708,7 @@
           "sourceId": "steam",
           "title": "Warframe",
           "url": "https://store.steampowered.com/app/230410/Warframe/",
-          "summary": "53,690",
+          "summary": "79,727",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4762,7 +4717,7 @@
           "sourceId": "steam",
           "title": "AION 2",
           "url": "https://store.steampowered.com/app/3393110/AION_2/",
-          "summary": "52,731",
+          "summary": "79,683",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4771,25 +4726,7 @@
           "sourceId": "steam",
           "title": "Grand Theft Auto V Enhanced",
           "url": "https://store.steampowered.com/app/3240220/Grand_Theft_Auto_V_Enhanced/",
-          "summary": "52,497",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "b95792f43e4ee7bf5a1c2ae939f80b64eb2a10bd85e91e20b5c2819ea50bb54b",
-          "sourceId": "steam",
-          "title": "Limbus Company",
-          "url": "https://store.steampowered.com/app/1973530/Limbus_Company/",
-          "summary": "50,905",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "b2f598305ccfcd02ec393b28d0ebe9f20c55b0d03a174cd5b27f4e36e482db7b",
-          "sourceId": "steam",
-          "title": "Delta Force",
-          "url": "https://store.steampowered.com/app/2507950/Delta_Force/",
-          "summary": "47,416",
+          "summary": "72,859",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4798,34 +4735,7 @@
           "sourceId": "steam",
           "title": "Call of Duty®",
           "url": "https://store.steampowered.com/app/1938090/Call_of_Duty/",
-          "summary": "46,385",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "547babfbcb800ec42efdae7d1c7cdeaa27ad6180a3a313eb5e1b5195b1d63e85",
-          "sourceId": "steam",
-          "title": "VRChat",
-          "url": "https://store.steampowered.com/app/438100/VRChat/",
-          "summary": "45,365",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "6dace872c8f90bef245b7cc77d54f79154927700f2172736a6a0b287a8923fb3",
-          "sourceId": "steam",
-          "title": "Palworld",
-          "url": "https://store.steampowered.com/app/1623730/Palworld/",
-          "summary": "45,303",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "66b74aa26ea9caf669d4f1e47d6ab5df964c2c431907d9d9b39395cc30783a37",
-          "sourceId": "steam",
-          "title": "Marvel Rivals",
-          "url": "https://store.steampowered.com/app/2767030/Marvel_Rivals/",
-          "summary": "41,060",
+          "summary": "72,607",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4834,16 +4744,43 @@
           "sourceId": "steam",
           "title": "Grand Theft Auto V Legacy",
           "url": "https://store.steampowered.com/app/271590/Grand_Theft_Auto_V_Legacy/",
-          "summary": "39,398",
+          "summary": "65,665",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "19b81c365a6b49e5ef55eaa8b5b7de64a24e8ef63ae85eec8ce1c4dea1b87898",
+          "id": "b2f598305ccfcd02ec393b28d0ebe9f20c55b0d03a174cd5b27f4e36e482db7b",
           "sourceId": "steam",
-          "title": "Tom Clancy's Rainbow Six Siege",
-          "url": "https://store.steampowered.com/app/359550/Tom_Clancys_Rainbow_Six_Siege/",
-          "summary": "37,777",
+          "title": "Delta Force",
+          "url": "https://store.steampowered.com/app/2507950/Delta_Force/",
+          "summary": "64,789",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "56e2f2f53bf24be6521b23086a00e6db514917796dfa013db36ac8c87526bc13",
+          "sourceId": "steam",
+          "title": "TBH: Task Bar Hero",
+          "url": "https://store.steampowered.com/app/3678970/TBH_Task_Bar_Hero/",
+          "summary": "63,953",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "547babfbcb800ec42efdae7d1c7cdeaa27ad6180a3a313eb5e1b5195b1d63e85",
+          "sourceId": "steam",
+          "title": "VRChat",
+          "url": "https://store.steampowered.com/app/438100/VRChat/",
+          "summary": "62,880",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "6dace872c8f90bef245b7cc77d54f79154927700f2172736a6a0b287a8923fb3",
+          "sourceId": "steam",
+          "title": "Palworld",
+          "url": "https://store.steampowered.com/app/1623730/Palworld/",
+          "summary": "62,384",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4852,7 +4789,7 @@
           "sourceId": "steam",
           "title": "Cyberpunk 2077",
           "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
-          "summary": "37,213",
+          "summary": "58,950",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4861,25 +4798,25 @@
           "sourceId": "steam",
           "title": "Red Dead Redemption 2",
           "url": "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
-          "summary": "36,501",
+          "summary": "58,256",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "7501e13513955781190ee6022239d2947bdd240a74d356d4d06e149d5e10bbdc",
+          "id": "19b81c365a6b49e5ef55eaa8b5b7de64a24e8ef63ae85eec8ce1c4dea1b87898",
           "sourceId": "steam",
-          "title": "Don't Starve Together",
-          "url": "https://store.steampowered.com/app/322330/Dont_Starve_Together/",
-          "summary": "35,295",
+          "title": "Tom Clancy's Rainbow Six Siege",
+          "url": "https://store.steampowered.com/app/359550/Tom_Clancys_Rainbow_Six_Siege/",
+          "summary": "58,045",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "4ec076428aa2de784c928368ae3895bf58cbcbf37f57be18803f22cbd611e8d0",
+          "id": "f13a09442dc5d2e63ed32d55add8860367c1f9ddca5325de042295db89ab12c0",
           "sourceId": "steam",
-          "title": "NARAKA: BLADEPOINT",
-          "url": "https://store.steampowered.com/app/1203220/NARAKA_BLADEPOINT/",
-          "summary": "32,174",
+          "title": "EA SPORTS FC™ 27",
+          "url": "https://store.steampowered.com/app/4080220/EA_SPORTS_FC_27/",
+          "summary": "55,588",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4888,7 +4825,25 @@
           "sourceId": "steam",
           "title": "Dead by Daylight",
           "url": "https://store.steampowered.com/app/381210/Dead_by_Daylight/",
-          "summary": "31,825",
+          "summary": "55,198",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "66b74aa26ea9caf669d4f1e47d6ab5df964c2c431907d9d9b39395cc30783a37",
+          "sourceId": "steam",
+          "title": "Marvel Rivals",
+          "url": "https://store.steampowered.com/app/2767030/Marvel_Rivals/",
+          "summary": "53,151",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b95792f43e4ee7bf5a1c2ae939f80b64eb2a10bd85e91e20b5c2819ea50bb54b",
+          "sourceId": "steam",
+          "title": "Limbus Company",
+          "url": "https://store.steampowered.com/app/1973530/Limbus_Company/",
+          "summary": "52,876",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4897,34 +4852,25 @@
           "sourceId": "steam",
           "title": "Football Manager 27",
           "url": "https://store.steampowered.com/app/4530370/Football_Manager_27/",
-          "summary": "31,773",
+          "summary": "51,830",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "d295527da88530b8a7686fd0e3a0153a73082852dcbd8638d5149d93be355884",
+          "id": "44a2b45b9190376c7d20a892b5528811eda1232ac038bbff918e2cbc242f30de",
           "sourceId": "steam",
-          "title": "Left 4 Dead 2",
-          "url": "https://store.steampowered.com/app/550/Left_4_Dead_2/",
-          "summary": "30,230",
+          "title": "Spacewar",
+          "url": "https://steamcommunity.com/app/480",
+          "summary": "49,581",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "91775245e6c61f93cee2e4689d92b3a5c021382ff11767ce0eb80495a26c3908",
+          "id": "b0533802e00abfe7a0de256e0b704d58f12df159d2a57cce25f065b1add6f6cf",
           "sourceId": "steam",
-          "title": "Probably Stolen",
-          "url": "https://store.steampowered.com/app/4348910/Probably_Stolen_Cyberpunk_Shopkeeper_Sim/",
-          "summary": "30,047",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "204e88c0161e6f64f207c3fa5dedcbd5c74711f58abfc83301d843ddff34fb85",
-          "sourceId": "steam",
-          "title": "Terraria",
-          "url": "https://store.steampowered.com/app/105600/Terraria/",
-          "summary": "28,816",
+          "title": "Geometry Dash",
+          "url": "https://store.steampowered.com/app/322170/Geometry_Dash/",
+          "summary": "48,283",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4933,16 +4879,25 @@
           "sourceId": "steam",
           "title": "Project Zomboid",
           "url": "https://store.steampowered.com/app/108600/Project_Zomboid/",
-          "summary": "28,392",
+          "summary": "48,160",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "70e2c54c7accdb744f0304ce61d757e5e36d8cfa7e688f2e8244181a614e4017",
+          "id": "92ad8dc7209523f65472c1ad50c06b3c865e0cd6a712fe6387225ac871949ce6",
           "sourceId": "steam",
-          "title": "Mount & Blade II: Bannerlord",
-          "url": "https://store.steampowered.com/app/261550/Mount_Blade_II_Bannerlord/",
-          "summary": "28,012",
+          "title": "Euro Truck Simulator 2",
+          "url": "https://store.steampowered.com/app/227300/Euro_Truck_Simulator_2/",
+          "summary": "48,028",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "d295527da88530b8a7686fd0e3a0153a73082852dcbd8638d5149d93be355884",
+          "sourceId": "steam",
+          "title": "Left 4 Dead 2",
+          "url": "https://store.steampowered.com/app/550/Left_4_Dead_2/",
+          "summary": "45,902",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4951,25 +4906,34 @@
           "sourceId": "steam",
           "title": "Overwatch®",
           "url": "https://store.steampowered.com/app/2357570/Overwatch/",
-          "summary": "27,027",
+          "summary": "45,652",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "3369b3c2ae4e206a9f110f65201da10910c04277793a4e210dc4f5ae89e1b658",
+          "id": "7501e13513955781190ee6022239d2947bdd240a74d356d4d06e149d5e10bbdc",
           "sourceId": "steam",
-          "title": "Crosshair X",
-          "url": "https://store.steampowered.com/app/1366800/Crosshair_X/",
-          "summary": "26,907",
+          "title": "Don't Starve Together",
+          "url": "https://store.steampowered.com/app/322330/Dont_Starve_Together/",
+          "summary": "44,700",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "544f3d8f0dfe4a73e20999cf1ef4306bd99ad9727ed4bf929b37174a3c4fd316",
+          "id": "4ec076428aa2de784c928368ae3895bf58cbcbf37f57be18803f22cbd611e8d0",
           "sourceId": "steam",
-          "title": "ELDEN RING",
-          "url": "https://store.steampowered.com/app/1245620/ELDEN_RING/",
-          "summary": "26,855",
+          "title": "NARAKA: BLADEPOINT",
+          "url": "https://store.steampowered.com/app/1203220/NARAKA_BLADEPOINT/",
+          "summary": "44,630",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "ae70273187c0d5bd927f34c039107296c315416470a66bbaedb468ea888a8833",
+          "sourceId": "steam",
+          "title": "Hearts of Iron IV",
+          "url": "https://store.steampowered.com/app/394360/Hearts_of_Iron_IV/",
+          "summary": "44,608",
           "pubDate": null,
           "extraSourceIds": []
         }
