@@ -133,6 +133,7 @@ class NewsController extends Notifier<NewsState> {
   var _olderBusy = false;
   final _noOlder = <String>{};
   final _nextOlderPage = <String, int>{};
+  final _olderCaughtUp = <String>{};
 
   @override
   NewsState build() {
@@ -267,6 +268,27 @@ class NewsController extends Notifier<NewsState> {
   }
 
   Future<void> _loadOlderAll(NewsDatabase db, String key) async {
+    final catalog = state.catalog;
+    if (catalog != null) {
+      final pending = [
+        for (final source in catalog.sources)
+          if (_enabled.contains(source.id) &&
+              sourceServesOlderPages(source.type, source.id) &&
+              !_olderCaughtUp.contains(source.id))
+            source,
+      ];
+      final extra = await _fetchNextOlderPages(db, pending);
+      if (extra > 0) {
+        final target = _allDepth + extra > NewsDatabase.keptPerSource
+            ? NewsDatabase.keptPerSource
+            : _allDepth + extra;
+        _allDepth = target;
+        final loaded = await db.loadArticles(perSource: target);
+        _replaceRecords(loaded, sourceId: null);
+        _finishOlder(key, grew: true);
+        return;
+      }
+    }
     const cap = 80;
     if (_allDepth >= cap) {
       _finishOlder(key, grew: false);
@@ -289,11 +311,23 @@ class NewsController extends Notifier<NewsState> {
     final pageSize = source == null
         ? rssOlderPageSize
         : olderPageSizeFor(type: source.type, id: source.id, url: source.url);
-    if (before >= NewsDatabase.keptPerSource) {
+    final cap = source == null ? NewsDatabase.keptPerSource : NewsDatabase.keepFor(source.id);
+    if (before >= cap) {
       _finishOlder(key, grew: false);
       return;
     }
-    final target = before + pageSize > NewsDatabase.keptPerSource ? NewsDatabase.keptPerSource : before + pageSize;
+    if (source != null && sourceServesOlderPages(source.type, source.id) && !_olderCaughtUp.contains(sourceId)) {
+      final extra = await _fetchNextOlderPages(db, [source]);
+      if (extra > 0) {
+        final target = before + extra > cap ? cap : before + extra;
+        final loaded = await db.loadArticles(perSource: target, sourceId: sourceId);
+        _replaceRecords(loaded, sourceId: sourceId);
+        _finishOlder(key, grew: true);
+        unawaited(translatePending());
+        return;
+      }
+    }
+    final target = before + pageSize > cap ? cap : before + pageSize;
     final stored = await db.loadArticles(perSource: target, sourceId: sourceId);
     if (stored.length > before) {
       _replaceRecords(stored, sourceId: sourceId);
@@ -301,39 +335,38 @@ class NewsController extends Notifier<NewsState> {
       unawaited(translatePending());
       return;
     }
-    if (source == null || !sourceServesOlderPages(source.type, source.id)) {
-      _finishOlder(key, grew: false);
-      return;
-    }
-    final page = _nextOlderPage[sourceId] ?? nextOlderPageIndex(before, pageSize);
-    if (page < 1) {
-      _finishOlder(key, grew: false);
-      return;
-    }
-    final fetcher = SourceFetcher();
-    try {
-      final result = await fetcher.fetch(source, page: page);
-      if (result.status == 'error') {
-        if (state.loadingOlder) state = state.copyWith(loadingOlder: false);
-        return;
+    _finishOlder(key, grew: false);
+  }
+
+  /// One more page per source, starting at page 1 after the refresh screen.
+  /// Pages already saved from the last visit do not count as new, so the list
+  /// walks back through the missed days before it shows that older cache.
+  Future<int> _fetchNextOlderPages(NewsDatabase db, List<SourceDef> sources) async {
+    if (sources.isEmpty) return 0;
+    final known = await db.loadArticleIds();
+    final results = await _feeds.fetchDirect(
+      sources,
+      fetchOne: (source) {
+        final page = _nextOlderPage[source.id] ?? 1;
+        return fetchSourceAway(source, FetchClient.findProxy, page: page);
+      },
+    );
+    var extra = 0;
+    final fresh = <NewsItem>[];
+    for (final result in results) {
+      if (result.status == 'error') continue;
+      final page = _nextOlderPage[result.sourceId] ?? 1;
+      final added = [for (final item in result.items) if (known.add(item.id)) item];
+      if (added.isEmpty) {
+        _olderCaughtUp.add(result.sourceId);
+        continue;
       }
-      final known = {for (final rec in state.records) rec.item.id};
-      final fresh = [for (final item in result.items) if (!known.contains(item.id)) item];
-      if (fresh.isEmpty) {
-        _noOlder.add(key);
-        _finishOlder(key, grew: false);
-        return;
-      }
-      await db.upsertItems(fresh);
-      _nextOlderPage[sourceId] = page + 1;
-      final loaded = await db.loadArticles(perSource: target, sourceId: sourceId);
-      _replaceRecords(loaded, sourceId: sourceId);
-      _finishOlder(key, grew: loaded.length > before);
-      if (loaded.length <= before) _noOlder.add(key);
-      unawaited(translatePending());
-    } finally {
-      fetcher.client.close();
+      fresh.addAll(added);
+      _nextOlderPage[result.sourceId] = page + 1;
+      if (added.length > extra) extra = added.length;
     }
+    if (fresh.isNotEmpty) await db.upsertItems(fresh);
+    return extra;
   }
 
   void _replaceRecords(List<ArticleRecord> loaded, {required String? sourceId}) {
@@ -484,6 +517,7 @@ class NewsController extends Notifier<NewsState> {
     _translateTried.clear();
     _noOlder.clear();
     _nextOlderPage.clear();
+    _olderCaughtUp.clear();
     _allDepth = 40;
     if (state.loadingOlder || state.olderEndKey != null) {
       state = state.copyWith(loadingOlder: false, clearOlderEnd: true);
@@ -933,7 +967,10 @@ class NewsController extends Notifier<NewsState> {
     }
 
     try {
-      final client = FetchClient(timeout: const Duration(seconds: 20));
+      final client = FetchClient(
+        timeout: const Duration(seconds: 20),
+        connectionTimeout: const Duration(seconds: 8),
+      );
       try {
         final extracted = await fetchReadable(
           client,

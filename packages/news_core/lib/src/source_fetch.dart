@@ -43,7 +43,11 @@ class SourceFetcher {
         case SourceType.hot:
           items = await fetchNewsnow(client, source, page: page);
       }
-      final limit = source.type == SourceType.hfPapers ? 80 : rssOlderPageSize;
+      final limit = source.id == 'aihot'
+          ? aihotWindowCap
+          : source.type == SourceType.hfPapers
+              ? 80
+              : rssOlderPageSize;
       final capped = items.take(limit).toList();
       return SourceFetchResult(
         sourceId: source.id,
@@ -63,6 +67,12 @@ class SourceFetcher {
   }
 
   Future<List<NewsItem>> _rss(SourceDef source, {int page = 0}) async {
+    if (source.id == 'aihot' && page == 0) {
+      try {
+        final window = await aihotWindow(client, source);
+        if (window.isNotEmpty) return window;
+      } catch (_) {}
+    }
     if (source.id == 'jiqizhixin') {
       try {
         return await _jiqizhixin(source, page: page);
@@ -200,6 +210,9 @@ class SourceFetcher {
 }
 
 const rssOlderPageSize = 40;
+
+/// The public feed document only carries about a day. The items API keeps seven.
+const aihotWindowCap = 1200;
 const jiqizhixinOlderPageSize = 20;
 
 const olderHotSourceIds = {
@@ -300,6 +313,54 @@ DateTime? jiqizhixinTime(String raw) {
     int.parse(match.group(3)!),
     int.parse(match.group(4) ?? '0'),
     int.parse(match.group(5) ?? '0'),
+  );
+}
+
+Future<List<NewsItem>> aihotWindow(FetchClient client, SourceDef source) async {
+  final items = <NewsItem>[];
+  final seen = <String>{};
+  String? cursor;
+  for (var i = 0; i < 12 && items.length < aihotWindowCap; i++) {
+    final uri = Uri.https('aihot.news', '/api/v1/items', {
+      'mode': 'all',
+      'window': '7d',
+      'by': 'timeline',
+      'limit': '100',
+      'lang': 'zh',
+      if (cursor != null) 'cursor': cursor,
+    });
+    final json = await client.getJson(uri.toString(), headers: {'Accept': 'application/json'});
+    if (json is! Map) break;
+    final list = json['items'];
+    if (list is! List || list.isEmpty) break;
+    var added = 0;
+    for (final raw in list) {
+      if (raw is! Map) continue;
+      final item = aihotItemFromMap(source.id, raw);
+      if (item == null || !seen.add(item.id)) continue;
+      items.add(item);
+      added++;
+    }
+    final page = json['page'];
+    final next = page is Map ? '${page['nextCursor'] ?? ''}'.trim() : '';
+    final more = page is Map && page['hasMore'] == true;
+    if (!more || next.isEmpty || added == 0) break;
+    cursor = next;
+  }
+  return items;
+}
+
+NewsItem? aihotItemFromMap(String sourceId, Map raw) {
+  final links = raw['links'];
+  final url = links is Map ? '${links['aihot'] ?? ''}'.trim() : '';
+  final title = '${raw['title'] ?? ''}'.trim();
+  if (url.isEmpty || title.isEmpty) return null;
+  return makeItem(
+    sourceId: sourceId,
+    title: title,
+    url: url,
+    summary: '${raw['summary'] ?? ''}'.trim(),
+    pubDate: DateTime.tryParse('${raw['publishedAt'] ?? ''}'),
   );
 }
 

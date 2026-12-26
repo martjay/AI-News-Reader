@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'fetch_client.dart';
 
 final _statusUrl = RegExp(
@@ -136,22 +138,33 @@ Future<String> attachXStatusVideos(FetchClient client, String text) async {
   if (body.isEmpty || body.contains('[video](')) return text;
   final ids = xStatusIds(body);
   if (ids.isEmpty) return text;
-  final clips = <XStatusClip>[];
-  for (final id in ids) {
-    clips.addAll(await _clipsFor(client, id));
-  }
-  return withXStatusVideos(text, clips);
+  final groups = await Future.wait([for (final id in ids) _clipsFor(client, id)]);
+  return withXStatusVideos(text, [for (final group in groups) ...group]);
 }
 
-Future<List<XStatusClip>> _clipsFor(FetchClient client, String id) async {
-  for (final url in [
+Future<List<XStatusClip>> _clipsFor(FetchClient client, String id) {
+  final hosts = [
     'https://api.fxtwitter.com/status/$id',
     'https://api.vxtwitter.com/Twitter/status/$id',
-  ]) {
-    try {
-      final clips = xStatusClips(await client.getJson(url));
-      if (clips.isNotEmpty) return clips;
-    } catch (_) {}
+  ];
+  final found = Completer<List<XStatusClip>>();
+  var left = hosts.length;
+  for (final url in hosts) {
+    () async {
+      try {
+        return xStatusClips(await client.getJson(url));
+      } catch (_) {
+        return const <XStatusClip>[];
+      }
+    }().then((clips) {
+      if (found.isCompleted) return;
+      if (clips.isNotEmpty) {
+        found.complete(clips);
+        return;
+      }
+      left -= 1;
+      if (left == 0) found.complete(const []);
+    });
   }
-  return const [];
+  return found.future;
 }

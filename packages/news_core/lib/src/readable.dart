@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:html/dom.dart';
@@ -1367,6 +1368,20 @@ String speechPlaintext(String text) {
   }).map((block) => block.plain.trim()).join('\n\n');
 }
 
+Future<void> _finishWhen(List<Future<void>> jobs, bool Function() done) {
+  if (jobs.isEmpty || done()) return Future.value();
+  final gate = Completer<void>();
+  var left = jobs.length;
+  for (final job in jobs) {
+    job.whenComplete(() {
+      if (gate.isCompleted) return;
+      left -= 1;
+      if (done() || left == 0) gate.complete();
+    });
+  }
+  return gate.future;
+}
+
 bool looksUnstructured(String text) {
   if (text.length < 240) return false;
   return RegExp(r'\n').allMatches(text).length < 2;
@@ -1402,13 +1417,11 @@ Future<ReadableArticle> fetchReadable(
 
   bool thin() => looksUnreadable(remote) || looksUnstructured(remote) || remote.length < 120;
 
-  bool missingPictures() => '!['.allMatches(remote).isEmpty && remote.length < 1800;
-
-  Future<void> readPage(String pageUrl) async {
+  Future<void> readPage(String pageUrl, {bool followOriginal = true}) async {
     final host = Uri.tryParse(pageUrl)?.host.toLowerCase() ?? '';
     final html = host.endsWith('36kr.com') ? await fetch36KrPage(client, pageUrl) : await client.getText(pageUrl);
     keep(extractReadableHtml(html, url: pageUrl));
-    if (site?.id != 'aihot' || _hasBodySection(remote)) return;
+    if (!followOriginal || site?.id != 'aihot' || _hasBodySection(remote)) return;
     final next = _originalArticleUrl(html, pageUrl);
     if (next == null) return;
     keep(extractReadableHtml(await client.getText(next), url: next));
@@ -1423,27 +1436,49 @@ Future<ReadableArticle> fetchReadable(
     }
   }
   final paperReady = paperId != null && remote.length >= 80 && !looksUnreadable(remote);
-
-  if (!paperReady && site?.jinaFirst == true) {
-    try {
-      keep(await fromJina());
-    } catch (_) {
-      transportFailed = true;
-    }
-  }
-  if (!paperReady && (thin() || missingPictures() || (site?.id == 'aihot' && !_hasBodySection(remote)))) {
-    try {
-      await readPage(url);
-    } catch (_) {
-      transportFailed = true;
-    }
-  }
   final newsflash = (Uri.tryParse(url)?.path ?? '').contains('/newsflashes/');
-  if (!paperReady && !newsflash && (thin() || missingPictures())) {
-    try {
-      keep(await fromJina());
-    } catch (_) {
-      transportFailed = true;
+  final seededOriginal = site?.id == 'aihot' ? _originalArticleUrl(seedHtml, url) : null;
+
+  var jinaStarted = false;
+  Future<void> readJina() {
+    jinaStarted = true;
+    return () async {
+      try {
+        keep(await fromJina());
+      } catch (_) {
+        transportFailed = true;
+      }
+    }();
+  }
+
+  bool settled() {
+    if (thin()) return false;
+    if (site?.id == 'aihot' && !_hasBodySection(remote)) return false;
+    return true;
+  }
+
+  if (!paperReady) {
+    final jobs = <Future<void>>[
+      () async {
+        try {
+          await readPage(url, followOriginal: seededOriginal == null);
+        } catch (_) {
+          transportFailed = true;
+        }
+      }(),
+      if (seededOriginal != null)
+        () async {
+          try {
+            keep(extractReadableHtml(await client.getText(seededOriginal), url: seededOriginal));
+          } catch (_) {
+            transportFailed = true;
+          }
+        }(),
+      if (site?.jinaFirst == true) readJina(),
+    ];
+    await _finishWhen(jobs, settled);
+    if (!newsflash && !jinaStarted && (thin() || (site?.id == 'aihot' && !_hasBodySection(remote)))) {
+      await readJina();
     }
   }
 

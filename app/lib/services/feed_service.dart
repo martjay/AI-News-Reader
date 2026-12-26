@@ -86,12 +86,12 @@ class FeedService {
   }
 }
 
-Future<SourceFetchResult> fetchSourceAway(SourceDef source, String? proxy) {
+Future<SourceFetchResult> fetchSourceAway(SourceDef source, String? proxy, {int page = 0}) {
   return Isolate.run(() async {
     FetchClient.findProxy = proxy;
     final fetcher = SourceFetcher();
     try {
-      return await fetcher.fetch(source);
+      return await fetcher.fetch(source, page: page);
     } finally {
       fetcher.client.close();
     }

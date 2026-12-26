@@ -1034,4 +1034,19 @@ Kling 4.5 Preview is now available.
     expect(text.contains('![image]('), isFalse);
     expect(xStatusIds(article), ['2133128956073120079']);
   });
+
+  test('an AIHOT api item keeps the public item address', () {
+    final item = aihotItemFromMap('aihot', {
+      'title': '豆包 Seed ASR 2.5',
+      'summary': '登上语音榜',
+      'publishedAt': '2026-12-25T11:30:00.000Z',
+      'links': {'aihot': 'https://aihot.news/items/abc', 'original': 'https://example.com/story'},
+    });
+    expect(item, isNotNull);
+    expect(item!.title, '豆包 Seed ASR 2.5');
+    expect(item.url, 'https://aihot.news/items/abc');
+    expect(item.summary, '登上语音榜');
+    expect(item.pubDate!.toUtc().toIso8601String(), '2026-12-25T11:30:00.000Z');
+    expect(aihotItemFromMap('aihot', {'title': '缺链接'}), isNull);
+  });
 }

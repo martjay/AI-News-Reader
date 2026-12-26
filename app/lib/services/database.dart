@@ -19,6 +19,12 @@ class NewsDatabase {
   /// this window; a single global cap used to delete a whole hot list.
   static const keptPerSource = 200;
 
+  /// AIHOT publishes far more than one screen a day. The seven-day API window
+  /// needs room, or prune deletes the days just fetched and the old cache shows through.
+  static const keptAihot = 800;
+
+  static int keepFor(String sourceId) => sourceId == 'aihot' ? keptAihot : keptPerSource;
+
   static Future<NewsDatabase> open() async {
     if (Platform.isWindows || Platform.isLinux) {
       sqfliteFfiInit();
@@ -170,6 +176,11 @@ class NewsDatabase {
     );
   }
 
+  Future<Set<String>> loadArticleIds() async {
+    final rows = await _db.query('articles', columns: ['id']);
+    return {for (final row in rows) row['id'] as String};
+  }
+
   Future<List<ArticleRecord>> loadArticles({int perSource = 40, String? sourceId}) async {
     final rows = await _db.rawQuery(
       '''
@@ -224,7 +235,7 @@ class NewsDatabase {
       '''
       DELETE FROM articles WHERE id IN (
         SELECT id FROM (
-          SELECT id,
+          SELECT id, source_id,
                  ROW_NUMBER() OVER (
                    PARTITION BY source_id
                    ORDER BY updated_ms DESC, COALESCE(pub_ms, updated_ms) DESC
@@ -232,10 +243,10 @@ class NewsDatabase {
           FROM articles
           WHERE saved = 0 AND id != ?
         )
-        WHERE n > ?
+        WHERE (source_id = 'aihot' AND n > ?) OR (source_id != 'aihot' AND n > ?)
       )
       ''',
-      [keep, keptPerSource],
+      [keep, keptAihot, keptPerSource],
     );
     return dropped + extra;
   }
