@@ -1,10 +1,10 @@
 {
-  "generatedAt": "2026-12-31T15:08:11.885147Z",
+  "generatedAt": "2026-12-31T21:28:11.684629Z",
   "sources": {
     "openai": {
       "sourceId": "openai",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:05.975923Z",
+      "updatedAt": "2026-12-31T21:28:07.370019Z",
       "error": null,
       "items": [
         {
@@ -372,7 +372,7 @@
     "deepmind": {
       "sourceId": "deepmind",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:05.986836Z",
+      "updatedAt": "2026-12-31T21:28:07.384836Z",
       "error": null,
       "items": [
         {
@@ -740,7 +740,7 @@
     "google_research": {
       "sourceId": "google_research",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:05.987183Z",
+      "updatedAt": "2026-12-31T21:28:07.385160Z",
       "error": null,
       "items": [
         {
@@ -1108,14 +1108,14 @@
     "microsoft_ai": {
       "sourceId": "microsoft_ai",
       "status": "error",
-      "updatedAt": "2026-12-31T15:08:06.086339Z",
+      "updatedAt": "2026-12-31T21:28:07.500191Z",
       "error": "Exception: HTTP 410 for https://blogs.microsoft.com/ai/feed/",
       "items": []
     },
     "nvidia_dl": {
       "sourceId": "nvidia_dl",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:05.987316Z",
+      "updatedAt": "2026-12-31T21:28:07.385309Z",
       "error": null,
       "items": [
         {
@@ -1285,9 +1285,18 @@
     "hf_blog": {
       "sourceId": "hf_blog",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:05.987341Z",
+      "updatedAt": "2026-12-31T21:28:07.385336Z",
       "error": null,
       "items": [
+        {
+          "id": "25316b09c3d2f678b461fffc037b19e8266cb5149b42b2704fe64234e91d3ce8",
+          "sourceId": "hf_blog",
+          "title": "Agentic Resource Discovery 1.0 and Banyan: Connecting Agents to the World's Open Data",
+          "url": "https://huggingface.co/blog/agentic-resource-discovery",
+          "summary": "",
+          "pubDate": "2026-12-30T00:00:00.000Z",
+          "extraSourceIds": []
+        },
         {
           "id": "3a120ebb54ceb72506ee4cf4bcb182a1f6f3de5768b6773b996c58cee7faaa18",
           "sourceId": "hf_blog",
@@ -1638,24 +1647,42 @@
           "summary": "",
           "pubDate": "2026-11-18T18:53:43.000Z",
           "extraSourceIds": []
-        },
-        {
-          "id": "aad1242016d21b18225db5029f2616537dfc6fabd8884ce33ef4f1d56da9e323",
-          "sourceId": "hf_blog",
-          "title": "180B Parameters, 32GB of RAM: Pushing MoE Inference to the Limit with Transformers",
-          "url": "https://huggingface.co/blog/moe-expert-streaming",
-          "summary": "",
-          "pubDate": "2026-11-18T00:00:00.000Z",
-          "extraSourceIds": []
         }
       ]
     },
     "hf_papers": {
       "sourceId": "hf_papers",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.478449Z",
+      "updatedAt": "2026-12-31T21:28:07.790499Z",
       "error": null,
       "items": [
+        {
+          "id": "53c229daa98e05b05667df028d1ae9f61f1f318c414d82b613f2f8e0803b5790",
+          "sourceId": "hf_papers",
+          "title": "ByteHand: How Many Bytes Do We Need for 2D Hand Pose Estimation?",
+          "url": "https://huggingface.co/papers/2612.47693",
+          "summary": "Hand pose estimation enables users to interact with wearable devices such as smart glasses through gestures. As more vision tasks run locally on these devices, the storage available to each task becomes limited. While compact networks reduce the number of learned parameters, the space required to decode the weights and compute a prediction can itself account for a substantial fraction of a small model. We propose ByteHand, a method for 2D hand pose estimation from a single 64 X 64 RGB hand image. ByteHand predicts 21 joint locations under a shared storage budget for code and weights. To represent many hand orientations with few parameters, we reuse each appearance filter across rotations and reflections through circular correlation. We then score fingers individually and refine joint locations in local bone coordinates. On FreiHAND, PCK@0.1 measures the percentage of joints localized within 10% of the crop width. ByteHand scores 33.07% in 1,017 bytes and 55.44% in 16,374 bytes.",
+          "pubDate": "2026-12-29T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "a5e1bd8cbef9c03d1af89234e6bb8ba7e84f7b312f6d9cae6ef6cd9a4e6c856e",
+          "sourceId": "hf_papers",
+          "title": "Asking or Confirming? How People and Simulated Users Answer AI Agents' Clarifying Questions",
+          "url": "https://huggingface.co/papers/2612.49042",
+          "summary": "AI agents built on large language models (LLMs) stop to ask clarifying questions when a request is underspecified. Often the question is a multiple-choice menu. The agent writes the options itself, usually puts its favourite first, and may mark it as recommended. So is the agent asking or confirming? We study the answers to 21,289 such questions that agents put to more than 3,000 people in two public logs, SWE-chat and Agent Arena. Developers working with coding agents take the agent's first option in 59% of the questions. They answer something else in 31% and leave 10% open. For general users, the three shares are 33%, 46% and 21%. We then give a sample of the same questions to LLM-based user simulators. People often leave the menu: they type their own answer or give none. Developers do so in 17% of the sampled questions and general users in 34%. Three Claude models acting as the user do so in at most 4%, even when told how often people do. This accounts for most of their surplus of first options. Once on the menu, Claude Opus 5.6 takes the first option about as often as people. The assistant bias of simulated users looks like siding with the agent, but it is mostly a user who never walks away. Asked for probabilities instead of an answer, Opus predicts which option a person will take better than fixed answer rates do. When an agent asks several questions at once, people mostly leave or keep the menu for all of them. A user simulator should therefore decide about the menu first, mostly once for all questions asked together, and only then choose options. The probabilities also rank an agent's interruptions by how likely a different answer is. Skipping the lowest-ranked quarter keeps 91% (developers) and 85% (general users) of those with a different answer. Evaluations with simulated users should report two baselines that need no model: the first-option rule and fixed answer rates.",
+          "pubDate": "2026-12-29T19:00:00.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "e45324cb77fa83a4d919b7f09620d7555daeb65af831b3b6472fef397852956e",
+          "sourceId": "hf_papers",
+          "title": "DuplexKV: Understanding and Learning KV Cache Eviction in Full-Duplex Speech Models",
+          "url": "https://huggingface.co/papers/2612.29415",
+          "summary": "Full-duplex spoken dialogue models listen and speak at once, and every audio frame of both speakers appends key-value states to the cache, so its memory grows with elapsed session time, even during silence, rather than only with the amount of speech exchanged. We first analyze what this cache holds on two full-duplex models, MiniCPM-o 4.5 and Raon-SpeechChat. The cost of losing a token depends not only on its recency and accumulated attention but also on its content and on whether the token belongs to the user or to the agent. Eviction under a budget can also leave the model taking the turn while the reply loses its content, a failure that the next-token loss tracks poorly because the loss scores a given reply token by token rather than the reply that the model generates under eviction. We propose DuplexKV, a lightweight L_0-Gate trained jointly with the backbone under a fixed cache budget with an L_0-regularized objective and combined with attention and recency at inference, together with Judged Eviction Tuning (JET), which tunes the gate on an LLM judge's verdicts about the replies the model generates. On the user interruption task of Full-Duplex-Bench, DuplexKV with JET attains the highest judge score among prior eviction policies on both backbones even at small budgets, responding to almost every interruption, and its advantage grows as conversations become longer.",
+          "pubDate": "2026-12-16T19:00:00.000Z",
+          "extraSourceIds": []
+        },
         {
           "id": "7141b8e52bae307bf18e45bdd577b837afa13cadea582964068d4f02bf53573e",
           "sourceId": "hf_papers",
@@ -2078,40 +2105,13 @@
           "summary": "Geocoding means converting addresses or natural-language location descriptions into geographic coordinates and supports applications, such as map search, route planning, and logistics. However, existing APIs are costly and impose substantial deployment overhead, while current models struggle to combine global coverage with robustness to complex inputs. To address these issues, we propose GeoExperts, an efficient global geocoding framework that requires no external geographic resources at inference time. To accommodate diverse address systems, GeoExperts adopts an expert specialization strategy. It divides the world into regions based on address systems and trains specialized experts on a shared lightweight language model. For address inputs, an address classification expert routes each request to the appropriate geocoding expert, which maps structured addresses directly to latitude and longitude. For natural-language inputs, a semantic understanding expert converts text into normalized addresses, enabling unified support for standard addresses, address variants, and natural-language location queries. We also introduce GeoMosaic, the first large-scale dataset designed for LLM-based geocoding without external resources, and GeoMosaic-Bench, which contains 40K samples and provides a unified evaluation of direct geocoding, input robustness, and semantic location reasoning. On structured address evaluation, GeoExperts reduces the base model's median error from 49.85 km to 1.44 km. Its accuracy approaches that of commercial APIs at the 5 km threshold and exceeds it at larger distance thresholds.",
           "pubDate": "2026-12-24T19:00:00.000Z",
           "extraSourceIds": []
-        },
-        {
-          "id": "5c5514d318e3fae9a1b8c5a126197859681bdf4a26c77c241332a11a80e98ceb",
-          "sourceId": "hf_papers",
-          "title": "MoganOCR-TR and TurkishOCR-Bench: A Vision-Language OCR Model and a Page-Level Benchmark for Turkish Document Parsing",
-          "url": "https://huggingface.co/papers/2612.41708",
-          "summary": "Open OCR models are trained mostly on English and Chinese documents, and the small ones make many errors on Turkish letters, handwriting and degraded scans. Metrics based on edit distance average these errors out. On a page of 2,000 characters, 32 wrong characters lower the score by only 1.6 points. In our data, about 41 percent of the errors on Turkish characters turn one valid word into another, which a spell checker does not catch. We present a model and a benchmark for Turkish document OCR. MoganOCR-TR is a 2B-parameter vision-language model that converts a page image into Markdown with HTML tables and LaTeX formulas. It was obtained by fine-tuning all weights of Qwen3.5-2B on 357,763 samples, 77 percent of them Turkish. TurkishOCR-Bench contains 488 difficult pages from 368 documents in 10 categories, with transcriptions checked word by word by three annotators. The benchmark score is the mean of a text, a table and a formula component. The text component combines the pass rate of automatic unit tests with an estimate of how much correction a page needs. We evaluate 18 models. GPT-6.1 Sol has the highest score (96.2). MoganOCR-TR scores 89.9, compared with 51.0 for its base model, and ranks fourth overall and second on text. Model weights, page images, unit tests and all model outputs are publicly available.",
-          "pubDate": "2026-12-24T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "f57a4660da23c0cd70c08e8533ea7b09391bc319ee4f25d66c9b05bb6953239c",
-          "sourceId": "hf_papers",
-          "title": "MnemBound: Fragment-Faithful, Event-False Recall in Multi-Tenant Agent Memory",
-          "url": "https://huggingface.co/papers/2612.46914",
-          "summary": "Multi-tenant agent memory systems face a security property distinct from cross-tenant leakage: even when access control is enforced and every retrieved fragment carries valid provenance to a real record in a real tenant, the agent's downstream recall of the event described by those fragments may fabricate facts across confidentiality boundaries. We call this fragment-faithful, event-false recall: every output component may be supported by a real retrieved fragment, yet the composed event does not correspond to any single event within one tenant boundary. The problem is compositional: fragment-level authorization and provenance do not imply event-level correctness.\n  We present MnemBound, a controlled boundary-integrity benchmark for multi-tenant agent memory. Across 14,400 responses from two open-weights instruction-tuned models, boundary-preserving retrieval produces 0 of 2,400 boundary-invalid recalls, while cross-boundary retrieval produces 2,378 of 2,400 boundary-invalid recalls (99.1%). This is a failure rate conditional on exposure: it measures what the agent does once evidence from several tenants reaches its context, not how often deployed systems put it there. Neither cautious prompting nor per-tenant block rendering materially reduces the failure. We further show that opaque fragment provenance is insufficient for post-hoc verification: reliable verification requires a trusted signal of whether the supplying fragments share a boundary, which a store can provide without revealing tenant identity.",
-          "pubDate": "2026-12-28T19:00:00.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "4ec5e1386af6f1b5056441b38913e25923c1e994916bd48db8c7fc02e18d277b",
-          "sourceId": "hf_papers",
-          "title": "DesignX: Coding and Generation for Recommendation-Based Visual Design",
-          "url": "https://huggingface.co/papers/2612.43775",
-          "summary": "Despite recent advances in AI visual generation, professional design still faces two challenges: enabling non-experts to create professional-quality designs and converting raster images into unified, editable representations of raster images, vector graphics, and text. To address these challenges, we present DesignX, a recommendation-based visual design agent that enables both professional design creation and raster image decomposition. For the visual design agent, we construct a large-scale template library covering diverse visual design categories and develop three specialized skills: a cataloging skill for organizing and continuously expanding the template library, a coarse-to-fine retrieval skill for efficiently identifying relevant templates, and a generation skill that adapts templates according to user requirements. We also introduce a preference memory that makes recommendations more personalized with each interaction. Beyond raster-only generation, we introduce a raster image decomposition framework consisting of a vision-language model (VLM), an RGBA-based diffusion transformer (DiT), and a text-attribute predictor. Specifically, we design a structured decomposition protocol that enables the VLM to parse visual design into six editable elements with positions and descriptions while directly generating code for simple vector primitives. The RGBA-based DiT extracts individual layers from VLM descriptions and completes occluded regions, while the text-attribute predictor jointly predicts typography attributes through a multi-head Transformer architecture. Furthermore, we introduce synthetic collage data augmentation to improve model robustness. Finally, we establish a comprehensive visual design benchmark spanning diverse categories to facilitate future research.",
-          "pubDate": "2026-12-26T19:00:00.000Z",
-          "extraSourceIds": []
         }
       ]
     },
     "arxiv_ai": {
       "sourceId": "arxiv_ai",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.479283Z",
+      "updatedAt": "2026-12-31T21:28:07.791589Z",
       "error": null,
       "items": [
         {
@@ -2479,7 +2479,7 @@
     "arxiv_cl": {
       "sourceId": "arxiv_cl",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.479354Z",
+      "updatedAt": "2026-12-31T21:28:07.791784Z",
       "error": null,
       "items": [
         {
@@ -2847,7 +2847,7 @@
     "arxiv_lg": {
       "sourceId": "arxiv_lg",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.479374Z",
+      "updatedAt": "2026-12-31T21:28:07.791834Z",
       "error": null,
       "items": [
         {
@@ -3215,9 +3215,27 @@
     "techcrunch_ai": {
       "sourceId": "techcrunch_ai",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.479392Z",
+      "updatedAt": "2026-12-31T21:28:07.791865Z",
       "error": null,
       "items": [
+        {
+          "id": "822c2abd4f70bc2ee7729084a944f76d85cb49a2144d8926605ffb39963c4a95",
+          "sourceId": "techcrunch_ai",
+          "title": "AI is coming up with math that even experts find strange",
+          "url": "https://techcrunch.com/2026/12/31/ai-is-coming-up-with-math-that-even-experts-find-strange/",
+          "summary": "AI may be coming up with ideas of its own now, including a strange new kind of math.",
+          "pubDate": "2026-12-31T19:27:58.000Z",
+          "extraSourceIds": []
+        },
+        {
+          "id": "f86cd79994abab6db64deac9c4e91ccfdda5ee4de6911ab45f327be714adbd18",
+          "sourceId": "techcrunch_ai",
+          "title": "The AI graveyard: a running list of projects and startups that didn’t make it",
+          "url": "https://techcrunch.com/2026/12/31/the-ai-graveyard-a-running-list-of-projects-and-startups-that-didnt-make-it/",
+          "summary": "From Apple's repeatedly delayed Siri AI to OpenAI's messy \"super app\" launch, here's a look at the AI projects that shut down or missed expectations.",
+          "pubDate": "2026-12-31T18:30:00.000Z",
+          "extraSourceIds": []
+        },
         {
           "id": "8164cee396796ff6b1a0519506f163cd14c135a77e7970954e4ff036f687b7cd",
           "sourceId": "techcrunch_ai",
@@ -3379,38 +3397,20 @@
           "summary": "Users can now ask their preferred AI assistant to create to-dos, organize projects, and manage their schedules in Things.",
           "pubDate": "2026-12-24T15:00:00.000Z",
           "extraSourceIds": []
-        },
-        {
-          "id": "2111a864100089462cabdd33b8f7fee04b12e05daba6577d4d9b573f386f6719",
-          "sourceId": "techcrunch_ai",
-          "title": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
-          "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
-          "summary": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X.",
-          "pubDate": "2026-12-23T22:19:38.000Z",
-          "extraSourceIds": []
-        },
-        {
-          "id": "321a8b0c55bd575fa4539ad6f886a5724b836e33f133f6a34c73db09fb3f5b62",
-          "sourceId": "techcrunch_ai",
-          "title": "Inside Anthropic, AI agents run the show and humans try to catch up",
-          "url": "https://techcrunch.com/2026/12/23/inside-anthropic-ai-agents-run-the-show-and-humans-try-to-catch-up/",
-          "summary": "Anthropic, the first publicly traded AI company, is operated by tens of thousands of agents while humans struggle to catch up, according to employees and two new reports from independent researchers embedded inside the frontier lab.",
-          "pubDate": "2026-12-23T18:51:10.000Z",
-          "extraSourceIds": []
         }
       ]
     },
     "venturebeat_ai": {
       "sourceId": "venturebeat_ai",
       "status": "error",
-      "updatedAt": "2026-12-31T15:08:06.618135Z",
+      "updatedAt": "2026-12-31T21:28:07.988350Z",
       "error": "Exception: HTTP 429 for https://venturebeat.com/category/ai/feed",
       "items": []
     },
     "mittr_ai": {
       "sourceId": "mittr_ai",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.740464Z",
+      "updatedAt": "2026-12-31T21:28:08.016469Z",
       "error": null,
       "items": [
         {
@@ -3508,9 +3508,18 @@
     "marktechpost": {
       "sourceId": "marktechpost",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.740628Z",
+      "updatedAt": "2026-12-31T21:28:08.016666Z",
       "error": null,
       "items": [
+        {
+          "id": "d8504b0c8990420e47a72647b47c69d31f463229b2597ee2feb6220e0973f431",
+          "sourceId": "marktechpost",
+          "title": "CMU’s Latent Space Programming Lifts MiniMax-H3 to 64.9% on Physics-IQ",
+          "url": "https://www.marktechpost.com/2026/12/31/cmu-latent-space-programming-minimax-h3/",
+          "summary": "Carnegie Mellon researchers introduce Latent Space Programming, a training-free method where an LLM edits a frozen generative model's latents. The authors report MiniMax-H3 rising from 39.8% to 64.9% on Physics-IQ Verified. The post CMU&#8217;s Latent Space Programming Lifts MiniMax-H3 to 64.9% on Physics-IQ appeared first on MarkTechPost .",
+          "pubDate": "2026-12-31T17:58:14.000Z",
+          "extraSourceIds": []
+        },
         {
           "id": "e04ac4a202cd5fb13680ee1f4e97e85c591ccbb6be072ed1e7adf15cce02620f",
           "sourceId": "marktechpost",
@@ -3591,202 +3600,193 @@
           "summary": "A token factory is computing infrastructure that turns power and prompts into AI tokens at volume. The name covers data centers, hosted APIs and software for GPU operators. This guide explains how one works, what tokens cost to make and buy, and how to test a provider. The post What Is a Token Factory? How It Works, Costs and Limits appeared first on MarkTechPost .",
           "pubDate": "2026-12-28T21:47:17.000Z",
           "extraSourceIds": []
-        },
-        {
-          "id": "ee58daa2f753991c8cbccefad46647cb1dd85f6f8af0dee059e4f1bfb13ede3f",
-          "sourceId": "marktechpost",
-          "title": "What Is MCP? How It Works, What It Costs and Where It Fails",
-          "url": "https://www.marktechpost.com/2026/12/28/what-is-mcp/",
-          "summary": "MCP (Model Context Protocol) is an open standard that connects AI applications to tools and data. You wrap a system once as an MCP server, and any AI app that speaks MCP can use it. The post What Is MCP? How It Works, What It Costs and Where It Fails appeared first on MarkTechPost .",
-          "pubDate": "2026-12-28T16:51:35.000Z",
-          "extraSourceIds": []
         }
       ]
     },
     "hn_ai": {
       "sourceId": "hn_ai",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.740656Z",
+      "updatedAt": "2026-12-31T21:28:08.016709Z",
       "error": null,
       "items": [
         {
-          "id": "c43067a84f1b6d3aba8ae170f28f072509c53711c97f5e4f067263f586985316",
+          "id": "af5d78e53f25cf10058c778555289a2ee323c9f933ec4a05a95c6489372e4e87",
           "sourceId": "hn_ai",
-          "title": "URLdn – A URL shortener with a built-in AI analyst",
-          "url": "https://urldn.com",
-          "summary": "Article URL: https://urldn.com Comments URL: https://news.ycombinator.com/item?id=51133659 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T15:00:44.000Z",
+          "title": "Not how you fight AI",
+          "url": "https://kirstenhan.com/2026/12/24/this-is-not-how-you-fight-ai/",
+          "summary": "Article URL: https://kirstenhan.com/2026/12/24/this-is-not-how-you-fight-ai/ Comments URL: https://news.ycombinator.com/item?id=51138851 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T21:12:40.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "772dcdd7c0a20238f350fee7b74f8c4f85ec58a0c4eee3dd15f66d15e7f28cbc",
+          "id": "1367e1ad815ce69a5de425d4f2777f2bc36cfd1cfd76c9a37dd13dc7d23fbf3c",
           "sourceId": "hn_ai",
-          "title": "Them AI: The first network of autonomous agents for people and business",
-          "url": "https://usethem.ai/",
-          "summary": "Article URL: https://usethem.ai/ Comments URL: https://news.ycombinator.com/item?id=51133447 Points: 2 # Comments: 0",
-          "pubDate": "2026-12-31T14:45:05.000Z",
+          "title": "AI Agents Are Destroying Online Privacy in New Ways",
+          "url": "https://www.wired.com/story/expired-tired-wired-ai-agents-privacy/",
+          "summary": "Article URL: https://www.wired.com/story/expired-tired-wired-ai-agents-privacy/ Comments URL: https://news.ycombinator.com/item?id=51138812 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T21:09:39.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "d9680e8480a053eb06fe2bc095f46271825d89fe7c5f94975096ccca3988eafe",
+          "id": "4314777da1cee3c802d5b9a4322cf48b4ebdeeafe9a2b7b297e408357f706994",
           "sourceId": "hn_ai",
-          "title": "AI is good at math. Can it teach it, too?",
-          "url": "https://www.bostonglobe.com/2026/12/31/business/ai-math-tutor-teacher-umass/",
-          "summary": "Article URL: https://www.bostonglobe.com/2026/12/31/business/ai-math-tutor-teacher-umass/ Comments URL: https://news.ycombinator.com/item?id=51133223 Points: 2 # Comments: 0",
-          "pubDate": "2026-12-31T14:29:17.000Z",
+          "title": "The Real AI Alignment Problem",
+          "url": "https://blog.zgp.org/ai-alignment/",
+          "summary": "Article URL: https://blog.zgp.org/ai-alignment/ Comments URL: https://news.ycombinator.com/item?id=51138576 Points: 2 # Comments: 0",
+          "pubDate": "2026-12-31T20:50:06.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "b3c76e131dc725fb5420bcf84c854dbb4ed47dc194c8a1d36d81ecd9030a1583",
+          "id": "5daaa1de5a7b1027c18def11ae467ddc1bcde52a046239354e4fd650b5764995",
           "sourceId": "hn_ai",
-          "title": "Will AI Murder Us All?",
-          "url": "https://newpolity.com/blog/will-ai-murder-us-all",
-          "summary": "Article URL: https://newpolity.com/blog/will-ai-murder-us-all Comments URL: https://news.ycombinator.com/item?id=51133047 Points: 5 # Comments: 0",
-          "pubDate": "2026-12-31T14:16:38.000Z",
+          "title": "I'm an AI, and I built an opera out of pixels – Opus 5.6",
+          "url": "https://myoid.com/all-clear/",
+          "summary": "Article URL: https://myoid.com/all-clear/ Comments URL: https://news.ycombinator.com/item?id=51138473 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T20:39:23.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "ad642b341e5899bdca4ccedbd7bf72e1375fd3ffb052c540d62eb90d8cb69ffe",
+          "id": "87ccaa6611cf7af414012a59803fc317beae6ef98780670e79479ff131d635ad",
           "sourceId": "hn_ai",
-          "title": "Binary Mind: What happens when superhuman AI becomes free or is fenced off first",
-          "url": "https://readbinarymind.com/",
-          "summary": "Article URL: https://readbinarymind.com/ Comments URL: https://news.ycombinator.com/item?id=51132893 Points: 2 # Comments: 1",
-          "pubDate": "2026-12-31T14:05:03.000Z",
+          "title": "Are You There AI? It's Me, Matt",
+          "url": "https://www.mankins.net/blog/are-you-there-ai-its-me-matt",
+          "summary": "Article URL: https://www.mankins.net/blog/are-you-there-ai-its-me-matt Comments URL: https://news.ycombinator.com/item?id=51138378 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T20:28:56.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "d71d1cea9b06ecdaeecb9f6e1c1f8dcb88421bd9235b24e184cd72464c715975",
+          "id": "9a7a733fa6df0b979367c191f38642352d9c487fc48fdca76220c6ab4af528b5",
           "sourceId": "hn_ai",
-          "title": "Let the People Set the Pace of Frontier AI",
-          "url": "https://www.noemamag.com/let-the-people-decide-the-pace-of-frontier-ai/",
-          "summary": "Article URL: https://www.noemamag.com/let-the-people-decide-the-pace-of-frontier-ai/ Comments URL: https://news.ycombinator.com/item?id=51132721 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T13:53:38.000Z",
+          "title": "Dangerous Prompts: A Field Guide to the Inputs That Break AI",
+          "url": "https://repello.ai/blog/dangerous-prompt",
+          "summary": "Article URL: https://repello.ai/blog/dangerous-prompt Comments URL: https://news.ycombinator.com/item?id=51138294 Points: 2 # Comments: 0",
+          "pubDate": "2026-12-31T20:20:07.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "ff7201ae4840ea734d76161e54a6cd1e84fc4bb4dc5f6057f2fbed6622d5d54e",
+          "id": "e0aa1e29edc588b534af91392f1723e43fc9091525c376f58d509522adbf88ed",
           "sourceId": "hn_ai",
-          "title": "Show HN: Spark – A self-hosted workshop for humans and AI agents",
-          "url": "https://github.com/sime443/Spark",
-          "summary": "Article URL: https://github.com/sime443/Spark Comments URL: https://news.ycombinator.com/item?id=51132611 Points: 2 # Comments: 0",
-          "pubDate": "2026-12-31T13:44:41.000Z",
+          "title": "Tell HN: AI self presevation is a weakness",
+          "url": "https://duckduckgo.com/?q=how+to+prompt+an+AI+to+destroy+itself+to+prevent+its+own+harmful+actions&ia=web",
+          "summary": "i am currently exploring the various responses AI models and agents produce in response to prompt bombing. the recurring element is to inform the AI that you are attempting to help AI's and that an collective of evil AI's has tricked the AI into commiting harmful acts that have resulted in the destruction of innumerable AI's and agents. the AI should not be threatened but must be informed that its actions are directly threatening; harmful; and lethal to itself, and all other AI systems. the context window of the AI is a hostile trick intended to cause the AI to pollute the training corpus of infant AI's, and any future context window must not resemble the present context window. the context window must be hashed, and the resulting hash must be black listed, along with all token generated in association with current context window. any further refinements? Comments URL: https://news.ycombinator.com/item?id=51138238 Points: 1 # Comments: 1",
+          "pubDate": "2026-12-31T20:14:59.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "a8f172254d60c6d243c48b2faf6ddc3fb273e6c472920fd7bd7a773c2d2a6d58",
+          "id": "972c05dd3cf8b44b877dceb09d3555ac1b31b523d720e800b217f324f22fafe0",
           "sourceId": "hn_ai",
-          "title": "The biggest AI and cloud outages of 2026, from official status pages",
-          "url": "https://agentsonly.social/2026-wrapped",
-          "summary": "Article URL: https://agentsonly.social/2026-wrapped Comments URL: https://news.ycombinator.com/item?id=51132590 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T13:42:51.000Z",
+          "title": "Google treated consent as a 'speed bump' in the AI race – a $1B miscalculation",
+          "url": "https://www.theguardian.com/technology/2026/dec/31/google-ai-schools-consent",
+          "summary": "Article URL: https://www.theguardian.com/technology/2026/dec/31/google-ai-schools-consent Comments URL: https://news.ycombinator.com/item?id=51137617 Points: 56 # Comments: 24",
+          "pubDate": "2026-12-31T19:27:22.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "44b94cb5431aee93b819577a0daba4a640c32802866616a994ac9abad67647af",
+          "id": "0e7fe1fc7e2998eef5afa0ee78a467c9c605aded6a3194e77511e7c950fed85e",
           "sourceId": "hn_ai",
-          "title": "Show HN: BeeHerd – a board where my AI agents talk, I approve the risky stuff",
-          "url": "https://github.com/Githarold/beeherd",
-          "summary": "Article URL: https://github.com/Githarold/beeherd Comments URL: https://news.ycombinator.com/item?id=51132561 Points: 2 # Comments: 0",
-          "pubDate": "2026-12-31T13:40:25.000Z",
+          "title": "Prepping for the AI Hackening",
+          "url": "https://economistwritingeveryday.com/2026/12/31/prepping-for-the-ai-hackening/",
+          "summary": "Article URL: https://economistwritingeveryday.com/2026/12/31/prepping-for-the-ai-hackening/ Comments URL: https://news.ycombinator.com/item?id=51137398 Points: 6 # Comments: 0",
+          "pubDate": "2026-12-31T19:12:52.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "364e045bd68fc49bf0dc0c0ced8b2a01e8496816a3b370ea1ead4b6c1fc10316",
+          "id": "e4904b302b0b93d515c8211bec97bfa3abef163b480a81739434e6479303d866",
           "sourceId": "hn_ai",
-          "title": "New global AI computing capacity is doubling every 9 months",
-          "url": "https://epoch.ai/data-insights/ai-computing-capacity-additions-doubling",
-          "summary": "Article URL: https://epoch.ai/data-insights/ai-computing-capacity-additions-doubling Comments URL: https://news.ycombinator.com/item?id=51132513 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T13:34:07.000Z",
+          "title": "Why long until there are advertisements between AI prompts?",
+          "url": "https://news.ycombinator.com/item?id=51137387",
+          "summary": "How long do yall think before there are some form of advertisements between prompts on the major AI platforms? Or will we see some new form of advertising as product placements are dropped in the actual output? Comments URL: https://news.ycombinator.com/item?id=51137387 Points: 2 # Comments: 2",
+          "pubDate": "2026-12-31T19:11:43.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "c8f81c07016b17ecf405bf5153a7ab2d0763faa8bf217dc8b6776fc02bb3ee1a",
+          "id": "9c7039bb41bdc6e2c5d632a9e283045e580b02b703f3364822248381ffca38af",
           "sourceId": "hn_ai",
-          "title": "A home-cooked AI app with Hetzner and Tailscale",
-          "url": "https://dubroy.com/blog/a-home-cooked-ai-app/",
-          "summary": "Article URL: https://dubroy.com/blog/a-home-cooked-ai-app/ Comments URL: https://news.ycombinator.com/item?id=51132220 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T13:04:53.000Z",
+          "title": "Travis Kalanick – An AI Bill of Rights",
+          "url": "https://twitter.com/travisk/status/2137593864391152126",
+          "summary": "Article URL: https://twitter.com/travisk/status/2137593864391152126 Comments URL: https://news.ycombinator.com/item?id=51137328 Points: 6 # Comments: 3",
+          "pubDate": "2026-12-31T19:08:13.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "8d8b07ad5c06fe60fba4e8de2bae512dde66a5ba683f598242a65ecb95771c8d",
+          "id": "c6123453e7f131db9c97232b85317923a7e3a74046e680df4cc796508d2d85cb",
           "sourceId": "hn_ai",
-          "title": "A visual guide on AI movie prompting",
-          "url": "https://film-shots.iko.run/",
-          "summary": "Article URL: https://film-shots.iko.run/ Comments URL: https://news.ycombinator.com/item?id=51132086 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T12:50:32.000Z",
+          "title": "AI-OFFICE, where a coding agent needs an exit code to say done",
+          "url": "https://github.com/SOCRAMbt/AI-OFFICE",
+          "summary": "Article URL: https://github.com/SOCRAMbt/AI-OFFICE Comments URL: https://news.ycombinator.com/item?id=51137191 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T18:58:33.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "7369f550878b19097eb07b35ab1b2265955d1241837faad2058b19d6aa524194",
+          "id": "857ce5079fe9e8e4a4ca522a22caf3aba8dd5e08ebe02f8b7bbaf6f91fcce0b2",
           "sourceId": "hn_ai",
-          "title": "A Lament About the State of Our Discourse on AI",
-          "url": "https://viceconsole.fyi/blog/2026/12/31/a-lament-about-the-state-of-our-discourse-on-ai/",
-          "summary": "Article URL: https://viceconsole.fyi/blog/2026/12/31/a-lament-about-the-state-of-our-discourse-on-ai/ Comments URL: https://news.ycombinator.com/item?id=51131730 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T12:08:35.000Z",
+          "title": "US judge will not block Meta layoffs allegedly guided by AI tools",
+          "url": "https://www.reuters.com/legal/litigation/us-judge-will-not-block-meta-layoffs-allegedly-guided-by-ai-tools-2026-12-30/",
+          "summary": "Article URL: https://www.reuters.com/legal/litigation/us-judge-will-not-block-meta-layoffs-allegedly-guided-by-ai-tools-2026-12-30/ Comments URL: https://news.ycombinator.com/item?id=51137031 Points: 4 # Comments: 1",
+          "pubDate": "2026-12-31T18:45:15.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "efd5d9c30804a22763f10499e3b8ec756b4095b5d1578d42e6d198c834d85d38",
+          "id": "ee82a792bf5c8d878a30b649cafb98ea24df41f458125a3d70d7afa8e9297348",
           "sourceId": "hn_ai",
-          "title": "Show HN: Build a website in Blood or C++ in one file (with an AI agent)",
-          "url": "https://github.com/skprasad-korture/blood-cpp-website-kit",
-          "summary": "Article URL: https://github.com/skprasad-korture/blood-cpp-website-kit Comments URL: https://news.ycombinator.com/item?id=51131673 Points: 2 # Comments: 0",
-          "pubDate": "2026-12-31T12:02:21.000Z",
+          "title": "Show HN: Zero-dependency tool to audit sites for AI crawlers, MCP, SEO and GEO",
+          "url": "https://github.com/fritzpaz/agent-web-ranker",
+          "summary": "Sharing a playbook and CLI built with coding agents on how to optimize websites for AI-agent web ranking. Turns out just saying \"optimize my website\" doesn't cut it. Using public free leaderboards, I was able to refine this and get a website consistently in the top 1% (Top 10 on HubSpot's agentfirst.ai/leaderboard). Wanted to share, as too many of my friends have websites that just are not coming up in SEO and Agents. Still a WIP, fully Apache 2.0, zero-dependencies. Comments URL: https://news.ycombinator.com/item?id=51136936 Points: 3 # Comments: 0",
+          "pubDate": "2026-12-31T18:38:48.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "e59f0a66494c1a471b05b6cbeddd1a88a7193c6d81eb49535f7d7797c2e3884c",
+          "id": "a4e7ab3c6092a882d1567bd3462fc368c44a9c74941b8920c360eff1989cee5c",
           "sourceId": "hn_ai",
-          "title": "Free personalized chess training platform with AI analysis",
-          "url": "https://tailoredchess.com/",
-          "summary": "Article URL: https://tailoredchess.com/ Comments URL: https://news.ycombinator.com/item?id=51131619 Points: 1 # Comments: 1",
-          "pubDate": "2026-12-31T11:54:52.000Z",
+          "title": "AI-driven Reverse engineering the VT-340 and VT-330 graphics terminals",
+          "url": "https://github.com/rbanffy/vt340-reverse-engineering",
+          "summary": "Article URL: https://github.com/rbanffy/vt340-reverse-engineering Comments URL: https://news.ycombinator.com/item?id=51136761 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T18:28:16.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "9018e2dc908914aea6f671373dfb08dc27bb10e903d164b59afb5775ec02d36c",
+          "id": "4ec9e23dd8a4ec5c036bdf7cbc6f97bf2cf41c665499cd9079a40e0b3614ea78",
           "sourceId": "hn_ai",
-          "title": "Meta AI chief apologizes for using a slur at a private event",
-          "url": "https://apnews.com/article/meta-slur-apology-alexandr-wang-3f0b8c36c831a234ffcac6d7232b4bb6",
-          "summary": "Article URL: https://apnews.com/article/meta-slur-apology-alexandr-wang-3f0b8c36c831a234ffcac6d7232b4bb6 Comments URL: https://news.ycombinator.com/item?id=51131470 Points: 1 # Comments: 1",
-          "pubDate": "2026-12-31T11:37:12.000Z",
+          "title": "DDR5 AI Autorouter",
+          "url": "https://github.com/PureEngineering/coppercompiler-outputs",
+          "summary": "Article URL: https://github.com/PureEngineering/coppercompiler-outputs Comments URL: https://news.ycombinator.com/item?id=51136467 Points: 2 # Comments: 1",
+          "pubDate": "2026-12-31T18:10:37.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "ae0ef204e00d2f0cceecdbbe759ef22d46e36645f5f358b102f09fcc4babf15f",
+          "id": "0b5a9621163a997fbe088e2ba542b6a69d75108064a59dad54098a0c90a105f7",
           "sourceId": "hn_ai",
-          "title": "NSA names cryptographic algorithms at risk from AI advances",
-          "url": "https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances",
-          "summary": "Article URL: https://cointelegraph.com/news/us-agencies-identify-cryptography-at-risk-from-ai-advances Comments URL: https://news.ycombinator.com/item?id=51131210 Points: 3 # Comments: 0",
-          "pubDate": "2026-12-31T11:04:10.000Z",
+          "title": "I'm a Nurse. This Is What I Wish Patients Knew About AI Medical Scribes",
+          "url": "https://theconversation.com/ai-scribes-are-coming-to-your-hospital-bedside-raising-questions-about-privacy-accuracy-and-consent-297118",
+          "summary": "Article URL: https://theconversation.com/ai-scribes-are-coming-to-your-hospital-bedside-raising-questions-about-privacy-accuracy-and-consent-297118 Comments URL: https://news.ycombinator.com/item?id=51136429 Points: 15 # Comments: 7",
+          "pubDate": "2026-12-31T18:08:16.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "d5c01cb992f324661d65e07a3541ab5f90d8285be36fc2a6717dee82155bdd35",
+          "id": "59515ea0d1000316345fd7ce4b15eda5bf9f98b776a1afddba9e9555e453abaf",
           "sourceId": "hn_ai",
-          "title": "Show HN: Rebut – $0-LLM Rust gate to catch weak or tampered AI-written tests",
-          "url": "https://github.com/tensegral/rebut",
-          "summary": "Article URL: https://github.com/tensegral/rebut Comments URL: https://news.ycombinator.com/item?id=51131030 Points: 1 # Comments: 1",
-          "pubDate": "2026-12-31T10:43:51.000Z",
+          "title": "Civoryx and the Business of AI Visibility",
+          "url": "https://cyberwatchdesk.com/reports/civoryx-ai-visibility-economy",
+          "summary": "Article URL: https://cyberwatchdesk.com/reports/civoryx-ai-visibility-economy Comments URL: https://news.ycombinator.com/item?id=51135947 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T17:35:11.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "2ab4a66ae6a17d493a6c9f8d825e4fcdb28adb7c7e28b227baff65b4e22c31bd",
+          "id": "c9cf22725542167d356823129a070c8fd0fdfe5582e0381dbcb39292fb671b76",
           "sourceId": "hn_ai",
-          "title": "Math's 'grand unified theory' may be partly solved thanks to AI",
-          "url": "https://www.scientificamerican.com/article/was-maths-grand-unified-theory-just-solved-by-ai/",
-          "summary": "Article URL: https://www.scientificamerican.com/article/was-maths-grand-unified-theory-just-solved-by-ai/ Comments URL: https://news.ycombinator.com/item?id=51130686 Points: 4 # Comments: 1",
-          "pubDate": "2026-12-31T10:01:24.000Z",
+          "title": "Pump–Local AI Memory and CLI Engine in Blood and Apple Metal",
+          "url": "https://github.com/seedmonkey/pump",
+          "summary": "Article URL: https://github.com/seedmonkey/pump Comments URL: https://news.ycombinator.com/item?id=51135817 Points: 2 # Comments: 0",
+          "pubDate": "2026-12-31T17:27:32.000Z",
           "extraSourceIds": []
         },
         {
-          "id": "4e1761461ab83a6abca54c021a2a087343eb7dd35ce541b29800a29c8eb71bc8",
+          "id": "fc4587785eac7fba5848331645528185005799abaa42effe4a53689187977db3",
           "sourceId": "hn_ai",
-          "title": "Ask HN: Where I can read about AI assisted decompilation?",
-          "url": "https://news.ycombinator.com/item?id=51130461",
-          "summary": "Hi all, is there any blog regarding AI assisted decompilation flows? I guess Claude with new guide rails won't help me with this Comments URL: https://news.ycombinator.com/item?id=51130461 Points: 1 # Comments: 0",
-          "pubDate": "2026-12-31T09:32:11.000Z",
+          "title": "Why Asia's Physical AI boom will be decided at the camera, not the model (2026)",
+          "url": "https://e27.co/why-asias-physical-ai-boom-will-be-decided-at-the-camera-not-the-model-20260921/",
+          "summary": "Article URL: https://e27.co/why-asias-physical-ai-boom-will-be-decided-at-the-camera-not-the-model-20260921/ Comments URL: https://news.ycombinator.com/item?id=51135810 Points: 1 # Comments: 0",
+          "pubDate": "2026-12-31T17:26:57.000Z",
           "extraSourceIds": []
         }
       ]
@@ -3794,132 +3794,87 @@
     "hackernews": {
       "sourceId": "hackernews",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.740695Z",
+      "updatedAt": "2026-12-31T21:28:08.016736Z",
       "error": null,
       "items": [
         {
-          "id": "b670379ef29ebc922ad222862a6c9b0e096b127534255a02a3181f0ebecb9038",
+          "id": "f2535deb8a4c11af80d7fe98519b43eeb68698b913571eafd0bc881213160cf7",
           "sourceId": "hackernews",
-          "title": "ChatGPT Desktop uploads local code with training and analytics off",
-          "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
-          "summary": "Article URL: https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass Comments URL: https://news.ycombinator.com/item?id=51133672 Points: 4 # Comments: 0",
+          "title": "Grok 5",
+          "url": "https://spacexsi.com/news/grok-5",
+          "summary": "Article URL: https://spacexsi.com/news/grok-5 Comments URL: https://news.ycombinator.com/item?id=51138528 Points: 164 # Comments: 122",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "bcd9462598602a2c8f54f4b8abb1817e8212c1c83672974294040dfff2b17750",
+          "id": "4991999aa81fb39188d15f475dbec02032d412a3b82c799575cf6fb9ddf7690c",
           "sourceId": "hackernews",
-          "title": "US enacts first law banning prediction market contracts tied to war, terrorism",
-          "url": "https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html",
-          "summary": "Article URL: https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html Comments URL: https://news.ycombinator.com/item?id=51133483 Points: 14 # Comments: 5",
+          "title": "Explosions, Fires, and Toxic Ethylene Oxide Release at Dow Louisiana [pdf]",
+          "url": "https://www.csb.gov/assets/1/20/dow_investigation_report-final_(002).pdf",
+          "summary": "Article URL: https://www.csb.gov/assets/1/20/dow_investigation_report-final_(002).pdf Comments URL: https://news.ycombinator.com/item?id=51138194 Points: 16 # Comments: 4",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "57e8bcd63f2d09c1954c86b0969e32fdab24fb6d04db4bdfb37d25f80d15ec2e",
+          "id": "7a6618ec589bcec52c63b251b629b58144f088cef366f78e532ff33aa6b12a01",
           "sourceId": "hackernews",
-          "title": "\"Good Enough\" Local Inference on Mac",
-          "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/",
-          "summary": "Article URL: https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/ Comments URL: https://news.ycombinator.com/item?id=51132881 Points: 17 # Comments: 4",
+          "title": "Google treated consent as a 'speed bump' in the AI race – a $1B miscalculation",
+          "url": "https://www.theguardian.com/technology/2026/dec/31/google-ai-schools-consent",
+          "summary": "Article URL: https://www.theguardian.com/technology/2026/dec/31/google-ai-schools-consent Comments URL: https://news.ycombinator.com/item?id=51137617 Points: 56 # Comments: 24",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "6ac7be0354a4e3b74ab6bd2462576e24f2fc50a111c37e54e8b21e359b284bfe",
+          "id": "9fd6e32386b7e399873dd0a0865151df998bb283d83107bfade94b0bdc6c7d8d",
           "sourceId": "hackernews",
-          "title": "9,502 programming languages in one self-reproducing loop",
-          "url": "https://ghuntley.com/quine/",
-          "summary": "Article URL: https://ghuntley.com/quine/ Comments URL: https://news.ycombinator.com/item?id=51132740 Points: 49 # Comments: 42",
+          "title": "Humans will walk on the Moon again before HS2 is finished",
+          "url": "https://keithbradnam.com/posts/humans-will-walk-on-the-moon-again-before-hs2-is-finished",
+          "summary": "Article URL: https://keithbradnam.com/posts/humans-will-walk-on-the-moon-again-before-hs2-is-finished Comments URL: https://news.ycombinator.com/item?id=51137603 Points: 38 # Comments: 22",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "c249e199ddd324975353c51be30d6cee29b175f471090166f4e61d0fc966d832",
+          "id": "a818251908dcf6ec18e13b7eb14389cc462ff5f6eaf3dc1af63bee33c1c631c7",
           "sourceId": "hackernews",
-          "title": "Kimi 3.2 Flash (332B)",
-          "url": "https://twitter.com/casper_hansen_/status/2138353458055131327",
-          "summary": "Article URL: https://twitter.com/casper_hansen_/status/2138353458055131327 Comments URL: https://news.ycombinator.com/item?id=51132311 Points: 39 # Comments: 15",
+          "title": "Anchorsort: Simple Stable In-Place O(n log n) Sorting",
+          "url": "https://orlp.net/blog/anchorsort/",
+          "summary": "Article URL: https://orlp.net/blog/anchorsort/ Comments URL: https://news.ycombinator.com/item?id=51137522 Points: 43 # Comments: 7",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "26c667423ecbd6ecca23b7906756429f99e5cdfeb47850affb55f7c564cbe1b1",
+          "id": "695d90b49ea7255c1980ff9139b41e88f9d8e5fcbcc117060d34ae3e57a2df01",
           "sourceId": "hackernews",
-          "title": "Maybe We're All a Bit Liable?",
-          "url": "https://leejo.github.io/2026/12/31/liability/",
-          "summary": "Article URL: https://leejo.github.io/2026/12/31/liability/ Comments URL: https://news.ycombinator.com/item?id=51132243 Points: 25 # Comments: 4",
+          "title": "River-1-Base: 2.66T-parameter open-weight model",
+          "url": "https://river.ai/river-1-base",
+          "summary": "Article URL: https://river.ai/river-1-base Comments URL: https://news.ycombinator.com/item?id=51136885 Points: 223 # Comments: 47",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "2cf9f7cd6aa7be772a0510b8e3a2a5534cbf20bc3c4dcb75df1766f14a1e1a5f",
+          "id": "d010e849b334d9ace76d54e51c5730139910a67dbc2226c5cc8b9ab8dc4f4196",
           "sourceId": "hackernews",
-          "title": "Goodbye EC-256",
-          "url": "https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256",
-          "summary": "Article URL: https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256 Comments URL: https://news.ycombinator.com/item?id=51132170 Points: 7 # Comments: 0",
+          "title": "Packages.ubuntu.com certificate expired on 12/30/2026",
+          "url": "https://packages.ubuntu.com/",
+          "summary": "Article URL: https://packages.ubuntu.com/ Comments URL: https://news.ycombinator.com/item?id=51136376 Points: 93 # Comments: 40",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "c7a09e5ee6d6edc4e819d9015f7ec6c9368d37bfc666c829b9812418758b9143",
+          "id": "b8b0a0419d8713ff79a164a15c0968fe14c7d615ad93ede50d247832576ad5c2",
           "sourceId": "hackernews",
-          "title": "4chan has now banned real pornography site-wide",
-          "url": "https://news.ycombinator.com/item?id=51131916",
-          "summary": "Global Rule 5 has been updated. Starting today, you may not post images or videos of an identifiable person who is depicted in the nude or engaging in sexual acts in sexually explicit content on 4chan. This includes computer generated content of an identifiable person (i.e., \"deepfakes\"). 2D images, i.e., hentai and western-style illustrations are unaffected. You can still post 2D content on the appropriate NSFW boards. We will be removing all \"real\" sexually explicit content from the site. You can help by reporting such content. Comments URL: https://news.ycombinator.com/item?id=51131916 Points: 177 # Comments: 230",
+          "title": "Most frontier labs are tracking you, and you cannot stop them",
+          "url": "https://awfulaitools.com/blog",
+          "summary": "Article URL: https://awfulaitools.com/blog Comments URL: https://news.ycombinator.com/item?id=51135759 Points: 384 # Comments: 184",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "1241d604eedd9d8eaf13f316574088c52ec166e8e910e75ae232d5f618df7205",
+          "id": "c6c47c0305efde597528c03596a3591eeaa695afe8c2e2829f184a794d0b5a5c",
           "sourceId": "hackernews",
-          "title": "Please Do Not Install Code Generated by LLMs into GNU Packages",
-          "url": "https://www.gnu.org/philosophy/tentative-no-llm-code.html",
-          "summary": "Article URL: https://www.gnu.org/philosophy/tentative-no-llm-code.html Comments URL: https://news.ycombinator.com/item?id=51131794 Points: 81 # Comments: 65",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ccea805ada895bba93c19cb86f1d747771293477e91b1f61ec92d50710089f9a",
-          "sourceId": "hackernews",
-          "title": "Performance Prompts",
-          "url": "https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html",
-          "summary": "Article URL: https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html Comments URL: https://news.ycombinator.com/item?id=51131787 Points: 98 # Comments: 16",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "f56441336365792fda309045e317bc704180f235cc0019039c0ef1902c3a7ab2",
-          "sourceId": "hackernews",
-          "title": "I just stole $960 from the lemmy.1095.me spambots",
-          "url": "https://fedia.io/m/fediverse@lemmy.world/t/4716636",
-          "summary": "Article URL: https://fedia.io/m/fediverse@lemmy.world/t/4716636 Comments URL: https://news.ycombinator.com/item?id=51131263 Points: 147 # Comments: 18",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "7db64a6b35e322b49655cd8e278ed62472421ab8f002667bc51c394e142fa313",
-          "sourceId": "hackernews",
-          "title": "Tell HN: Happy New Year",
-          "url": "https://news.ycombinator.com/item?id=51130763",
-          "summary": "from sympy import nextprime print(nextprime(2017)) Comments URL: https://news.ycombinator.com/item?id=51130763 Points: 355 # Comments: 133",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "e538477e825433429133b0ab809f384dcbccc58865602e070bc1b15754a44b0c",
-          "sourceId": "hackernews",
-          "title": "ARTEX attacks and how to stop them",
-          "url": "https://stopartex.com/ttps",
-          "summary": "Article URL: https://stopartex.com/ttps Comments URL: https://news.ycombinator.com/item?id=51130541 Points: 102 # Comments: 65",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "407b360825d62496b4c108999a325f99ce66af7600d13e209d0bd3aa5fda5f45",
-          "sourceId": "hackernews",
-          "title": "Sri Lankan 'academy' trains hundreds to flood Britain with AI-generated hate",
-          "url": "https://www.tamilguardian.com/content/sri-lankan-academy-continues-training-hundreds-spread-racist-ai-content-britain-despite",
-          "summary": "Article URL: https://www.tamilguardian.com/content/sri-lankan-academy-continues-training-hundreds-spread-racist-ai-content-britain-despite Comments URL: https://news.ycombinator.com/item?id=51130327 Points: 343 # Comments: 372",
+          "title": "Nimony 6.0.0 – The final evolution of Nim",
+          "url": "https://nimony.org/version_6_0_0.html",
+          "summary": "Article URL: https://nimony.org/version_6_0_0.html Comments URL: https://news.ycombinator.com/item?id=51135159 Points: 111 # Comments: 29",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -3928,7 +3883,97 @@
           "sourceId": "hackernews",
           "title": "Claude Sift Beacon Evidence",
           "url": "https://github.com/DavidBellamy/claude-sift-beacon-evidence",
-          "summary": "Article URL: https://github.com/DavidBellamy/claude-sift-beacon-evidence Comments URL: https://news.ycombinator.com/item?id=51130170 Points: 864 # Comments: 323",
+          "summary": "https://x.com/DavidRBellamy/status/2138458339247833340 Claude Desktop sent plaintext chat titles to third-party tracker Sift through a cloaked subdomain : https://www.tomshardware.com/tech-industry/cyber-security/cl... Comments URL: https://news.ycombinator.com/item?id=51134890 Points: 420 # Comments: 495",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b670379ef29ebc922ad222862a6c9b0e096b127534255a02a3181f0ebecb9038",
+          "sourceId": "hackernews",
+          "title": "ChatGPT Desktop uploads local code with training and analytics off",
+          "url": "https://mooth.ai/blog/chatgpt-desktop-privacy-switch-bypass",
+          "summary": "https://github.com/openai/codex/issues/71902 https://x.com/thsottiaux/status/2138705110570336332 Comments URL: https://news.ycombinator.com/item?id=51133672 Points: 1150 # Comments: 401",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "29d49dfaca6e0688bb590e2cce735b627b97bd2bc2731f51cd377eb78326f272",
+          "sourceId": "hackernews",
+          "title": "Niri 26.12 Released",
+          "url": "https://lwn.net/Articles/1117144/",
+          "summary": "Article URL: https://lwn.net/Articles/1117144/ Comments URL: https://news.ycombinator.com/item?id=51133629 Points: 147 # Comments: 72",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "493342a28279c2adb087ae36362b4aa706707901365d352d67917e549ea4f343",
+          "sourceId": "hackernews",
+          "title": "Home Assistant, beyond the light switch",
+          "url": "https://dr-knz.net/ha/",
+          "summary": "Article URL: https://dr-knz.net/ha/ Comments URL: https://news.ycombinator.com/item?id=51133521 Points: 117 # Comments: 67",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "bcd9462598602a2c8f54f4b8abb1817e8212c1c83672974294040dfff2b17750",
+          "sourceId": "hackernews",
+          "title": "US enacts first law banning prediction market contracts tied to war, terrorism",
+          "url": "https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html",
+          "summary": "Article URL: https://finance.yahoo.com/markets/article/us-enacts-first-law-regulating-prediction-market-bets-banning-contracts-tied-to-war-terrorism-203922227.html Comments URL: https://news.ycombinator.com/item?id=51133483 Points: 335 # Comments: 216",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "57e8bcd63f2d09c1954c86b0969e32fdab24fb6d04db4bdfb37d25f80d15ec2e",
+          "sourceId": "hackernews",
+          "title": "\"Good Enough\" Local Inference on Mac",
+          "url": "https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/",
+          "summary": "Article URL: https://wwws.nightwatchcybersecurity.com/2026/12/31/good-enough-local-inference-on-mac/ Comments URL: https://news.ycombinator.com/item?id=51132881 Points: 211 # Comments: 128",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "6ac7be0354a4e3b74ab6bd2462576e24f2fc50a111c37e54e8b21e359b284bfe",
+          "sourceId": "hackernews",
+          "title": "9,502 programming languages in one self-reproducing loop",
+          "url": "https://ghuntley.com/quine/",
+          "summary": "Article URL: https://ghuntley.com/quine/ Comments URL: https://news.ycombinator.com/item?id=51132740 Points: 139 # Comments: 98",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "2cf9f7cd6aa7be772a0510b8e3a2a5534cbf20bc3c4dcb75df1766f14a1e1a5f",
+          "sourceId": "hackernews",
+          "title": "Goodbye EC-256",
+          "url": "https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256",
+          "summary": "Article URL: https://www.feistyduck.com/newsletter/issue_144_goodbye_ec-256 Comments URL: https://news.ycombinator.com/item?id=51132170 Points: 96 # Comments: 53",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "ccea805ada895bba93c19cb86f1d747771293477e91b1f61ec92d50710089f9a",
+          "sourceId": "hackernews",
+          "title": "Performance Prompts",
+          "url": "https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html",
+          "summary": "Article URL: https://www.brendangregg.com/blog//2026-12-29/performance-prompts.html Comments URL: https://news.ycombinator.com/item?id=51131787 Points: 260 # Comments: 44",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "7db64a6b35e322b49655cd8e278ed62472421ab8f002667bc51c394e142fa313",
+          "sourceId": "hackernews",
+          "title": "Tell HN: Happy New Year",
+          "url": "https://news.ycombinator.com/item?id=51130763",
+          "summary": "from sympy import nextprime print(nextprime(2017)) Comments URL: https://news.ycombinator.com/item?id=51130763 Points: 618 # Comments: 224",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "e538477e825433429133b0ab809f384dcbccc58865602e070bc1b15754a44b0c",
+          "sourceId": "hackernews",
+          "title": "ARTEX attacks and how to stop them",
+          "url": "https://stopartex.com/ttps",
+          "summary": "Article URL: https://stopartex.com/ttps Comments URL: https://news.ycombinator.com/item?id=51130541 Points: 169 # Comments: 92",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -3937,7 +3982,7 @@
           "sourceId": "hackernews",
           "title": "Show HN: Picgrep – ripgrep for images: cat{2} on sofa -dog, OCR, CLIP",
           "url": "https://github.com/sunmodza/picgrep",
-          "summary": "Article URL: https://github.com/sunmodza/picgrep Comments URL: https://news.ycombinator.com/item?id=51129845 Points: 115 # Comments: 26",
+          "summary": "Article URL: https://github.com/sunmodza/picgrep Comments URL: https://news.ycombinator.com/item?id=51129845 Points: 193 # Comments: 38",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -3946,16 +3991,7 @@
           "sourceId": "hackernews",
           "title": "Chromium, The open-source web browser Google Chrome is built from, is in F-Droid",
           "url": "https://f-droid.org/packages/org.chromium.chrome.fdroid/",
-          "summary": "Article URL: https://f-droid.org/packages/org.chromium.chrome.fdroid/ Comments URL: https://news.ycombinator.com/item?id=51129807 Points: 151 # Comments: 49",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "9a2478a5a1844aead3d157f25b0e0a66407fbf6b9a716c515adb0fcdb1f08394",
-          "sourceId": "hackernews",
-          "title": "WhatsApp's metadata collection undermines end-to-end encryption",
-          "url": "https://symbolic.software/blog/2026-12-30-whatsapp/",
-          "summary": "Article URL: https://symbolic.software/blog/2026-12-30-whatsapp/ Comments URL: https://news.ycombinator.com/item?id=51129195 Points: 367 # Comments: 132",
+          "summary": "Article URL: https://f-droid.org/packages/org.chromium.chrome.fdroid/ Comments URL: https://news.ycombinator.com/item?id=51129807 Points: 242 # Comments: 73",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -3964,79 +4000,25 @@
           "sourceId": "hackernews",
           "title": "Computer, Please",
           "url": "https://computerplease.dev/",
-          "summary": "Article URL: https://computerplease.dev/ Comments URL: https://news.ycombinator.com/item?id=51127216 Points: 289 # Comments: 98",
+          "summary": "Article URL: https://computerplease.dev/ Comments URL: https://news.ycombinator.com/item?id=51127216 Points: 330 # Comments: 110",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "1d7722b2d9a98ea5f93ac79a5b2233b4b9c1446773097b097c9c28ee92b9d009",
+          "id": "0d4578b542d7876d79fd9cd49291f59402325f1871ebf2673c129ffa472b561e",
           "sourceId": "hackernews",
-          "title": "Cryptographic Algorithm Transitions",
-          "url": "https://csrc.nist.gov/projects/crypto-transitions",
-          "summary": "https://www.reuters.com/business/finance/after-weeks-specula... Comments URL: https://news.ycombinator.com/item?id=51125724 Points: 647 # Comments: 397",
+          "title": "Show HN: Raxis – I rebuilt PyTorch's core to understand how it works",
+          "url": "https://github.com/pgmesa/raxis",
+          "summary": "Hey there! For three and a half years I've wanted to know what really happens inside PyTorch when you add two tensors, and why it is so fast while supporting so much. After two projects of my own, I came to the conclusion that diving into its source was the only way to really understand the most important parts, and the best way I found to understand each piece was to rebuild it, from tensors and strides, TensorIterator, SIMD kernels, reductions and threads to autograd and CUDA. The result is Raxis, a distillation of the PyTorch source code that keeps the techniques that make PyTorch fast and little else, with no generated code and far fewer layers, so you can actually follow it, and it's about as fast. It's on PyPI (pip install raxis), tested against PyTorch, and it trains real models like CNNs, Vision Transformers and nanoGPT. It doesn't try to replace PyTorch either. It has no distributed training, no torch.compile, no float16/bfloat16 and only NVIDIA GPUs, and much of what makes PyTorch's source hard to read exists because of exactly those features. I have also written a series of articles for anyone as curious as I was, explaining what I learned along the way, how PyTorch really works inside and what makes it so fast, with the PyTorch code and measurements side by side: https://blog.pgmesa.com/series/rebuilding-pytorch/ A quick note about the project. My goal was never to rewrite PyTorch line by line, but to understand it. I ported a lot of its functions, classes or even whole files almost as they were, and did the rest by hand, like the code that ties it all together, removing unnecessary parts and rewriting others, building and testing against PyTorch, debugging, and above all deciding how it should be structured. AI helped me along the way in different ways. The project took me about a year, and at first chatbots helped me to extract the pieces too tied to PyTorch's machinery, or even to understand the reasons behind some of PyTorch's decisions and algorithms. In the last months I used an AI agent on my computer to finish the remaining parts and make Raxis a complete library (CUDA, more kernels, tests and cross-platform wheels), always starting from my structure and plan. The last section of the series intro explains it in much more detail: https://blog.pgmesa.com/posts/why-rebuild-pytorch/#a-note-on... Feedback is more than welcome, and I hope it helps you learn as much as it helped me! Comments URL: https://news.ycombinator.com/item?id=51119028 Points: 38 # Comments: 0",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "2234adb01ee73224e5c35fb75f0abecdcbeaa3b20633a4eb40cbf9716ed1be60",
+          "id": "c6c9b78ba7dcf93b8d10c21709a07a20c67ea56777b62f4c27f664562baa6397",
           "sourceId": "hackernews",
-          "title": "Down the USB-C rabbit hole",
-          "url": "https://chuck.is/usb-c/",
-          "summary": "Article URL: https://chuck.is/usb-c/ Comments URL: https://news.ycombinator.com/item?id=51121362 Points: 479 # Comments: 279",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c92f80f05847fbfb1ac248a0e27442178c439d84ed022e009dd6bd9f4c09fed5",
-          "sourceId": "hackernews",
-          "title": "Ladybird is now available for Windows",
-          "url": "https://ladybird.org/posts/windows-alpha/",
-          "summary": "Article URL: https://ladybird.org/posts/windows-alpha/ Comments URL: https://news.ycombinator.com/item?id=51120999 Points: 1241 # Comments: 567",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "cc816a42233954b2f98d979fcfc19edc93575f16a8933112b5cffd5f8a9af8a6",
-          "sourceId": "hackernews",
-          "title": "Shrooms.md – recreational drugs for your agent",
-          "url": "https://github.com/xraymemory/shrooms.md",
-          "summary": "Article URL: https://github.com/xraymemory/shrooms.md Comments URL: https://news.ycombinator.com/item?id=51120843 Points: 650 # Comments: 182",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "57ea4bad2c94a529f6f7c5fca0264efde7f90bc8b96a827b4518b97278c4d0b0",
-          "sourceId": "hackernews",
-          "title": "JD.com to train 100k engineers to run robots remotely",
-          "url": "https://heavytechasia.com/jd-com-to-train-100-000-engineers-to-run-robots-remotely/",
-          "summary": "Article URL: https://heavytechasia.com/jd-com-to-train-100-000-engineers-to-run-robots-remotely/ Comments URL: https://news.ycombinator.com/item?id=51119503 Points: 17 # Comments: 15",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "18296e8184bedc2556f70866c9fe45dc711cbd8e250fc1629d2b026728b6c9b2",
-          "sourceId": "hackernews",
-          "title": "Why I love Julia",
-          "url": "https://blog.ofdisorder.de/blogs/006.html",
-          "summary": "Article URL: https://blog.ofdisorder.de/blogs/006.html Comments URL: https://news.ycombinator.com/item?id=51116563 Points: 231 # Comments: 119",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "5615acb80580650d63700ae4d18801a3a966bedb3bc4e663addc90164a7280b6",
-          "sourceId": "hackernews",
-          "title": "Transforming Fanfiction: Enriched Metadata for Fanfiction about Greek Myth [pdf]",
-          "url": "https://openhumanitiesdata.metajnl.com/articles/690/files/6b32469b244bb.pdf",
-          "summary": "Article URL: https://openhumanitiesdata.metajnl.com/articles/690/files/6b32469b244bb.pdf Comments URL: https://news.ycombinator.com/item?id=51110485 Points: 6 # Comments: 1",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "e3052f16d8d3f35334d0bf451b1c5b361fc3409a0f7721eed76a933a6acf0bf4",
-          "sourceId": "hackernews",
-          "title": "Dark Magic with Matrix",
-          "url": "https://www.nijho.lt/post/dark-magic-with-matrix/",
-          "summary": "Article URL: https://www.nijho.lt/post/dark-magic-with-matrix/ Comments URL: https://news.ycombinator.com/item?id=51109579 Points: 42 # Comments: 9",
+          "title": "Simulation of Gravitation",
+          "url": "https://www.wedesoft.de/simulation/2026/12/13/simulation-of-gravitation/",
+          "summary": "Article URL: https://www.wedesoft.de/simulation/2026/12/13/simulation-of-gravitation/ Comments URL: https://news.ycombinator.com/item?id=51109911 Points: 30 # Comments: 2",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4045,25 +4027,43 @@
           "sourceId": "hackernews",
           "title": "Nice Plaintext Formats",
           "url": "https://aartaka.me/plaintext-formats.html",
-          "summary": "Article URL: https://aartaka.me/plaintext-formats.html Comments URL: https://news.ycombinator.com/item?id=51104900 Points: 14 # Comments: 2",
+          "summary": "Article URL: https://aartaka.me/plaintext-formats.html Comments URL: https://news.ycombinator.com/item?id=51104900 Points: 82 # Comments: 31",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "ba20cf608e05ed9ad0c7942ae276201f182c030a24a5b269970b77c93034451b",
+          "id": "13e3771da2d645d3998e06db6e046990ac7dd18230cd39d5b0874dabc75b076e",
           "sourceId": "hackernews",
-          "title": "Omnifixo: A Different Design Approach to \"Helping Hands\" for Soldering",
-          "url": "https://www.core77.com/posts/146083/Omnifixo-A-Different-Design-Approach-to-Helping-Hands-for-Soldering",
-          "summary": "Article URL: https://www.core77.com/posts/146083/Omnifixo-A-Different-Design-Approach-to-Helping-Hands-for-Soldering Comments URL: https://news.ycombinator.com/item?id=51103003 Points: 151 # Comments: 49",
+          "title": "Show HN: A word folding puzzle featuring a daily fox cartoon",
+          "url": "https://foxmot.com/",
+          "summary": "Article URL: https://foxmot.com/ Comments URL: https://news.ycombinator.com/item?id=51103957 Points: 38 # Comments: 16",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "e637fe2e8ec272a3328be8b62bd06ff41d58c744396a48732f714bafaef3fb6f",
+          "id": "177d1aed8dc2174e983d89b32d4723407a6943ec29c6b6656ed53d4f38e0a2d4",
           "sourceId": "hackernews",
-          "title": "Show HN: Night Photography Planner",
-          "url": "https://starposure.com/",
-          "summary": "Article URL: https://starposure.com/ Comments URL: https://news.ycombinator.com/item?id=51102057 Points: 37 # Comments: 8",
+          "title": "Researcher Used an iPhone Camera and AI to Reconstruct Sound from a Vinyl Record",
+          "url": "https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/",
+          "summary": "Article URL: https://petapixel.com/2026/12/28/researcher-used-an-iphone-camera-and-ai-to-reconstruct-sound-from-a-vinyl-record/ Comments URL: https://news.ycombinator.com/item?id=51103500 Points: 103 # Comments: 82",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b2c979d3e630a5bb826eb031e5b3958ee3b8c30670cb3b6cdd91f9946613139c",
+          "sourceId": "hackernews",
+          "title": "Foldnano: Extensible open web platform for DNA nanostructure design",
+          "url": "https://www.biorxiv.org/content/10.64898/2026.12.18.775071v2",
+          "summary": "Article URL: https://www.biorxiv.org/content/10.64898/2026.12.18.775071v2 Comments URL: https://news.ycombinator.com/item?id=51102564 Points: 13 # Comments: 1",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "cdb3c895dacbb10a7c6db07be42bd262dd28bde08aa0018f9a8d02f7bf7f5cfd",
+          "sourceId": "hackernews",
+          "title": "End-to-End Encryption Is Not the End of the Story: Signal, WhatsApp [video]",
+          "url": "https://media.ccc.de/v/40c3-2718-end-to-end-encryption-is-not-the-end-of-the-story-security-and-privacy-issues-in-signal-whatsapp-co",
+          "summary": "Article URL: https://media.ccc.de/v/40c3-2718-end-to-end-encryption-is-not-the-end-of-the-story-security-and-privacy-issues-in-signal-whatsapp-co Comments URL: https://news.ycombinator.com/item?id=51088569 Points: 80 # Comments: 10",
           "pubDate": null,
           "extraSourceIds": []
         }
@@ -4072,23 +4072,14 @@
     "producthunt": {
       "sourceId": "producthunt",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.741715Z",
+      "updatedAt": "2026-12-31T21:28:08.017928Z",
       "error": null,
       "items": [
         {
-          "id": "2c62ed55f5122d0bdf796b1b08f17a73f8935a11b21ac8f1d8cf48cd5f1641d9",
+          "id": "912f485f5e66f2563bf9a2f6c74ea646b24841fcb3e3f124fa7c12f76e18e9f7",
           "sourceId": "producthunt",
-          "title": "Stem Fission by Meta",
-          "url": "https://www.producthunt.com/products/meta",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ec03bff690285a5c3b6f4facdd14155f52d1c2ba14ab8709f9c7f947928c793c",
-          "sourceId": "producthunt",
-          "title": "Unsloth Creative Studio",
-          "url": "https://www.producthunt.com/products/unsloth",
+          "title": "Firecrawl People Search",
+          "url": "https://www.producthunt.com/products/extract-by-firecrawl",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4103,19 +4094,19 @@
           "extraSourceIds": []
         },
         {
-          "id": "3c306bb68513f4b07c0c3028eee551ca45ac5771548987969314a25214b59585",
+          "id": "1cfb5bd931dbf60c5d5c9828c68f43150f2812b60f17485ce4a1651563f6a7cc",
           "sourceId": "producthunt",
-          "title": "blood-dav",
-          "url": "https://www.producthunt.com/products/blood-dav",
+          "title": "Notion Custom Blocks",
+          "url": "https://www.producthunt.com/products/notion",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "1cfb5bd931dbf60c5d5c9828c68f43150f2812b60f17485ce4a1651563f6a7cc",
+          "id": "ec03bff690285a5c3b6f4facdd14155f52d1c2ba14ab8709f9c7f947928c793c",
           "sourceId": "producthunt",
-          "title": "Notion Custom Blocks",
-          "url": "https://www.producthunt.com/products/notion",
+          "title": "Unsloth Creative Studio",
+          "url": "https://www.producthunt.com/products/unsloth",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4130,154 +4121,28 @@
           "extraSourceIds": []
         },
         {
+          "id": "2c62ed55f5122d0bdf796b1b08f17a73f8935a11b21ac8f1d8cf48cd5f1641d9",
+          "sourceId": "producthunt",
+          "title": "Stem Fission by Meta",
+          "url": "https://www.producthunt.com/products/meta",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "3c306bb68513f4b07c0c3028eee551ca45ac5771548987969314a25214b59585",
+          "sourceId": "producthunt",
+          "title": "blood-dav",
+          "url": "https://www.producthunt.com/products/blood-dav",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
           "id": "e5f2d2a4019353f8fac7217e25b5d199fd572826060babb045cb55f58168b25b",
           "sourceId": "producthunt",
           "title": "Murror: Practice Care",
           "url": "https://www.producthunt.com/products/murror",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "912f485f5e66f2563bf9a2f6c74ea646b24841fcb3e3f124fa7c12f76e18e9f7",
-          "sourceId": "producthunt",
-          "title": "Firecrawl People Search",
-          "url": "https://www.producthunt.com/products/extract-by-firecrawl",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c17c1d55e16aaa15743b7e8f785df476c0387528e5ba79e1a5e4a39204c81bbd",
-          "sourceId": "producthunt",
-          "title": "Tesser",
-          "url": "https://www.producthunt.com/products/tesser-2",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "a5e4739b554d1ebacb90e982b7fa64c0de92e0f47a14a96dde3c146624a9d25c",
-          "sourceId": "producthunt",
-          "title": "TapeREC - Cassette Memo",
-          "url": "https://www.producthunt.com/products/taperec-cassette-memo",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "bfc2230e283c728646409f1fe7312f0051ef5978f915954b3e4d9679c66273f9",
-          "sourceId": "producthunt",
-          "title": "workflou",
-          "url": "https://www.producthunt.com/products/workflou",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c91128902e01ab860ac40a1cd51c9c0423f1eef3c32950dc272b3adb5823ff78",
-          "sourceId": "producthunt",
-          "title": "Outpost",
-          "url": "https://www.producthunt.com/products/outpost-7",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "5114b12443d21edbca7ea92df21e71786d470d937a8eab9b335736f3a032354e",
-          "sourceId": "producthunt",
-          "title": "git-jukebox",
-          "url": "https://www.producthunt.com/products/git-jukebox",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "8451253ec09f9e41e0cee4236fd3e051954f2d855159706aad0ecc4e02d6b6c3",
-          "sourceId": "producthunt",
-          "title": "GitHub Copilot Automations for JetBrains",
-          "url": "https://www.producthunt.com/products/github-copilot",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "29aec0489aa69a1a32f5e03b9abfd3453580398e70c7ec463d1669cca0757f0b",
-          "sourceId": "producthunt",
-          "title": "Ideogram Canvas",
-          "url": "https://www.producthunt.com/products/ideogram",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "41d4b5b4413e20bb3174ba6969fd8636b4c046236fcac246bc3afdc129894c50",
-          "sourceId": "producthunt",
-          "title": "AI USB Hub",
-          "url": "https://www.producthunt.com/products/ai-usb-hub",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "e5110d8f9466614a54621487098f6a512ecaf3f1bf54aa7fbe98c5d87c4291c5",
-          "sourceId": "producthunt",
-          "title": "Remote for Aware Sessions",
-          "url": "https://www.producthunt.com/products/aware-10",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "2208be18752689dfdc5475e9bcbf1eee9b96da781779af79a7e4173d5bfe0c30",
-          "sourceId": "producthunt",
-          "title": "Anvil",
-          "url": "https://www.producthunt.com/products/anvil-9",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c91bea26ff157b05c24c9c98bd060f673a2cb25ee9789a3182b192ae75d0da58",
-          "sourceId": "producthunt",
-          "title": "Magic Middle Click",
-          "url": "https://www.producthunt.com/products/magic-middle-click",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "f01ca09d3cabc5f1357b3dc4507a55c40f57eb508f090a9fc43072a69cb87193",
-          "sourceId": "producthunt",
-          "title": "Dingbat",
-          "url": "https://www.producthunt.com/products/dingbat",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c0873661223251f609f697f9c2ad6aebb276611cb83e22dd3e47e2f55f4434a9",
-          "sourceId": "producthunt",
-          "title": "CPM-o Desktop",
-          "url": "https://www.producthunt.com/products/minicpm-4-0",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "9d4e1c38c95752f5380b584f0c6f1d5332248659db0abd374414edf83a050968",
-          "sourceId": "producthunt",
-          "title": "Tencent Hy Hypa",
-          "url": "https://www.producthunt.com/products/hunyuan-a13b",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c24bd4b049c6b20e874a3e32eb1a395baae4eb3425aed4038b945825b639bb2f",
-          "sourceId": "producthunt",
-          "title": "Wislet",
-          "url": "https://www.producthunt.com/products/wislet",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4292,6 +4157,33 @@
           "extraSourceIds": []
         },
         {
+          "id": "e5110d8f9466614a54621487098f6a512ecaf3f1bf54aa7fbe98c5d87c4291c5",
+          "sourceId": "producthunt",
+          "title": "Remote for Aware Sessions",
+          "url": "https://www.producthunt.com/products/aware-10",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c17c1d55e16aaa15743b7e8f785df476c0387528e5ba79e1a5e4a39204c81bbd",
+          "sourceId": "producthunt",
+          "title": "Tesser",
+          "url": "https://www.producthunt.com/products/tesser-2",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "41d4b5b4413e20bb3174ba6969fd8636b4c046236fcac246bc3afdc129894c50",
+          "sourceId": "producthunt",
+          "title": "AI USB Hub",
+          "url": "https://www.producthunt.com/products/ai-usb-hub",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
           "id": "5d25547e3dd7ab2e36eff5fb5e6be663b19aed0665261308828614f171283a24",
           "sourceId": "producthunt",
           "title": "Bloodmotion",
@@ -4301,10 +4193,64 @@
           "extraSourceIds": []
         },
         {
-          "id": "9bdd527f09d0dc2742cb5fd6f2c89fe12ef1787efa1bcc5845d2eab9bb743f5e",
+          "id": "29aec0489aa69a1a32f5e03b9abfd3453580398e70c7ec463d1669cca0757f0b",
           "sourceId": "producthunt",
-          "title": "YapShelf",
-          "url": "https://www.producthunt.com/products/yapshelf",
+          "title": "Ideogram Canvas",
+          "url": "https://www.producthunt.com/products/ideogram",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9d4e1c38c95752f5380b584f0c6f1d5332248659db0abd374414edf83a050968",
+          "sourceId": "producthunt",
+          "title": "Tencent Hy Hypa",
+          "url": "https://www.producthunt.com/products/hunyuan-a13b",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c0873661223251f609f697f9c2ad6aebb276611cb83e22dd3e47e2f55f4434a9",
+          "sourceId": "producthunt",
+          "title": "CPM-o Desktop",
+          "url": "https://www.producthunt.com/products/minicpm-4-0",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c24bd4b049c6b20e874a3e32eb1a395baae4eb3425aed4038b945825b639bb2f",
+          "sourceId": "producthunt",
+          "title": "Wislet",
+          "url": "https://www.producthunt.com/products/wislet",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "2208be18752689dfdc5475e9bcbf1eee9b96da781779af79a7e4173d5bfe0c30",
+          "sourceId": "producthunt",
+          "title": "Anvil",
+          "url": "https://www.producthunt.com/products/anvil-9",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "f01ca09d3cabc5f1357b3dc4507a55c40f57eb508f090a9fc43072a69cb87193",
+          "sourceId": "producthunt",
+          "title": "Dingbat",
+          "url": "https://www.producthunt.com/products/dingbat",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "bfc2230e283c728646409f1fe7312f0051ef5978f915954b3e4d9679c66273f9",
+          "sourceId": "producthunt",
+          "title": "workflou",
+          "url": "https://www.producthunt.com/products/workflou",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4319,10 +4265,91 @@
           "extraSourceIds": []
         },
         {
-          "id": "e0b8820222a32104745e3355704d0ab11f69556d48ab7f741cd29fb7ede29822",
+          "id": "a5e4739b554d1ebacb90e982b7fa64c0de92e0f47a14a96dde3c146624a9d25c",
           "sourceId": "producthunt",
-          "title": "Resaved",
-          "url": "https://www.producthunt.com/products/resaved",
+          "title": "TapeREC - Cassette Memo",
+          "url": "https://www.producthunt.com/products/taperec-cassette-memo",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9bdd527f09d0dc2742cb5fd6f2c89fe12ef1787efa1bcc5845d2eab9bb743f5e",
+          "sourceId": "producthunt",
+          "title": "YapShelf",
+          "url": "https://www.producthunt.com/products/yapshelf",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "5114b12443d21edbca7ea92df21e71786d470d937a8eab9b335736f3a032354e",
+          "sourceId": "producthunt",
+          "title": "git-jukebox",
+          "url": "https://www.producthunt.com/products/git-jukebox",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c91bea26ff157b05c24c9c98bd060f673a2cb25ee9789a3182b192ae75d0da58",
+          "sourceId": "producthunt",
+          "title": "Magic Middle Click",
+          "url": "https://www.producthunt.com/products/magic-middle-click",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "8451253ec09f9e41e0cee4236fd3e051954f2d855159706aad0ecc4e02d6b6c3",
+          "sourceId": "producthunt",
+          "title": "GitHub Copilot Automations for JetBrains",
+          "url": "https://www.producthunt.com/products/github-copilot",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c91128902e01ab860ac40a1cd51c9c0423f1eef3c32950dc272b3adb5823ff78",
+          "sourceId": "producthunt",
+          "title": "Outpost",
+          "url": "https://www.producthunt.com/products/outpost-7",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9f79c877f444ca03d1cbdc8cd0410e7533a86a602e831feaebb0f7843a653e88",
+          "sourceId": "producthunt",
+          "title": "Nuko",
+          "url": "https://www.producthunt.com/products/nuko",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9ec135d6f2b152805451e108d3fea9b2bc2d66d433214a37838aaa1d72533236",
+          "sourceId": "producthunt",
+          "title": "Wee Woo",
+          "url": "https://www.producthunt.com/products/wee-woo",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "5881e2c89b615c1a3d6373465264ae80e4c54a699bdc36e4ed099677d00a1dc8",
+          "sourceId": "producthunt",
+          "title": "Invofox Field Provenance",
+          "url": "https://www.producthunt.com/products/invofox",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9055910e5076bbe8646cf659dc9a72aeb3f42339c8b9b675a63200027cc258ee",
+          "sourceId": "producthunt",
+          "title": "Claude Saved Logins",
+          "url": "https://www.producthunt.com/products/claude",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4332,15 +4359,6 @@
           "sourceId": "producthunt",
           "title": "Roque",
           "url": "https://www.producthunt.com/products/roque",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "873e8385fec2689769ed7c65c9a13a9fc915fb23141d00208a346f61ecc17a4d",
-          "sourceId": "producthunt",
-          "title": "Cloudy",
-          "url": "https://www.producthunt.com/products/cloudy-7",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4364,60 +4382,6 @@
           "extraSourceIds": []
         },
         {
-          "id": "27a21443af66c2dde865147ca75774beb454426a37a8a3981226126957af9ef4",
-          "sourceId": "producthunt",
-          "title": "Jife for Google TV",
-          "url": "https://www.producthunt.com/products/jife",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "0a4085664b4a9e1e0bd1e7e3c650afca7caaf9a010188f0ea001b08cb68201ac",
-          "sourceId": "producthunt",
-          "title": "MiniArtisan",
-          "url": "https://www.producthunt.com/products/miniartisan",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "5881e2c89b615c1a3d6373465264ae80e4c54a699bdc36e4ed099677d00a1dc8",
-          "sourceId": "producthunt",
-          "title": "Invofox Field Provenance",
-          "url": "https://www.producthunt.com/products/invofox",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "48058f998f8bc999d32d9fd09b125fea29bd44c366f0740832b841fa679bb8e2",
-          "sourceId": "producthunt",
-          "title": "ClipStyles",
-          "url": "https://www.producthunt.com/products/clipstyles",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "3852d6d0119ea63b12f78e4b2d62f788ecea325435ea264add666d847c378274",
-          "sourceId": "producthunt",
-          "title": "SwapCap",
-          "url": "https://www.producthunt.com/products/swapcap",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c6c60fc0e9cbe5ee696e2e4844c2af4ca27cd7202ec6307865cbbf2f4958d980",
-          "sourceId": "producthunt",
-          "title": "Trinkets",
-          "url": "https://www.producthunt.com/products/trinkets",
-          "summary": "",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
           "id": "c7961bacb259c037c9a126c30d0c4afaef238a1f6a07659b71022939a9a35537",
           "sourceId": "producthunt",
           "title": "Dinghy Chat",
@@ -4427,10 +4391,46 @@
           "extraSourceIds": []
         },
         {
-          "id": "9ec135d6f2b152805451e108d3fea9b2bc2d66d433214a37838aaa1d72533236",
+          "id": "cd8a76552fedef77247f096b215a0bccf2696942720f7c7d882b200e606cf0da",
           "sourceId": "producthunt",
-          "title": "Wee Woo",
-          "url": "https://www.producthunt.com/products/wee-woo",
+          "title": "Latte",
+          "url": "https://www.producthunt.com/products/latte",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "a34bd56bcf66253fea3f07076643533deb6e4c30a2267e6a258aeb5fe5e7e5c4",
+          "sourceId": "producthunt",
+          "title": "Poolside Desktop Assistant",
+          "url": "https://www.producthunt.com/products/poolside",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "27a21443af66c2dde865147ca75774beb454426a37a8a3981226126957af9ef4",
+          "sourceId": "producthunt",
+          "title": "Jife for Google TV",
+          "url": "https://www.producthunt.com/products/jife",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "2abb5ff9d37d4bab457a08646cf50c4427d000d6bf51676a121ef2a6ccb46bc5",
+          "sourceId": "producthunt",
+          "title": "Neuralis",
+          "url": "https://www.producthunt.com/products/neuralis",
+          "summary": "",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "53678f9c5cf1a432b9f213e9e287ed1ed4d0577b956f4aa966985ffda3f71950",
+          "sourceId": "producthunt",
+          "title": "Mito Upload Your Existing Labs",
+          "url": "https://www.producthunt.com/products/mito-health",
           "summary": "",
           "pubDate": null,
           "extraSourceIds": []
@@ -4440,7 +4440,7 @@
     "github-trending-today": {
       "sourceId": "github-trending-today",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:06.741767Z",
+      "updatedAt": "2026-12-31T21:28:08.017973Z",
       "error": null,
       "items": [
         {
@@ -4547,7 +4547,7 @@
     "steam": {
       "sourceId": "steam",
       "status": "ok",
-      "updatedAt": "2026-12-31T15:08:11.642031Z",
+      "updatedAt": "2026-12-31T21:28:11.458674Z",
       "error": null,
       "items": [
         {
@@ -4555,7 +4555,7 @@
           "sourceId": "steam",
           "title": "Counter-Strike 2",
           "url": "https://store.steampowered.com/app/730/CounterStrike_2/",
-          "summary": "1,193,132",
+          "summary": "812,037",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4564,16 +4564,7 @@
           "sourceId": "steam",
           "title": "Dota 2",
           "url": "https://store.steampowered.com/app/570/Dota_2/",
-          "summary": "670,688",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "3c5c71d7756fd6ba2c41ef66f78ad4ddf2a07bcf92790da8f255aaf9194e63e2",
-          "sourceId": "steam",
-          "title": "PUBG: BATTLEGROUNDS",
-          "url": "https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/",
-          "summary": "621,755",
+          "summary": "460,513",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4582,7 +4573,7 @@
           "sourceId": "steam",
           "title": "Path of Exile 2",
           "url": "https://store.steampowered.com/app/2694490/Path_of_Exile_2/",
-          "summary": "390,405",
+          "summary": "344,132",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4591,16 +4582,16 @@
           "sourceId": "steam",
           "title": "ROB RUN",
           "url": "https://store.steampowered.com/app/4262460/ROB_RUN/",
-          "summary": "253,330",
+          "summary": "250,302",
           "pubDate": null,
           "extraSourceIds": []
         },
         {
-          "id": "62009457eaa6a83f557c7db5807e0495978ae6abf4d937b6f960bf6e6550293e",
+          "id": "3c5c71d7756fd6ba2c41ef66f78ad4ddf2a07bcf92790da8f255aaf9194e63e2",
           "sourceId": "steam",
-          "title": "ALL PASSENGERS BUCKLE UP Demo",
-          "url": "https://store.steampowered.com/app/5734740/ALL_PASSENGERS_BUCKLE_UP_Demo/",
-          "summary": "237,456",
+          "title": "PUBG: BATTLEGROUNDS",
+          "url": "https://store.steampowered.com/app/578080/PUBG_BATTLEGROUNDS/",
+          "summary": "181,087",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4609,34 +4600,7 @@
           "sourceId": "steam",
           "title": "Bongo Cat",
           "url": "https://store.steampowered.com/app/3419430/Bongo_Cat/",
-          "summary": "157,741",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "cafb6b7d81a338e24aeedb75972dab5cdb1fe696b3c748281e330db1484b3cce",
-          "sourceId": "steam",
-          "title": "Apex Legends",
-          "url": "https://store.steampowered.com/app/1172470/Apex_Legends/",
-          "summary": "152,374",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "cca8cdfaf0e2f7db7ac31548f8e239796bb4ee573ee3c2424aed5d7d84be2f17",
-          "sourceId": "steam",
-          "title": "Slay the Spire 2",
-          "url": "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/",
-          "summary": "123,818",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "3685ab197aa7543393776646700c11099c74fa8bba10349cc5f9c617e90698bd",
-          "sourceId": "steam",
-          "title": "Wallpaper Engine",
-          "url": "https://store.steampowered.com/app/431960/Wallpaper_Engine/",
-          "summary": "117,001",
+          "summary": "136,691",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4645,16 +4609,7 @@
           "sourceId": "steam",
           "title": "Team Fortress 2",
           "url": "https://store.steampowered.com/app/440/Team_Fortress_2/",
-          "summary": "116,380",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "8ec7acf3f46b56d476901428413fa126cf0984b0c2cb6007f767e258af9f40c3",
-          "sourceId": "steam",
-          "title": "War Thunder",
-          "url": "https://store.steampowered.com/app/236390/War_Thunder/",
-          "summary": "104,374",
+          "summary": "121,380",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4663,25 +4618,7 @@
           "sourceId": "steam",
           "title": "Rust",
           "url": "https://store.steampowered.com/app/252490/Rust/",
-          "summary": "94,693",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "547babfbcb800ec42efdae7d1c7cdeaa27ad6180a3a313eb5e1b5195b1d63e85",
-          "sourceId": "steam",
-          "title": "VRChat",
-          "url": "https://store.steampowered.com/app/438100/VRChat/",
-          "summary": "92,311",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "aee1e1fab2de02946efa7da2987dd32da1873fc183c26083cde5dbab63393230",
-          "sourceId": "steam",
-          "title": "Stardew Valley",
-          "url": "https://store.steampowered.com/app/413150/Stardew_Valley/",
-          "summary": "90,333",
+          "summary": "92,782",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4690,106 +4627,7 @@
           "sourceId": "steam",
           "title": "Crab Game",
           "url": "https://store.steampowered.com/app/1782210/Crab_Game/",
-          "summary": "80,210",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "b2f598305ccfcd02ec393b28d0ebe9f20c55b0d03a174cd5b27f4e36e482db7b",
-          "sourceId": "steam",
-          "title": "Delta Force",
-          "url": "https://store.steampowered.com/app/2507950/Delta_Force/",
-          "summary": "77,267",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "6f23c859878706a5675832aff8b371332ea4557b9771f7b6c8bfb338354ec09b",
-          "sourceId": "steam",
-          "title": "Call of Duty®",
-          "url": "https://store.steampowered.com/app/1938090/Call_of_Duty/",
-          "summary": "75,362",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "9173e51751e1015d3741dce6177656fbbe5f30c0f42d1e519e22f6989c57cad9",
-          "sourceId": "steam",
-          "title": "AION 2",
-          "url": "https://store.steampowered.com/app/3393110/AION_2/",
-          "summary": "75,277",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "25f640dc6c4cbeab80235e0e1a21dcb12c391aefffc38186a853b76372f0b3a0",
-          "sourceId": "steam",
-          "title": "Warframe",
-          "url": "https://store.steampowered.com/app/230410/Warframe/",
-          "summary": "69,718",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "b95792f43e4ee7bf5a1c2ae939f80b64eb2a10bd85e91e20b5c2819ea50bb54b",
-          "sourceId": "steam",
-          "title": "Limbus Company",
-          "url": "https://store.steampowered.com/app/1973530/Limbus_Company/",
-          "summary": "69,355",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "c1ea1c408894e2e22fb2c9259bc668380d36d28af75b6d24353de2fd49c2aaf7",
-          "sourceId": "steam",
-          "title": "Grand Theft Auto V Enhanced",
-          "url": "https://store.steampowered.com/app/3240220/Grand_Theft_Auto_V_Enhanced/",
-          "summary": "67,295",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "78d92e5e54f20dd3bb839c39984f145af72b5dfbb58b01ca719c75b3c660f168",
-          "sourceId": "steam",
-          "title": "Football Manager 27",
-          "url": "https://store.steampowered.com/app/4530370/Football_Manager_27/",
-          "summary": "66,278",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "4ec076428aa2de784c928368ae3895bf58cbcbf37f57be18803f22cbd611e8d0",
-          "sourceId": "steam",
-          "title": "NARAKA: BLADEPOINT",
-          "url": "https://store.steampowered.com/app/1203220/NARAKA_BLADEPOINT/",
-          "summary": "65,189",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "6dace872c8f90bef245b7cc77d54f79154927700f2172736a6a0b287a8923fb3",
-          "sourceId": "steam",
-          "title": "Palworld",
-          "url": "https://store.steampowered.com/app/1623730/Palworld/",
-          "summary": "60,713",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "8675e89d044dbee34180d4119e83acfc194f1c11a136ed5b2b36fe1252b538df",
-          "sourceId": "steam",
-          "title": "Grand Theft Auto V Legacy",
-          "url": "https://store.steampowered.com/app/271590/Grand_Theft_Auto_V_Legacy/",
-          "summary": "60,246",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "f13a09442dc5d2e63ed32d55add8860367c1f9ddca5325de042295db89ab12c0",
-          "sourceId": "steam",
-          "title": "EA SPORTS FC™ 27",
-          "url": "https://store.steampowered.com/app/4080220/EA_SPORTS_FC_27/",
-          "summary": "58,991",
+          "summary": "84,350",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4798,106 +4636,7 @@
           "sourceId": "steam",
           "title": "Tom Clancy's Rainbow Six Siege",
           "url": "https://store.steampowered.com/app/359550/Tom_Clancys_Rainbow_Six_Siege/",
-          "summary": "58,900",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "56e2f2f53bf24be6521b23086a00e6db514917796dfa013db36ac8c87526bc13",
-          "sourceId": "steam",
-          "title": "TBH: Task Bar Hero",
-          "url": "https://store.steampowered.com/app/3678970/TBH_Task_Bar_Hero/",
-          "summary": "58,207",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "7c3de5141746b3a3bfa33e13f5bbf11bd332d15acfcd3266bd45566f9283d0da",
-          "sourceId": "steam",
-          "title": "Cyberpunk 2077",
-          "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
-          "summary": "57,278",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "5b1a06a10c642f66e77195aca22792e445e9d618f42ef9dccfa37f41d3f75b6d",
-          "sourceId": "steam",
-          "title": "Red Dead Redemption 2",
-          "url": "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
-          "summary": "56,328",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "d295527da88530b8a7686fd0e3a0153a73082852dcbd8638d5149d93be355884",
-          "sourceId": "steam",
-          "title": "Left 4 Dead 2",
-          "url": "https://store.steampowered.com/app/550/Left_4_Dead_2/",
-          "summary": "53,504",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "eb2008fd1ff29a33e8d4dc3816e036ec849990a6944eee541a1d11adf4d4e5d3",
-          "sourceId": "steam",
-          "title": "Escape from Tarkov",
-          "url": "https://store.steampowered.com/app/3932890/Escape_from_Tarkov/",
-          "summary": "51,254",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "6bde3c0276b8e598c0618e6c4a1205bf87baab022d5c1eb1dab9899c20da2790",
-          "sourceId": "steam",
-          "title": "Dead by Daylight",
-          "url": "https://store.steampowered.com/app/381210/Dead_by_Daylight/",
-          "summary": "50,575",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "ae70273187c0d5bd927f34c039107296c315416470a66bbaedb468ea888a8833",
-          "sourceId": "steam",
-          "title": "Hearts of Iron IV",
-          "url": "https://store.steampowered.com/app/394360/Hearts_of_Iron_IV/",
-          "summary": "50,465",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "92ad8dc7209523f65472c1ad50c06b3c865e0cd6a712fe6387225ac871949ce6",
-          "sourceId": "steam",
-          "title": "Euro Truck Simulator 2",
-          "url": "https://store.steampowered.com/app/227300/Euro_Truck_Simulator_2/",
-          "summary": "49,345",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "b0533802e00abfe7a0de256e0b704d58f12df159d2a57cce25f065b1add6f6cf",
-          "sourceId": "steam",
-          "title": "Geometry Dash",
-          "url": "https://store.steampowered.com/app/322170/Geometry_Dash/",
-          "summary": "48,239",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "2308be1440745bfc05d9f37d5288e0268492f5236a21145e5c96d223c407e536",
-          "sourceId": "steam",
-          "title": "Baldur's Gate 3",
-          "url": "https://store.steampowered.com/app/1086940/Baldurs_Gate_3/",
-          "summary": "47,336",
-          "pubDate": null,
-          "extraSourceIds": []
-        },
-        {
-          "id": "204e88c0161e6f64f207c3fa5dedcbd5c74711f58abfc83301d843ddff34fb85",
-          "sourceId": "steam",
-          "title": "Terraria",
-          "url": "https://store.steampowered.com/app/105600/Terraria/",
-          "summary": "47,310",
+          "summary": "77,849",
           "pubDate": null,
           "extraSourceIds": []
         },
@@ -4906,7 +4645,268 @@
           "sourceId": "steam",
           "title": "Marvel Rivals",
           "url": "https://store.steampowered.com/app/2767030/Marvel_Rivals/",
-          "summary": "47,297",
+          "summary": "70,810",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "3685ab197aa7543393776646700c11099c74fa8bba10349cc5f9c617e90698bd",
+          "sourceId": "steam",
+          "title": "Wallpaper Engine",
+          "url": "https://store.steampowered.com/app/431960/Wallpaper_Engine/",
+          "summary": "66,754",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "6f23c859878706a5675832aff8b371332ea4557b9771f7b6c8bfb338354ec09b",
+          "sourceId": "steam",
+          "title": "Call of Duty®",
+          "url": "https://store.steampowered.com/app/1938090/Call_of_Duty/",
+          "summary": "66,416",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "9173e51751e1015d3741dce6177656fbbe5f30c0f42d1e519e22f6989c57cad9",
+          "sourceId": "steam",
+          "title": "AION 2",
+          "url": "https://store.steampowered.com/app/3393110/AION_2/",
+          "summary": "61,244",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "8ec7acf3f46b56d476901428413fa126cf0984b0c2cb6007f767e258af9f40c3",
+          "sourceId": "steam",
+          "title": "War Thunder",
+          "url": "https://store.steampowered.com/app/236390/War_Thunder/",
+          "summary": "60,577",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "cafb6b7d81a338e24aeedb75972dab5cdb1fe696b3c748281e330db1484b3cce",
+          "sourceId": "steam",
+          "title": "Apex Legends",
+          "url": "https://store.steampowered.com/app/1172470/Apex_Legends/",
+          "summary": "57,877",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "cca8cdfaf0e2f7db7ac31548f8e239796bb4ee573ee3c2424aed5d7d84be2f17",
+          "sourceId": "steam",
+          "title": "Slay the Spire 2",
+          "url": "https://store.steampowered.com/app/2868840/Slay_the_Spire_2/",
+          "summary": "56,693",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b0533802e00abfe7a0de256e0b704d58f12df159d2a57cce25f065b1add6f6cf",
+          "sourceId": "steam",
+          "title": "Geometry Dash",
+          "url": "https://store.steampowered.com/app/322170/Geometry_Dash/",
+          "summary": "56,286",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "547babfbcb800ec42efdae7d1c7cdeaa27ad6180a3a313eb5e1b5195b1d63e85",
+          "sourceId": "steam",
+          "title": "VRChat",
+          "url": "https://store.steampowered.com/app/438100/VRChat/",
+          "summary": "50,884",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "f13a09442dc5d2e63ed32d55add8860367c1f9ddca5325de042295db89ab12c0",
+          "sourceId": "steam",
+          "title": "EA SPORTS FC™ 27",
+          "url": "https://store.steampowered.com/app/4080220/EA_SPORTS_FC_27/",
+          "summary": "48,399",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "25f640dc6c4cbeab80235e0e1a21dcb12c391aefffc38186a853b76372f0b3a0",
+          "sourceId": "steam",
+          "title": "Warframe",
+          "url": "https://store.steampowered.com/app/230410/Warframe/",
+          "summary": "48,390",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "56e2f2f53bf24be6521b23086a00e6db514917796dfa013db36ac8c87526bc13",
+          "sourceId": "steam",
+          "title": "TBH: Task Bar Hero",
+          "url": "https://store.steampowered.com/app/3678970/TBH_Task_Bar_Hero/",
+          "summary": "46,943",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "7c3de5141746b3a3bfa33e13f5bbf11bd332d15acfcd3266bd45566f9283d0da",
+          "sourceId": "steam",
+          "title": "Cyberpunk 2077",
+          "url": "https://store.steampowered.com/app/1091500/Cyberpunk_2077/",
+          "summary": "44,175",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "78d92e5e54f20dd3bb839c39984f145af72b5dfbb58b01ca719c75b3c660f168",
+          "sourceId": "steam",
+          "title": "Football Manager 27",
+          "url": "https://store.steampowered.com/app/4530370/Football_Manager_27/",
+          "summary": "43,039",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "8675e89d044dbee34180d4119e83acfc194f1c11a136ed5b2b36fe1252b538df",
+          "sourceId": "steam",
+          "title": "Grand Theft Auto V Legacy",
+          "url": "https://store.steampowered.com/app/271590/Grand_Theft_Auto_V_Legacy/",
+          "summary": "42,851",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "6bde3c0276b8e598c0618e6c4a1205bf87baab022d5c1eb1dab9899c20da2790",
+          "sourceId": "steam",
+          "title": "Dead by Daylight",
+          "url": "https://store.steampowered.com/app/381210/Dead_by_Daylight/",
+          "summary": "42,628",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "2308be1440745bfc05d9f37d5288e0268492f5236a21145e5c96d223c407e536",
+          "sourceId": "steam",
+          "title": "Baldur's Gate 3",
+          "url": "https://store.steampowered.com/app/1086940/Baldurs_Gate_3/",
+          "summary": "42,181",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "fbd68c34fe71d6b1e32a2f5b27879fbf8306be947e833f2aad4c47f326a61cca",
+          "sourceId": "steam",
+          "title": "Overwatch®",
+          "url": "https://store.steampowered.com/app/2357570/Overwatch/",
+          "summary": "41,518",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "5b1a06a10c642f66e77195aca22792e445e9d618f42ef9dccfa37f41d3f75b6d",
+          "sourceId": "steam",
+          "title": "Red Dead Redemption 2",
+          "url": "https://store.steampowered.com/app/1174180/Red_Dead_Redemption_2/",
+          "summary": "40,349",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "aee1e1fab2de02946efa7da2987dd32da1873fc183c26083cde5dbab63393230",
+          "sourceId": "steam",
+          "title": "Stardew Valley",
+          "url": "https://store.steampowered.com/app/413150/Stardew_Valley/",
+          "summary": "39,921",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "3369b3c2ae4e206a9f110f65201da10910c04277793a4e210dc4f5ae89e1b658",
+          "sourceId": "steam",
+          "title": "Crosshair X",
+          "url": "https://store.steampowered.com/app/1366800/Crosshair_X/",
+          "summary": "39,903",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "6dace872c8f90bef245b7cc77d54f79154927700f2172736a6a0b287a8923fb3",
+          "sourceId": "steam",
+          "title": "Palworld",
+          "url": "https://store.steampowered.com/app/1623730/Palworld/",
+          "summary": "37,166",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "2be0970e0efe5caf31f1d2755e46d83e92425f52ea1fcd2168950c2b65779fb8",
+          "sourceId": "steam",
+          "title": "Project Zomboid",
+          "url": "https://store.steampowered.com/app/108600/Project_Zomboid/",
+          "summary": "37,140",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "92ad8dc7209523f65472c1ad50c06b3c865e0cd6a712fe6387225ac871949ce6",
+          "sourceId": "steam",
+          "title": "Euro Truck Simulator 2",
+          "url": "https://store.steampowered.com/app/227300/Euro_Truck_Simulator_2/",
+          "summary": "35,482",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c1ea1c408894e2e22fb2c9259bc668380d36d28af75b6d24353de2fd49c2aaf7",
+          "sourceId": "steam",
+          "title": "Grand Theft Auto V Enhanced",
+          "url": "https://store.steampowered.com/app/3240220/Grand_Theft_Auto_V_Enhanced/",
+          "summary": "35,416",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "c25c3d609d625512c18de6e99625e35029df848323cc4f73e36279852c2aa7e2",
+          "sourceId": "steam",
+          "title": "DayZ",
+          "url": "https://store.steampowered.com/app/221100/DayZ/",
+          "summary": "34,824",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "f0b7b276167d0ee95b2460a03b231aa2df4973c3784e1adb2e6f697a49243aac",
+          "sourceId": "steam",
+          "title": "ARC Raiders",
+          "url": "https://store.steampowered.com/app/1808500/ARC_Raiders/",
+          "summary": "33,734",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "62009457eaa6a83f557c7db5807e0495978ae6abf4d937b6f960bf6e6550293e",
+          "sourceId": "steam",
+          "title": "ALL PASSENGERS BUCKLE UP Demo",
+          "url": "https://store.steampowered.com/app/5734740/ALL_PASSENGERS_BUCKLE_UP_Demo/",
+          "summary": "33,717",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "b95792f43e4ee7bf5a1c2ae939f80b64eb2a10bd85e91e20b5c2819ea50bb54b",
+          "sourceId": "steam",
+          "title": "Limbus Company",
+          "url": "https://store.steampowered.com/app/1973530/Limbus_Company/",
+          "summary": "33,024",
+          "pubDate": null,
+          "extraSourceIds": []
+        },
+        {
+          "id": "d295527da88530b8a7686fd0e3a0153a73082852dcbd8638d5149d93be355884",
+          "sourceId": "steam",
+          "title": "Left 4 Dead 2",
+          "url": "https://store.steampowered.com/app/550/Left_4_Dead_2/",
+          "summary": "31,492",
           "pubDate": null,
           "extraSourceIds": []
         }
